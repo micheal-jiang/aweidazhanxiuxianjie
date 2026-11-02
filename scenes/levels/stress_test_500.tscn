@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://ca3ejy3m55cew"]
+
+[ext_resource type="Script" uid="uid://dvaph82iaepkp" path="res://scripts/core/stress_test_500.gd" id="1_kcr18"]
+
+[node name="stress_test_500" type="Node3D" unique_id=1105272559]
+script = ExtResource("1_kcr18")

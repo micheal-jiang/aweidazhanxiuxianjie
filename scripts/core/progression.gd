@@ -1,0 +1,216 @@
+extends Node
+## 成长系统：经验 / 等级 / 境界 / 词条
+## 数值来源：docs/PROJECT_BASELINE.md（已冻结）
+##
+## 闭环链路：
+##   敌人死亡 -> EnemyManager 掉落灵石 -> PickupManager 吸取
+##   -> add_exp() -> 经验满 -> level_up() -> 弹出 3 选 1
+##   -> take_perk() -> recalc() -> 属性变强 -> 打更强的怪
+
+signal leveled_up(new_level: int)
+signal realm_changed(realm_name: String, realm_index: int)
+signal perk_taken(perk_id: String, stacks: int)
+signal died(stats: Dictionary)
+
+# ---------------- 冻结常量 ----------------
+const EXP_BASE: float = 15.0
+const EXP_COEF: float = 6.0
+const EXP_POW: float = 1.35
+
+const BASE_MAX_HP: float = 100.0
+const BASE_HP_PER_LEVEL: float = 4.0
+const BASE_MOVE_SPEED: float = 6.0
+const BASE_SPRINT_SPEED: float = 9.0
+const BASE_DAMAGE: float = 14.0
+const BASE_FIRE_INTERVAL: float = 0.5
+const BASE_PICKUP_RANGE: float = 3.5
+const BASE_CRIT_RATE: float = 0.05
+const BASE_CRIT_MULT: float = 1.5
+const BASE_SWORD_COUNT: int = 1
+const BASE_PENETRATION: int = 1
+const BASE_DASH_CD: float = 3.5
+const BASE_AURA_LEVEL: int = 0
+
+const MAX_PERK_STACKS: int = 5
+const MAX_LEVEL: int = 60
+
+# 境界表（15 分钟标准局）：等级 或 时间，取先满足者
+const REALMS: Array[Dictionary] = [
+	{"name": "练气", "level": 1,  "time": 0.0},
+	{"name": "筑基", "level": 5,  "time": 80.0},
+	{"name": "金丹", "level": 11, "time": 225.0},
+	{"name": "元婴", "level": 18, "time": 420.0},
+	{"name": "化神", "level": 24, "time": 615.0},
+	{"name": "炼虚", "level": 29, "time": 765.0},
+	{"name": "大乘", "level": 32, "time": 855.0},
+]
+
+# ---------------- MVP 12 词条定义 ----------------
+const PERK_DEFS: Array[Dictionary] = [
+	{"id": "sword_count",  "name": "万剑诀·增", "desc": "飞剑数量 +1",              "max": 5},
+	{"id": "damage",       "name": "锋锐",      "desc": "伤害 +12%",                "max": 5},
+	{"id": "attack_speed", "name": "疾风",      "desc": "攻速 +10%",                "max": 5},
+	{"id": "penetration",  "name": "穿透",      "desc": "可穿透目标 +1",           "max": 5},
+	{"id": "crit_rate",    "name": "洞察",      "desc": "暴击率 +4%",              "max": 5},
+	{"id": "crit_damage",  "name": "灭魂",      "desc": "暴击伤害 +20%",             "max": 5},
+	{"id": "pickup_range", "name": "感应",      "desc": "拾取范围 +25%",           "max": 5},
+	{"id": "move_speed",   "name": "御风",      "desc": "移速 +5%",                "max": 5},
+	{"id": "max_hp",       "name": "淬体",      "desc": "最大生命 +10",           "max": 5},
+	{"id": "aura",         "name": "护体罡气",  "desc": "背后光环等级 +1",           "max": 5},
+	{"id": "dash_cd",      "name": "缩地",      "desc": "闪现冷却 −0.4s",         "max": 5},
+	{"id": "skill_cd",    "name": "通玄",      "desc": "神通冷却 −8%",            "max": 5},
+]
+
+var level: int = 1
+var exp_current: float = 0.0
+var exp_to_next: float = 0.0
+var realm_index: int = 0
+var realm_name: String = "练气"
+
+var elapsed: float = 0.0
+var kill_count: int = 0
+var is_dead: bool = false
+
+# 词条层数：id -> 层数
+var _perks: Dictionary = {}
+
+# 计算后的最终属性
+var max_hp: float = BASE_MAX_HP
+var move_speed: float = BASE_MOVE_SPEED
+var sprint_speed: float = BASE_SPRINT_SPEED
+var damage: float = BASE_DAMAGE
+var fire_interval: float = BASE_FIRE_INTERVAL
+var pickup_range: float = BASE_PICKUP_RANGE
+var crit_rate: float = BASE_CRIT_RATE
+var crit_mult: float = BASE_CRIT_MULT
+var sword_count: int = BASE_SWORD_COUNT
+var penetration: int = BASE_PENETRATION
+var dash_cd: float = BASE_DASH_CD
+var aura_level: int = BASE_AURA_LEVEL
+
+var hp: float = BASE_MAX_HP
+
+
+func _ready() -> void:
+	exp_to_next = exp_for_level(level)
+	recalc()
+	hp = max_hp
+
+
+func _process(delta: float) -> void:
+	if is_dead:
+		return
+	elapsed += delta
+	_check_realm_by_time()
+
+
+## 升级所需经验：EXP(N) = round(15 + 6 * N^1.35)
+func exp_for_level(n: int) -> float:
+	return round(EXP_BASE + EXP_COEF * pow(float(n), EXP_POW))
+
+
+func add_exp(amount: float) -> void:
+	if is_dead:
+		return
+	exp_current += amount
+	while exp_current >= exp_to_next and level < MAX_LEVEL:
+		exp_current -= exp_to_next
+		level += 1
+		exp_to_next = exp_for_level(level)
+		max_hp = BASE_MAX_HP + BASE_HP_PER_LEVEL * float(level - 1)
+		hp = minf(hp + BASE_HP_PER_LEVEL, max_hp)
+		recalc()
+		leveled_up.emit(level)
+		_check_realm_by_level()
+
+
+func _check_realm_by_level() -> void:
+	for i in range(REALMS.size() - 1, -1, -1):
+		if level >= int(REALMS[i]["level"]):
+			if i > realm_index:
+				realm_index = i
+				realm_name = String(REALMS[i]["name"])
+				realm_changed.emit(realm_name, realm_index)
+			return
+
+
+func _check_realm_by_time() -> void:
+	for i in range(REALMS.size() - 1, -1, -1):
+		if elapsed >= float(REALMS[i]["time"]):
+			if i > realm_index:
+				realm_index = i
+				realm_name = String(REALMS[i]["name"])
+				realm_changed.emit(realm_name, realm_index)
+			return
+
+
+## 词条层数
+func perk_stacks(id: String) -> int:
+	return int(_perks.get(id, 0))
+
+
+func has_perk(id: String) -> bool:
+	return perk_stacks(id) > 0
+
+
+## 随机抽取 n 个可选词条（排除已满层的）
+func roll_choices(n: int = 3) -> Array:
+	var pool: Array = []
+	for d in PERK_DEFS:
+		if perk_stacks(String(d["id"])) < int(d.get("max", MAX_PERK_STACKS)):
+			pool.append(d)
+	pool.shuffle()
+	if pool.size() <= n:
+		return pool
+	return pool.slice(0, n)
+
+
+func take_perk(id: String) -> void:
+	var s := perk_stacks(id)
+	var mx := MAX_PERK_STACKS
+	for d in PERK_DEFS:
+		if String(d["id"]) == id:
+			mx = int(d.get("max", MAX_PERK_STACKS))
+			break
+	if s >= mx:
+		return
+	_perks[id] = s + 1
+	recalc()
+	perk_taken.emit(id, s + 1)
+
+
+## 重算所有最终属性（base + 词条加成）
+func recalc() -> void:
+	max_hp = BASE_MAX_HP + BASE_HP_PER_LEVEL * float(level - 1) + 10.0 * float(perk_stacks("max_hp"))
+	move_speed = BASE_MOVE_SPEED * (1.0 + 0.05 * float(perk_stacks("move_speed")))
+	sprint_speed = BASE_SPRINT_SPEED * (1.0 + 0.05 * float(perk_stacks("move_speed")))
+	damage = BASE_DAMAGE * (1.0 + 0.12 * float(perk_stacks("damage")))
+	fire_interval = BASE_FIRE_INTERVAL / (1.0 + 0.10 * float(perk_stacks("attack_speed")))
+	pickup_range = BASE_PICKUP_RANGE * (1.0 + 0.25 * float(perk_stacks("pickup_range")))
+	crit_rate = BASE_CRIT_RATE + 0.04 * float(perk_stacks("crit_rate"))
+	crit_mult = BASE_CRIT_MULT + 0.20 * float(perk_stacks("crit_damage"))
+	sword_count = BASE_SWORD_COUNT + perk_stacks("sword_count")
+	penetration = BASE_PENETRATION + perk_stacks("penetration")
+	dash_cd = maxf(0.8, BASE_DASH_CD - 0.4 * float(perk_stacks("dash_cd")))
+	aura_level = BASE_AURA_LEVEL + perk_stacks("aura")
+
+
+func take_damage(amount: float) -> void:
+	if is_dead:
+		return
+	hp -= amount
+	if hp <= 0.0:
+		hp = 0.0
+		is_dead = true
+		died.emit({
+			"time": elapsed,
+			"kills": kill_count,
+			"level": level,
+			"realm": realm_name,
+			"perks": _perks.duplicate(),
+		})
+
+
+## 当前 DPS（用于 HUD 与平衡验证）
+func current_dps() -> float:
+	return damage / maxf(fire_interval, 0.01) * float(sword_count) * (1.0 + crit_rate * (crit_mult - 1.0))

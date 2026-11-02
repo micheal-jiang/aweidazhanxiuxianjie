@@ -1,0 +1,152 @@
+[gd_scene format=3 uid="uid://cy0jjmn1yeeb"]
+
+[ext_resource type="Script" uid="uid://bnut1734f46xt" path="res://scripts/levels/arena.gd" id="1_bmaqy"]
+[ext_resource type="Script" uid="uid://bdii6wgwcjfq1" path="res://scripts/core/progression.gd" id="2_mnbca"]
+[ext_resource type="PackedScene" uid="uid://dvadmxe6s3ryx" path="res://scenes/player/player.tscn" id="3_7bwc2"]
+[ext_resource type="Script" uid="uid://dckahcsybemlu" path="res://scripts/core/enemy_manager.gd" id="5_xw745"]
+[ext_resource type="Script" uid="uid://dl3kfff7k72uq" path="res://scripts/core/pickup_manager.gd" id="6_ncms2"]
+[ext_resource type="Script" uid="uid://c0npguh0po2xh" path="res://scripts/core/spawn_director.gd" id="7_278yd"]
+[ext_resource type="Script" uid="uid://b6fxdn63555xt" path="res://scripts/combat/weapon_system.gd" id="8_3qy7k"]
+[ext_resource type="Script" uid="uid://hul2k0ck5qq6" path="res://scripts/core/game_director.gd" id="9_qrxf6"]
+[ext_resource type="Script" uid="uid://bf8hwuiiyk8vl" path="res://scripts/ui/hud.gd" id="10_aqfbc"]
+[ext_resource type="Script" uid="uid://bryk4whgm7qer" path="res://scripts/ui/upgrade_ui.gd" id="11_ylwb8"]
+[ext_resource type="Script" uid="uid://bj4sqjwmwvne8" path="res://scripts/ui/result_ui.gd" id="12_gaio3"]
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_night"]
+sky_top_color = Color(0.016, 0.02, 0.078, 1)
+sky_horizon_color = Color(0.055, 0.125, 0.165, 1)
+sky_curve = 0.25
+ground_bottom_color = Color(0.01, 0.012, 0.02, 1)
+ground_horizon_color = Color(0.045, 0.07, 0.105, 1)
+ground_energy_multiplier = 0.6
+sun_angle_max = 14.0
+sun_curve = 0.2
+
+[sub_resource type="Sky" id="Sky_night"]
+sky_material = SubResource("ProceduralSkyMaterial_night")
+
+[sub_resource type="Environment" id="Environment_oihe3"]
+background_mode = 2
+sky = SubResource("Sky_night")
+ambient_light_source = 3
+ambient_light_color = Color(0.3, 0.38, 0.58, 1)
+ambient_light_sky_contribution = 0.7
+ambient_light_energy = 0.65
+reflected_light_source = 2
+tonemap_mode = 4
+tonemap_exposure = 1.25
+ssao_enabled = true
+ssao_radius = 0.8
+ssil_enabled = true
+ssil_radius = 2.0
+ssil_intensity = 1.2
+ssil_normal_rejection = 0.5
+glow_enabled = true
+glow_intensity = 0.7
+glow_bloom = 0.35
+glow_hdr_threshold = 0.6
+fog_enabled = true
+fog_light_color = Color(0.075, 0.115, 0.175, 1)
+fog_density = 0.012
+fog_aerial_perspective = 0.5
+fog_sky_affect = 0.25
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_jfpyw"]
+albedo_color = Color(0.26, 0.28, 0.34, 1)
+roughness = 0.85
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_66mp1"]
+size = Vector2(120, 120)
+subdivide_width = 24
+subdivide_depth = 24
+
+[sub_resource type="WorldBoundaryShape3D" id="WorldBoundaryShape3D_mdwpp"]
+
+[sub_resource type="Shader" id="Shader_vignette"]
+code = "shader_type canvas_item;
+uniform vec3 u_color : source_color = vec3(0.02, 0.016, 0.06);
+uniform float u_inner : hint_range(0.0, 2.0) = 0.55;
+uniform float u_outer : hint_range(0.0, 2.0) = 1.35;
+uniform float u_strength : hint_range(0.0, 1.0) = 0.55;
+
+void fragment() {
+	vec2 p = (UV - 0.5) * 2.0;
+	float v = smoothstep(u_inner, u_outer, length(p));
+	COLOR = vec4(u_color, v * u_strength);
+}
+"
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_vignette"]
+shader = SubResource("Shader_vignette")
+shader_parameter/u_color = Color(0.02, 0.016, 0.06, 1)
+shader_parameter/u_inner = 0.55
+shader_parameter/u_outer = 1.35
+shader_parameter/u_strength = 0.55
+
+[node name="arena" type="Node3D" unique_id=1859023323]
+script = ExtResource("1_bmaqy")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=115393749]
+environment = SubResource("Environment_oihe3")
+
+[node name="Sun" type="DirectionalLight3D" parent="." unique_id=987716757]
+transform = Transform3D(0.8660254, -0.40957603, 0.28678823, 0, 0.57357645, 0.81915206, -0.5, -0.7094065, 0.49673176, 0, 30, 0)
+light_color = Color(0.7, 0.82, 1, 1)
+light_energy = 1.25
+shadow_enabled = true
+shadow_normal_bias = 1.0
+shadow_opacity = 0.88
+shadow_blur = 1.2
+directional_shadow_mode = 1
+directional_shadow_split_1 = 0.333
+directional_shadow_blend_splits = true
+directional_shadow_max_distance = 90.0
+
+[node name="Ground" type="MeshInstance3D" parent="." unique_id=1840035118]
+material_override = SubResource("StandardMaterial3D_jfpyw")
+cast_shadow = 0
+mesh = SubResource("PlaneMesh_66mp1")
+
+[node name="GroundBody" type="StaticBody3D" parent="." unique_id=1137556410]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="GroundBody" unique_id=418483803]
+shape = SubResource("WorldBoundaryShape3D_mdwpp")
+
+[node name="Progression" type="Node" parent="." unique_id=462932525]
+script = ExtResource("2_mnbca")
+
+[node name="Player" parent="." unique_id=1310252 instance=ExtResource("3_7bwc2")]
+
+[node name="EnemyManager" type="Node3D" parent="." unique_id=2088614436]
+script = ExtResource("5_xw745")
+
+[node name="PickupManager" type="Node3D" parent="." unique_id=110934135]
+script = ExtResource("6_ncms2")
+
+[node name="SpawnDirector" type="Node" parent="." unique_id=1692033800]
+script = ExtResource("7_278yd")
+
+[node name="WeaponSystem" type="Node" parent="." unique_id=940711374]
+script = ExtResource("8_3qy7k")
+
+[node name="GameDirector" type="Node" parent="." unique_id=1100111230]
+script = ExtResource("9_qrxf6")
+
+[node name="Vignette" type="CanvasLayer" parent="." unique_id=1928374650]
+layer = 0
+
+[node name="VignetteRect" type="ColorRect" parent="Vignette" unique_id=1928374651]
+material = SubResource("ShaderMaterial_vignette")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="HUD" type="CanvasLayer" parent="." unique_id=1638266295]
+script = ExtResource("10_aqfbc")
+
+[node name="UpgradeUI" type="CanvasLayer" parent="." unique_id=1016557897]
+script = ExtResource("11_ylwb8")
+
+[node name="ResultUI" type="CanvasLayer" parent="." unique_id=409866107]
+script = ExtResource("12_gaio3")

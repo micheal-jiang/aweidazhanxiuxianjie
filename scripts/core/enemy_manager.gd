@@ -1,0 +1,409 @@
+extends Node3D
+## 敌人管理器
+## 架构：SoA 数据数组 + 独立节点池（猪精模型）+ 均匀网格
+## ============================================================
+## 【全局团队规范】敌人不在物理层、没有 Area3D/CollisionShape3D。
+## 因此 RayCast3D / intersect_ray() / intersect_shape() 一律打不到敌人。
+## 所有对敌查询（命中、AoE、罗盘、最近目标）必须走本类的 API。
+## ============================================================
+## 【渲染层：独立节点池】
+## 2026-11-01 抛弃 chunk 化 MultiMesh，改用独立节点，原因：
+##   1. 敌人换成「猪精」模型（res://模型资源/猪精/猪精.glb）——
+##      6006 三角形、带 JOINTS_0/WEIGHTS_0 蒙皮权重，MultiMesh 无法承载蒙皮网格。
+##   2. 该模型 animations = 0（无动画），所以不需要 VAT 烘焙管线，
+##      独立节点也不会退化成"为了动画而牺牲数量"。
+##   3. 独立节点让每只猪精能独立朝向玩家、独立受击闪白、独立现形/死亡表现。
+## 数据层（SoA 数组）与全部查询 API 保持原样，本次只替换渲染层。
+##
+## 猪精模型实测尺寸（glTF accessor min/max）：
+##   高 0.971 / 宽 1.000 / 厚 0.340，min.y = 0 -> **模型原点就在脚底**，
+##   所以落地不用额外偏移，节点 y 直接就是脚底高度。
+
+const ENEMY_SCENE: String = "res://模型资源/猪精/猪精.glb"
+const MAX_ENEMIES: int = 240          # 波次表最高 total_cap = 220，留 20 余量
+const SEPARATION_RADIUS: float = 0.85 # 放大后的互推间距（模型变宽，原来的 0.55 会挤成一团）
+const SEPARATION_STRENGTH: float = 5.0
+const SPAWN_IN_TIME: float = 0.40     # 0.4s 三段式现形
+# 模型高 0.971 × MODEL_SCALE 1.575 ≈ 1.53m，半高 0.76
+# BASE_Y 必须等于 FOOT_OFFSET：模型原点在脚底，只有 _py == FOOT_OFFSET 时脚底才正好落在 y=0
+const BASE_Y: float = 0.76            # 身体中心高度（命中判定球心）
+const FOOT_OFFSET: float = 0.76       # 脚底 -> 身体中心 的距离（模型原点在脚底）
+const MODEL_SCALE: float = 1.575      # 用户反馈「太小」-> 放大 1.5 倍
+const BOB_UP: float = 0.06            # 跑动颠簸只向上，避免脚底穿地
+const FLASH_EMISSION: float = 4.0     # 受击闪白的自发光强度
+
+@export var move_speed: float = 4.5
+@export var contact_damage: float = 6.0
+@export var hit_radius: float = 0.65  # 随模型放大：半宽约 0.79，0.35 的判定球明显偏小
+@export var arena_radius: float = 50.0
+@export var exp_drop: float = 2.0
+
+## 敌人被击杀：pos 为死亡位置，exp_amount 为掉落经验
+signal enemy_killed(pos: Vector3, exp_amount: float)
+
+## 外部注入的击杀回调（可选，优先级低于信号）
+var _on_kill_cb: Callable = Callable()
+
+
+func set_on_kill(cb: Callable) -> void:
+	_on_kill_cb = cb
+
+var _px: PackedFloat32Array
+var _py: PackedFloat32Array
+var _pz: PackedFloat32Array
+var _hp: PackedFloat32Array
+var _bob: PackedFloat32Array
+var _spawn_t: PackedFloat32Array
+var _flash: PackedFloat32Array
+var _alive: PackedByteArray
+var _active: Array = []
+var _free: Array = []
+var _nodes: Array = []                # 索引 -> 敌人节点（猪精根节点 Node3D）
+var _mats: Array = []                 # 索引 -> 独立材质副本（受击闪白要逐只独立）
+var _aps: Array = []                  # 索引 -> AnimationPlayer（只在存活时播放）
+var _anim: Animation = null           # 共享的「原地化」跑步动画
+var _grid = null
+var _nbr: Array = []
+var _player: Node3D = null
+
+
+func _ready() -> void:
+	_px = PackedFloat32Array(); _px.resize(MAX_ENEMIES)
+	_py = PackedFloat32Array(); _py.resize(MAX_ENEMIES)
+	_pz = PackedFloat32Array(); _pz.resize(MAX_ENEMIES)
+	_hp = PackedFloat32Array(); _hp.resize(MAX_ENEMIES)
+	_bob = PackedFloat32Array(); _bob.resize(MAX_ENEMIES)
+	_spawn_t = PackedFloat32Array(); _spawn_t.resize(MAX_ENEMIES)
+	_flash = PackedFloat32Array(); _flash.resize(MAX_ENEMIES)
+	_alive = PackedByteArray(); _alive.resize(MAX_ENEMIES)
+	_free.clear()
+	for i in range(MAX_ENEMIES - 1, -1, -1):
+		_free.append(i)
+	_grid = load("res://scripts/core/spatial_grid.gd").new(4.0)
+	_build_pool()
+
+
+func set_player(p: Node3D) -> void:
+	_player = p
+
+
+## 建节点池：instantiate 一次拿到模板，其余 duplicate（比逐个 instantiate 快得多）。
+## 每只一份材质副本 —— 受击闪白必须逐只独立，共享材质会导致一只挨打全场一起闪。
+func _build_pool() -> void:
+	var scene: PackedScene = load(ENEMY_SCENE)
+	var first: Node3D = scene.instantiate()
+
+	# 阶段 1：复制模型节点 + 准备独立材质。
+	# ⚠️ 必须和「加 AnimationPlayer」分开：一旦先给 first 挂了 AnimationPlayer，
+	#    后面的 first.duplicate() 会把它一起复制，导致每只身上叠出多个 AnimationPlayer。
+	for i in range(MAX_ENEMIES):
+		var n: Node3D = first.duplicate() if i > 0 else first
+		n.name = "Enemy%d" % i
+		n.visible = false
+		add_child(n)
+
+		var mi: MeshInstance3D = _find_mesh_instance(n)
+		var base: Material = mi.get_surface_override_material(0)
+		if base == null:
+			base = mi.mesh.surface_get_material(0)
+		# 预先打开自发光：运行时只改 emission / energy 这两个 uniform，
+		# 绝不切换 emission_enabled —— 那会触发 shader 变体重编译，几百只一起卡死。
+		var mat: StandardMaterial3D = base.duplicate() as StandardMaterial3D
+		if mat == null:
+			push_error("[EnemyManager] 猪精材质不是 StandardMaterial3D -> 该只无法受击闪白")
+		else:
+			mat.emission_enabled = true
+			mat.emission = Color(0.0, 0.0, 0.0)
+			mat.emission_energy_multiplier = 0.0
+			mi.material_override = mat
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+
+		_nodes.append(n)
+		_mats.append(mat)
+
+	# 阶段 2：挂跑步动画。
+	# 骨骼命名与节点结构和跑步.glb 完全一致（详见 run_anim.gd 的注释），
+	# 所以轨道路径可直接复用，不需要做骨骼重定向。
+	_anim = RunAnim.load_inplace()
+	var lib := AnimationLibrary.new()
+	lib.add_animation("run", _anim)
+	for i in range(MAX_ENEMIES):
+		var ap := AnimationPlayer.new()
+		ap.name = "RunAnim"
+		_nodes[i].add_child(ap)
+		ap.add_animation_library("", lib)
+		ap.speed_scale = move_speed / RunAnim.BASE_SPEED
+		_aps.append(ap)
+
+
+func _find_mesh_instance(n: Node) -> MeshInstance3D:
+	if n is MeshInstance3D:
+		return n as MeshInstance3D
+	for c in n.get_children():
+		var r: MeshInstance3D = _find_mesh_instance(c)
+		if r != null:
+			return r
+	return null
+
+
+# ---------------- 生命周期 ----------------
+
+func spawn(pos: Vector3, hp: float) -> int:
+	if _free.is_empty():
+		return -1
+	var i: int = _free.pop_back()
+	_px[i] = pos.x
+	_py[i] = pos.y
+	_pz[i] = pos.z
+	_hp[i] = hp
+	_spawn_t[i] = SPAWN_IN_TIME
+	_flash[i] = 0.0
+	_bob[i] = randf() * TAU
+	_alive[i] = 1
+	_active.append(i)
+	_nodes[i].visible = true
+	# 每只从随机相位起跑，否则几百只猪精会整齐划一地同步抬腿
+	var ap: AnimationPlayer = _aps[i]
+	ap.play("run")
+	ap.seek(randf() * _anim.length, true)
+	return i
+
+
+func kill(i: int) -> void:
+	if i < 0 or i >= MAX_ENEMIES or _alive[i] == 0:
+		return
+	var pos := Vector3(_px[i], _py[i], _pz[i])
+	_alive[i] = 0
+	_free.append(i)
+	var k := _active.find(i)
+	if k >= 0:
+		_active.remove_at(k)
+	_nodes[i].visible = false
+	_aps[i].stop()          # 死了就停动画，省下每帧的骨骼更新
+	enemy_killed.emit(pos, exp_drop)
+	if _on_kill_cb.is_valid():
+		_on_kill_cb.call(pos, exp_drop)
+
+
+## 返回是否击杀。现形期内免疫（含 DoT 光环）
+func damage(i: int, amount: float) -> bool:
+	if i < 0 or i >= MAX_ENEMIES or _alive[i] == 0:
+		return false
+	if _spawn_t[i] > 0.0:
+		return false
+	_hp[i] -= amount
+	_flash[i] = 1.0
+	if _hp[i] <= 0.0:
+		kill(i)
+		return true
+	return false
+
+
+func alive_count() -> int:
+	return _active.size()
+
+
+func is_valid(i: int) -> bool:
+	return i >= 0 and i < MAX_ENEMIES and _alive[i] == 1 and _spawn_t[i] <= 0.0
+
+
+func position_of(i: int) -> Vector3:
+	return Vector3(_px[i], _py[i], _pz[i])
+
+
+# ---------------- 查询 API ----------------
+
+## 锥角内最近目标（软锁定第一步）
+func nearest_in_cone(origin: Vector3, dir: Vector3, cone_deg: float, max_dist: float) -> int:
+	var best := -1
+	var best_d := INF
+	var cos_limit := cos(deg_to_rad(cone_deg))
+	for i in _active:
+		if not is_valid(i):
+			continue
+		var dx := _px[i] - origin.x
+		var dy := _py[i] - origin.y
+		var dz := _pz[i] - origin.z
+		var d := sqrt(dx * dx + dy * dy + dz * dz)
+		if d > max_dist or d < 0.001:
+			continue
+		var c := (dx * dir.x + dy * dir.y + dz * dir.z) / d
+		if c < cos_limit:
+			continue
+		if d < best_d:
+			best_d = d
+			best = i
+	return best
+
+
+## 射线 vs 球解析求交；结果按命中距离升序（穿透词条依赖此排序）
+func ray_hits(origin: Vector3, dir: Vector3, max_dist: float, out: Array) -> void:
+	out.clear()
+	var r2 := hit_radius * hit_radius
+	for i in _active:
+		if not is_valid(i):
+			continue
+		var ox := _px[i] - origin.x
+		var oy := _py[i] - origin.y
+		var oz := _pz[i] - origin.z
+		var t := ox * dir.x + oy * dir.y + oz * dir.z
+		if t < 0.0 or t > max_dist:
+			continue
+		var d2 := ox * ox + oy * oy + oz * oz - t * t
+		if d2 > r2:
+			continue
+		out.append({"idx": i, "dist": t - sqrt(maxf(r2 - d2, 0.0))})
+	out.sort_custom(func(a, b): return a["dist"] < b["dist"])
+
+
+## 球体重叠查询（AoE / 护体罡气）
+func sphere_overlaps(center: Vector3, radius: float, out: Array) -> void:
+	out.clear()
+	var r2 := radius * radius
+	for i in _active:
+		if not is_valid(i):
+			continue
+		var dx := _px[i] - center.x
+		var dy := _py[i] - center.y
+		var dz := _pz[i] - center.z
+		if dx * dx + dy * dy + dz * dz <= r2:
+			out.append(i)
+
+
+## 背后扇区查询（HUD 屏幕边缘方向箭头用）：min_ang_deg 之外、按距离升序、最多 limit_n 个
+func behind_query(origin: Vector3, fwd: Vector3, min_ang_deg: float, max_dist: float, limit_n: int, out: Array) -> void:
+	out.clear()
+	var cos_limit := cos(deg_to_rad(min_ang_deg))
+	for i in _active:
+		if not is_valid(i):
+			continue
+		var dx := _px[i] - origin.x
+		var dz := _pz[i] - origin.z
+		var d := sqrt(dx * dx + dz * dz)
+		if d > max_dist or d < 0.001:
+			continue
+		var c := (dx * fwd.x + dz * fwd.z) / d
+		if c > cos_limit:
+			continue
+		out.append({"idx": i, "dist": d})
+	out.sort_custom(func(a, b): return a["dist"] < b["dist"])
+	if out.size() > limit_n:
+		out.resize(limit_n)
+
+
+## 视野内可见数（刷怪器第二套节流）
+func count_visible(cam_pos: Vector3, fwd: Vector3, half_fov_cos: float, max_dist: float) -> int:
+	var n := 0
+	for i in _active:
+		if not is_valid(i):
+			continue
+		var dx := _px[i] - cam_pos.x
+		var dy := _py[i] - cam_pos.y
+		var dz := _pz[i] - cam_pos.z
+		var d := sqrt(dx * dx + dy * dy + dz * dz)
+		if d > max_dist or d < 0.001:
+			continue
+		if (dx * fwd.x + dy * fwd.y + dz * fwd.z) / d >= half_fov_cos:
+			n += 1
+	return n
+
+
+# ---------------- 每帧更新 ----------------
+
+func _physics_process(delta: float) -> void:
+	if _player == null:
+		return
+	var ppx := _player.global_position.x
+	var ppz := _player.global_position.z
+
+	_grid.clear()
+	for i in _active:
+		_grid.insert(i, _px[i], _pz[i])
+
+	for i in _active:
+		if _spawn_t[i] > 0.0:
+			_spawn_t[i] -= delta
+			var p := 1.0 - clampf(_spawn_t[i] / SPAWN_IN_TIME, 0.0, 1.0)
+			_py[i] = BASE_Y - 0.90 * (1.0 - p)
+			continue
+		if _flash[i] > 0.0:
+			_flash[i] = maxf(0.0, _flash[i] - delta * 8.0)
+		var dx := ppx - _px[i]
+		var dz := ppz - _pz[i]
+		var d := sqrt(dx * dx + dz * dz)
+		if d > 0.001:
+			_px[i] += (dx / d) * move_speed * delta
+			_pz[i] += (dz / d) * move_speed * delta
+		_bob[i] += delta * 6.0
+		# 颠簸只向上：模型原点在脚底，向下沉会穿进地面
+		_py[i] = BASE_Y + (sin(_bob[i]) * 0.5 + 0.5) * BOB_UP
+
+	var sr2 := SEPARATION_RADIUS * SEPARATION_RADIUS
+	for i in _active:
+		if _spawn_t[i] > 0.0:
+			continue
+		_grid.query(_px[i], _pz[i], _nbr)
+		var push_x := 0.0
+		var push_z := 0.0
+		for j in _nbr:
+			if j == i or _spawn_t[j] > 0.0:
+				continue
+			var dx := _px[i] - _px[j]
+			var dz := _pz[i] - _pz[j]
+			var d2 := dx * dx + dz * dz
+			if d2 > sr2 or d2 < 1e-8:
+				continue
+			var d := sqrt(d2)
+			var w := SEPARATION_RADIUS * 2.0 - d
+			push_x += (dx / d) * w
+			push_z += (dz / d) * w
+		_px[i] += push_x * SEPARATION_STRENGTH * delta
+		_pz[i] += push_z * SEPARATION_STRENGTH * delta
+
+	var lim := arena_radius - 1.0
+	for i in _active:
+		var v := Vector2(_px[i], _pz[i])
+		if v.length() > lim:
+			v = v.limit_length(lim)
+			_px[i] = v.x
+			_pz[i] = v.y
+
+	for i in _active:
+		if _spawn_t[i] > 0.0:
+			continue
+		var dx := _px[i] - ppx
+		var dz := _pz[i] - ppz
+		if dx * dx + dz * dz < 0.81:
+			if _player.has_method("take_damage"):
+				_player.take_damage(contact_damage)
+			break
+
+	_update_render()
+
+
+## 把 SoA 数据写进节点：位置（脚底对齐）、朝向玩家、现形缩放、受击闪白
+func _update_render() -> void:
+	for i in range(MAX_ENEMIES):
+		_nodes[i].visible = (_alive[i] == 1)
+	var ppx := _player.global_position.x
+	var ppz := _player.global_position.z
+	for i in _active:
+		var n: Node3D = _nodes[i]
+		n.visible = true
+		# 模型原点在脚底 -> 节点 y = 身体中心 - 脚底偏移
+		n.position = Vector3(_px[i], _py[i] - FOOT_OFFSET, _pz[i])
+		# 面向玩家：绕 Y 旋转 θ 后，模型的 +Z 面朝向 (sinθ, 0, cosθ)。
+		# 令其等于指向玩家的 (dx, dz)，得 θ = atan2(dx, dz)。
+		# 实测猪精正面是 +Z（不是 Godot 惯例的 -Z），所以第一版写成 atan2(-dx,-dz) 时全部背对玩家。
+		var dx := ppx - _px[i]
+		var dz := ppz - _pz[i]
+		n.rotation.y = atan2(dx, dz)
+		var s := MODEL_SCALE
+		if _spawn_t[i] > 0.0:
+			s *= 0.6 + 0.4 * (1.0 - clampf(_spawn_t[i] / SPAWN_IN_TIME, 0.0, 1.0))
+		n.scale = Vector3(s, s, s)
+
+		var mat: StandardMaterial3D = _mats[i]
+		if mat != null:
+			mat.emission = Color(1.0, 1.0, 1.0)
+			mat.emission_energy_multiplier = _flash[i] * FLASH_EMISSION

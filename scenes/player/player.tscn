@@ -1,0 +1,11 @@
+[gd_scene format=3 uid="uid://dvadmxe6s3ryx"]
+
+[ext_resource type="Script" uid="uid://bppc1y7pai427" path="res://scripts/player/player.gd" id="1_8afob"]
+[ext_resource type="PackedScene" path="res://模型资源/人物/主角 (1).glb" id="2_zhujue"]
+
+[node name="player" type="CharacterBody3D" unique_id=1310252]
+script = ExtResource("1_8afob")
+
+[node name="ModelRoot" parent="." instance=ExtResource("2_zhujue")]
+; 朝向：glTF 规范里模型正面朝 +Z，而 Godot 前方是 -Z，故绕 Y 转 180°
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
