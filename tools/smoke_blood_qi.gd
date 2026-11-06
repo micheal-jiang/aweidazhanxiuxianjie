@@ -52,6 +52,10 @@ func _process(delta: float) -> bool:
 				# 靶子站定不动：否则等现形期(0.4s)那会儿它们会朝玩家挪，距离就不是我定的了
 				_mgr.move_speed = 0.0
 				_mgr.contact_damage = 0.0
+				# ⚠️ 必须顶住升级：击杀掉的灵石现在会自己飞过来加经验，
+				#    一升级就弹 3 选 1 并把整棵树 paused，物理一停 _spawn_t 就不减，
+				#    后面的靶子全卡在现形期里免疫伤害（这个坑就是这么来的）
+				_prog.exp_to_next = 1e9
 				# 关暴击：随机 ×1.5 会让"伤害对不对"没法断言
 				_prog.crit_rate = 0.0
 				_prog.crit_mult = 1.0
@@ -132,7 +136,9 @@ func _kill_and_measure() -> void:
 	var killed: bool = bool(_dmg.hit(_a, base))
 	if not killed:
 		_fails.append("A 没被打死")
-		print("  ✗ A 没被打死（hp=%.1f 伤害=%.1f）" % [float(_mgr._hp[_a]), base])
+		print("  ✗ A 没被打死（hp=%.1f 伤害=%.1f）alive=%d spawn_t=%.2f valid=%s" % [
+			float(_mgr._hp[_a]), base, int(_mgr._alive[_a]),
+			float(_mgr._spawn_t[_a]), str(_mgr.is_valid(_a))])
 		return
 
 	print("  层数 %d → 理论爆炸 = %.1f × %.2f × %d = %.2f" % [stacks, base, RATIO, stacks, expect])

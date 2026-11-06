@@ -6,8 +6,8 @@ extends Node3D
 ## 设计：灵石是轻量 MeshInstance3D（八面体 + 自发光），全部走对象池
 ##      生命周期：spawn -> 直线飘向玩家 -> 触碰 -> 回收 + add_exp
 ##
-## ⚠️ 没有"拾取范围"这个概念了。以前要玩家进入 pickup_range 才开始吸，
-##    现在生成即起步，所以 Progression.pickup_range / 词条「感应」已经完全没有人读。
+## ⚠️ 没有"拾取范围"这个概念：灵石生成即起飞，玩家不需要走过去。
+##    Progression 里的 pickup_range 属性和词条「感应」已一并删除，不要加回来。
 
 const MAX_PICKUPS: int = 192
 const POOL_WARM: int = 64

@@ -23,7 +23,6 @@ const BASE_MOVE_SPEED: float = 6.0
 const BASE_SPRINT_SPEED: float = 9.0
 const BASE_DAMAGE: float = 14.0
 const BASE_FIRE_INTERVAL: float = 0.5
-const BASE_PICKUP_RANGE: float = 3.5
 const BASE_CRIT_RATE: float = 0.05
 const BASE_CRIT_MULT: float = 1.5
 const BASE_SWORD_COUNT: int = 1
@@ -54,7 +53,6 @@ const PERK_DEFS: Array[Dictionary] = [
 	{"id": "penetration",  "name": "穿透",      "desc": "可穿透目标 +1",           "max": 5},
 	{"id": "crit_rate",    "name": "洞察",      "desc": "暴击率 +4%",              "max": 5},
 	{"id": "crit_damage",  "name": "灭魂",      "desc": "暴击伤害 +20%",             "max": 5},
-	{"id": "pickup_range", "name": "感应",      "desc": "拾取范围 +25%",           "max": 5},
 	{"id": "move_speed",   "name": "御风",      "desc": "移速 +5%",                "max": 5},
 	{"id": "max_hp",       "name": "淬体",      "desc": "最大生命 +10",           "max": 5},
 	{"id": "aura",         "name": "护体罡气",  "desc": "背后光环等级 +1",           "max": 5},
@@ -83,7 +81,6 @@ var move_speed: float = BASE_MOVE_SPEED
 var sprint_speed: float = BASE_SPRINT_SPEED
 var damage: float = BASE_DAMAGE
 var fire_interval: float = BASE_FIRE_INTERVAL
-var pickup_range: float = BASE_PICKUP_RANGE
 var crit_rate: float = BASE_CRIT_RATE
 var crit_mult: float = BASE_CRIT_MULT
 var sword_count: int = BASE_SWORD_COUNT
@@ -190,7 +187,6 @@ func recalc() -> void:
 	sprint_speed = BASE_SPRINT_SPEED * (1.0 + 0.05 * float(perk_stacks("move_speed")))
 	damage = BASE_DAMAGE * (1.0 + 0.12 * float(perk_stacks("damage")))
 	fire_interval = BASE_FIRE_INTERVAL / (1.0 + 0.10 * float(perk_stacks("attack_speed")))
-	pickup_range = BASE_PICKUP_RANGE * (1.0 + 0.25 * float(perk_stacks("pickup_range")))
 	crit_rate = BASE_CRIT_RATE + 0.04 * float(perk_stacks("crit_rate"))
 	crit_mult = BASE_CRIT_MULT + 0.20 * float(perk_stacks("crit_damage"))
 	sword_count = BASE_SWORD_COUNT + perk_stacks("sword_count")
