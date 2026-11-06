@@ -1,0 +1,47 @@
+三、每帧并行跑的七个循环
+这些 _process / _physics_process 之间没有显式顺序，各自独立读共享状态：
+
+节点	频率	干什么
+Progression._process	帧	唯一时间源：elapsed += delta，按时间判境界。死了就 return
+GameDirector._process	帧	读 r = elapsed / match_duration → 查 WAVE_TABLE → 把 total_cap/visible_cap/elite_cap/wave_min/wave_max/wave_interval/hp_mult 下发给 SpawnDirector；顺便判 hp <= 0 切 DEAD
+SpawnDirector._physics_process	物理	前方 ±100° 扇区、22~35m 处投放；站定 >1.5s 有 33% 概率刷背后；视野内满了强制刷背后。两套节流：总数上限 + 视野上限。调 mgr.spawn(pos, hp)
+EnemyManager._physics_process	物理	①建空间网格 ②每只朝玩家直线推进（move_speed = 4.5）③网格邻居做分离 ④球形边界夹紧 ⑤任一只进 0.9m 内就 player.take_damage(contact_damage)（一帧只打一次，break）⑥_update_render() 把 SoA 数据写进 240 个节点
+WeaponSystem._process	帧	先推进在飞的飞剑（即使没初始化也要回收）→ 再判 auto_fire or Input.is_action_pressed("fire") → _fire()
+PickupManager._physics_process	物理	遍历灵石：超时回收 / 触碰回收 + add_exp / 进 pickup_range 后开始飞向玩家
+Player._physics_process	物理	冷却计时 → 应用 yaw/pitch → 相机防穿地 → 闪现判定 → _move() → 夹在圆形场地内 → _update_fov() → _update_run_anim()
+HUD._process	帧	读 Progression 刷血条 / 经验 / 境界 / 计时
+四、一条完整闭环（带函数名和信号名）
+plaintext
+
+SpawnDirector._spawn_one()                      刷出猪精
+  ↓ mgr.spawn(pos, hp)
+EnemyManager 存进 SoA 数组（不是节点！）
+  ↓ 玩家开火 WeaponSystem._fire()
+	  _mgr.nearest_in_cone(origin, dir, assist_angle, 40)   ← 软锁定，偏转弹道
+	  _mgr.ray_hits(origin, dir, 40, _hits)                 ← 射线 vs 球解析求交，按距离升序
+	  _mgr.damage(idx, dmg) × penetration
+  ↓ 血量归零
+EnemyManager.kill(i) → emit enemy_killed(pos, exp)
+  ├→ PickupManager.drop_exp(pos, exp)            ← 直连，不进总控
+  └→ GameDirector._on_enemy_killed()             ← 只做击杀统计
+  ↓
+PickupManager 玩家靠近 → 吸引飞行 → 触碰 → progression.add_exp(amount)
+  ↓ 经验满
+Progression.add_exp() → level++ → recalc() → emit leveled_up(level)
+  ↓
+GameDirector._on_level_up() → 置 UPGRADING（顺带 paused = true）
+						   → progression.roll_choices(3) → emit upgrade_offered(choices)
+  ↓
+UpgradeUI.show_ui(choices) → 玩家按 1/2/3 → emit picked(idx)
+  ↓
+arena._on_upgrade_picked(idx) → game_director.confirm_upgrade(idx, choices)
+							  → progression.take_perk(id) → recalc() → 置 PLAYING
+死亡分支：EnemyManager 的接触伤害 → player.take_damage() → 转发给 progression.take_damage()（player.hp 只是镜像）→ hp <= 0 → emit died(stats) → GameDirector._on_died() → emit died → ResultUI.show_result(stats) + 置 DEAD。
+
+五、三条"真相源"铁律
+这是这套架构最值得记住的部分，改任何逻辑前先确认不要破坏它们：
+
+血量：唯一真相源是 Progression.hp。player.hp 是镜像，只写不读。这样不会出现"两套血条"。
+时间：唯一真相源是 Progression.elapsed。GameDirector 只读不累加，避免双重累加。
+敌人：敌人不是节点，不在物理层里。数据在 PackedFloat32Array（_px/_py/_pz/_hp/...），节点只是渲染壳。所有查询必须走 EnemyManager 的解析 API：ray_hits / nearest_in_cone / sphere_overlaps / behind_query / count_visible / position_of。
+这也是为什么"给敌人加碰撞体"在这套架构下不是加个 CollisionShape3D 就行 —— 得在 spatial_grid 里加几何代理。

@@ -65,6 +65,32 @@ var _anim: Animation = null           # 共享的「原地化」跑步动画
 var _grid = null
 var _nbr: Array = []
 var _player: Node3D = null
+var _terrain: Node = null      # TerraBrush 节点，由 arena 注入；取高度用
+
+# ---------------- 状态系统（SoA 并行列）----------------
+## 每种状态一列，槽位由 register_status() 依次分配。
+## 为什么按列存而不是每只敌人挂一个 Dictionary：
+##   敌人本来就没有节点，240 只 × 每人一个 Dictionary 会在每帧衰减时产生大量分配；
+##   按列存就是 PackedFloat32Array 下标访问，和 _hp 一个待遇。
+##
+## 存储是「一维扁平」的：下标 = slot * MAX_ENEMIES + 敌人索引。
+## 用扁平一维而不是 Array[PackedFloat32Array]，是因为后者改一个元素要走 COW 回写，
+## 写法又长又容易漏，扁平数组直接下标赋值即可。
+var _status_defs: Array = []                 # slot -> StatusDef / Resource
+var _slot_count: int = 0
+var _st_time: PackedFloat32Array = PackedFloat32Array()    # 剩余时间，<=0 表示没有该状态
+var _st_stack: PackedInt32Array = PackedInt32Array()       # 层数
+var _st_tick: PackedFloat32Array = PackedFloat32Array()    # 距下一跳的倒计时
+
+
+## 地形高度采样入口。地形有起伏后，敌人的 _py 必须贴着地面走，
+## 否则会整群悬空或陷进地里。
+func set_terrain(t: Node) -> void:
+	_terrain = t
+
+
+func _ground_y(x: float, z: float) -> float:
+	return float(_terrain.getHeightAtPosition(x, z, true))
 
 
 func _ready() -> void:
@@ -124,7 +150,8 @@ func _build_pool() -> void:
 	# 阶段 2：挂跑步动画。
 	# 骨骼命名与节点结构和跑步.glb 完全一致（详见 run_anim.gd 的注释），
 	# 所以轨道路径可直接复用，不需要做骨骼重定向。
-	_anim = RunAnim.load_inplace()
+	# root 高度必须按猪精自己的骨架对齐，否则整群悬空。
+	_anim = RunAnim.load_inplace(RunAnim.rest_root_y_of(_nodes[0]))
 	var lib := AnimationLibrary.new()
 	lib.add_animation("run", _anim)
 	for i in range(MAX_ENEMIES):
@@ -153,13 +180,19 @@ func spawn(pos: Vector3, hp: float) -> int:
 		return -1
 	var i: int = _free.pop_back()
 	_px[i] = pos.x
-	_py[i] = pos.y
+	_py[i] = _ground_y(pos.x, pos.z) + BASE_Y
 	_pz[i] = pos.z
 	_hp[i] = hp
 	_spawn_t[i] = SPAWN_IN_TIME
 	_flash[i] = 0.0
 	_bob[i] = randf() * TAU
 	_alive[i] = 1
+	# 用的是复用池，上一只死时挂的状态必须清干净，否则新刷出来的怪会带着燃烧
+	for slot in range(_slot_count):
+		var k: int = slot * MAX_ENEMIES + i
+		_st_time[k] = 0.0
+		_st_stack[k] = 0
+		_st_tick[k] = 0.0
 	_active.append(i)
 	_nodes[i].visible = true
 	# 每只从随机相位起跑，否则几百只猪精会整齐划一地同步抬腿
@@ -185,14 +218,16 @@ func kill(i: int) -> void:
 		_on_kill_cb.call(pos, exp_drop)
 
 
-## 返回是否击杀。现形期内免疫（含 DoT 光环）
-func damage(i: int, amount: float) -> bool:
+## 返回是否击杀。现形期内免疫（含 DoT 光环）。
+## flash=false 用于持续伤害：燃烧每 0.5s 一跳，闪白会让敌人不停抽搐。
+func damage(i: int, amount: float, flash: bool = true) -> bool:
 	if i < 0 or i >= MAX_ENEMIES or _alive[i] == 0:
 		return false
 	if _spawn_t[i] > 0.0:
 		return false
 	_hp[i] -= amount
-	_flash[i] = 1.0
+	if flash:
+		_flash[i] = 1.0
 	if _hp[i] <= 0.0:
 		kill(i)
 		return true
@@ -209,6 +244,99 @@ func is_valid(i: int) -> bool:
 
 func position_of(i: int) -> Vector3:
 	return Vector3(_px[i], _py[i], _pz[i])
+
+
+# ---------------- 状态 API（供 DamageSystem 调用）----------------
+
+## 注册一种状态，返回它的槽位。必须在敌人刷出来之前调用（arena 里在刷怪前 setup）。
+func register_status(def: Resource) -> int:
+	var slot: int = _slot_count
+	_status_defs.append(def)
+	_slot_count += 1
+	var n: int = _slot_count * MAX_ENEMIES
+	_st_time.resize(n)
+	_st_stack.resize(n)
+	_st_tick.resize(n)
+	return slot
+
+
+## 叠层 + 刷新持续时间。返回 true 表示"这一次刚好叠满"（已满层再打不会重复触发）。
+func apply_status(i: int, slot: int, stacks: int) -> bool:
+	if not is_valid(i):
+		return false
+	var def: Resource = _status_defs[slot]
+	var k: int = slot * MAX_ENEMIES + i
+	var was: int = _st_stack[k]
+	var mx: int = maxi(1, int(def.max_stacks))
+	var now: int = mini(was + stacks, mx)
+	_st_stack[k] = now
+	_st_time[k] = float(def.duration)
+	if _st_tick[k] <= 0.0:
+		_st_tick[k] = float(def.tick_interval)
+	return now == mx and was < mx
+
+
+func status_stacks(i: int, slot: int) -> int:
+	if i < 0 or i >= MAX_ENEMIES:
+		return 0
+	if _st_time[slot * MAX_ENEMIES + i] <= 0.0:
+		return 0
+	return _st_stack[slot * MAX_ENEMIES + i]
+
+
+## 清空层数并返回被消费掉的层数（0 = 本来就没有）
+func consume_status(i: int, slot: int) -> int:
+	if i < 0 or i >= MAX_ENEMIES:
+		return 0
+	var k: int = slot * MAX_ENEMIES + i
+	var n: int = _st_stack[k]
+	if n <= 0:
+		return 0
+	_st_stack[k] = 0
+	_st_time[k] = 0.0
+	_st_tick[k] = 0.0
+	return n
+
+
+## 所有状态的移速倍率连乘（两种减速叠在一起会更慢）
+func _speed_factor(i: int) -> float:
+	var f: float = 1.0
+	for slot in range(_slot_count):
+		var k: int = slot * MAX_ENEMIES + i
+		if _st_time[k] > 0.0:
+			f *= float(_status_defs[slot].speed_mult)
+	return f
+
+
+## 每帧推进：剩余时间衰减 + 燃烧按 tick 结算。
+## ⚠️ 反向遍历 _active：damage() 可能击杀并从 _active 里 remove_at，
+##    正序遍历会跳过元素。倒序遍历时被删掉的下标都在当前位置之后，索引仍然有效。
+func _tick_statuses(delta: float) -> void:
+	if _slot_count == 0:
+		return
+	for slot in range(_slot_count):
+		var def: Resource = _status_defs[slot]
+		var base: int = slot * MAX_ENEMIES
+		var dps: float = float(def.damage_per_sec)
+		var iv: float = maxf(0.05, float(def.tick_interval))
+		for n in range(_active.size() - 1, -1, -1):
+			var i: int = _active[n]
+			var k: int = base + i
+			if _st_time[k] <= 0.0:
+				continue
+			_st_time[k] -= delta
+			if _st_time[k] <= 0.0:
+				_st_time[k] = 0.0
+				_st_stack[k] = 0
+				_st_tick[k] = 0.0
+				continue
+			if dps <= 0.0:
+				continue
+			_st_tick[k] -= delta
+			if _st_tick[k] <= 0.0:
+				_st_tick[k] = iv
+				# 持续伤害不闪白（否则燃烧的敌人会一直抽搐），也不走 DamageSystem 的 on_hit
+				damage(i, dps * iv * float(_st_stack[k]), false)
 
 
 # ---------------- 查询 API ----------------
@@ -316,6 +444,9 @@ func _physics_process(delta: float) -> void:
 	var ppx := _player.global_position.x
 	var ppz := _player.global_position.z
 
+	# 状态先结算：燃烧可能打死人、减速要在本帧移动里生效，且必须跑在建网格之前
+	_tick_statuses(delta)
+
 	_grid.clear()
 	for i in _active:
 		_grid.insert(i, _px[i], _pz[i])
@@ -324,7 +455,7 @@ func _physics_process(delta: float) -> void:
 		if _spawn_t[i] > 0.0:
 			_spawn_t[i] -= delta
 			var p := 1.0 - clampf(_spawn_t[i] / SPAWN_IN_TIME, 0.0, 1.0)
-			_py[i] = BASE_Y - 0.90 * (1.0 - p)
+			_py[i] = _ground_y(_px[i], _pz[i]) + BASE_Y - 0.90 * (1.0 - p)
 			continue
 		if _flash[i] > 0.0:
 			_flash[i] = maxf(0.0, _flash[i] - delta * 8.0)
@@ -332,11 +463,13 @@ func _physics_process(delta: float) -> void:
 		var dz := ppz - _pz[i]
 		var d := sqrt(dx * dx + dz * dz)
 		if d > 0.001:
-			_px[i] += (dx / d) * move_speed * delta
-			_pz[i] += (dz / d) * move_speed * delta
+			# 移速乘状态倍率（减速词条 / 状态）
+			var spd: float = move_speed * _speed_factor(i)
+			_px[i] += (dx / d) * spd * delta
+			_pz[i] += (dz / d) * spd * delta
 		_bob[i] += delta * 6.0
 		# 颠簸只向上：模型原点在脚底，向下沉会穿进地面
-		_py[i] = BASE_Y + (sin(_bob[i]) * 0.5 + 0.5) * BOB_UP
+		_py[i] = _ground_y(_px[i], _pz[i]) + BASE_Y + (sin(_bob[i]) * 0.5 + 0.5) * BOB_UP
 
 	var sr2 := SEPARATION_RADIUS * SEPARATION_RADIUS
 	for i in _active:
@@ -405,5 +538,18 @@ func _update_render() -> void:
 
 		var mat: StandardMaterial3D = _mats[i]
 		if mat != null:
-			mat.emission = Color(1.0, 1.0, 1.0)
-			mat.emission_energy_multiplier = _flash[i] * FLASH_EMISSION
+			# 受击闪白优先；没有闪白时用状态颜色自发光（燃烧=橙、标记=紫），
+			# 这样战场上一眼能看出谁身上挂着什么状态。
+			var em_color := Color(1.0, 1.0, 1.0)
+			var em_energy: float = _flash[i] * FLASH_EMISSION
+			for slot in range(_slot_count):
+				var k: int = slot * MAX_ENEMIES + i
+				if _st_time[k] <= 0.0:
+					continue
+				var def: Resource = _status_defs[slot]
+				var e: float = float(def.emission_energy)
+				if e > em_energy:
+					em_energy = e
+					em_color = def.color
+			mat.emission = em_color
+			mat.emission_energy_multiplier = em_energy

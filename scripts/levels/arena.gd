@@ -14,6 +14,10 @@ extends Node3D
 @onready var player: Node3D = $Player
 @onready var progression: Node = $Progression
 @onready var mgr: Node3D = $EnemyManager
+@onready var terrain: Node = $TerraBrush
+@onready var damage_sys: Node = $DamageSystem
+@onready var scar: Node3D = $TerrainScar
+@onready var skill: Node = $SkillSystem
 @onready var pickups: Node3D = $PickupManager
 @onready var director: Node = $SpawnDirector
 @onready var weapon: Node = $WeaponSystem
@@ -37,8 +41,13 @@ func _wire() -> void:
 	#    died 信号永远不触发，结算面板永远出不来。
 	player.bind_progression(progression)
 
-	# 敌人：需要追谁
+	# 敌人：需要追谁、以及脚下的地形（有起伏后高度必须每帧采样）
 	mgr.set_player(player)
+	mgr.set_terrain(terrain)
+
+	# 伤害总闸：状态槽必须建在"敌人刷出来"之前，所以放在这里而不是更后面
+	damage_sys.setup(mgr, progression, player)
+	scar.set_terrain(terrain)
 
 	# 灵石：敌人死亡掉落直连
 	pickups.setup(player, progression)
@@ -47,15 +56,19 @@ func _wire() -> void:
 	# 刷怪器：往哪刷、刷给谁
 	director.setup(player, mgr)
 
-	# 武器：需要相机（瞄准）、敌人（命中）、Progression（伤害/攻速等词条）
-	weapon.setup(player, player.camera, mgr, progression)
+	# 武器：需要相机（瞄准）、敌人（命中）、Progression（伤害/攻速等词条）、
+	#       DamageSystem（唯一伤害入口）、TerrainScar（沿途犁地）
+	weapon.setup(player, player.camera, mgr, progression, damage_sys, scar)
 	player.weapon = weapon
+
+	# 神通：只管冷却和按键，实际弹道复用 weapon.cast_volley()
+	skill.setup(progression, weapon)
 
 	# 总控：状态机 + 波次时间轴
 	game_director.setup(player, mgr, pickups, director, progression)
 
 	# UI
-	hud.setup(progression, player)
+	hud.setup(progression, player, skill)
 
 	upgrade_ui.setup(progression)
 	upgrade_ui.picked.connect(_on_upgrade_picked)

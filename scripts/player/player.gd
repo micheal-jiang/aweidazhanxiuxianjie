@@ -1,8 +1,6 @@
 extends CharacterBody3D
 ## 第一人称角色控制器（定案数值：走 6.0 / 冲刺 9.0 / 蹲 2.5 / FOV 75，冲刺 +6，硬上限 88）
 
-const WALK_SPEED: float = 6.0
-const SPRINT_SPEED: float = 9.0
 const CROUCH_SPEED: float = 2.5
 const BASE_FOV: float = 75.0
 const SPRINT_FOV_BONUS: float = 6.0
@@ -19,7 +17,6 @@ const AIR_DRAG: float = 0.5
 const MOUSE_SENS: float = 0.00065
 const DASH_DIST: float = 8.0
 const DASH_TIME: float = 0.20
-const DASH_CD: float = 3.5
 const DASH_INVULN: float = 0.4
 const INVULN_AFTER_HIT: float = 0.6
 const ARENA_R: float = 50.0
@@ -142,7 +139,8 @@ func _build_model() -> void:
 ##
 ## ⚠️ 主角 glb 本身不带 AnimationPlayer（animations=0），这个动画是外挂的。
 func _apply_run_anim() -> void:
-	var anim: Animation = RunAnim.load_inplace()
+	# root 高度必须按主角自己的骨架对齐，否则整个人悬空（详见 run_anim.gd 注释）
+	var anim: Animation = RunAnim.load_inplace(RunAnim.rest_root_y_of(_model_root))
 	_anim_player = AnimationPlayer.new()
 	_anim_player.name = "RunAnim"
 	_model_root.add_child(_anim_player)
@@ -291,11 +289,12 @@ func _move(delta: float) -> void:
 	if wish_dir.length_squared() > 1.0:
 		wish_dir = wish_dir.normalized()
 
-	var target_speed := WALK_SPEED
+	# 移速与冲刺冷却的真相源是 Progression（御风 / 缩地 词条），不再用本地常量
+	var target_speed: float = float(_prog.move_speed)
 	if Input.is_action_pressed("crouch"):
 		target_speed = CROUCH_SPEED
 	elif Input.is_action_pressed("sprint"):
-		target_speed = SPRINT_SPEED
+		target_speed = float(_prog.sprint_speed)
 
 	var target_vel := wish_dir * target_speed
 	var on_floor := is_on_floor()
@@ -344,7 +343,7 @@ func _start_dash() -> void:
 	_dash_to = dest
 	_dash_t = 0.0
 	_dashing = true
-	_dash_cd = DASH_CD
+	_dash_cd = float(_prog.dash_cd)
 	_invuln = DASH_INVULN
 
 

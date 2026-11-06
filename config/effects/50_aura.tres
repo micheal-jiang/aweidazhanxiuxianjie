@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="EffectDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/effect_def.gd" id="1_effect"]
+
+[resource]
+script = ExtResource("1_effect")
+id = &"aura"
+trigger = "on_interval"
+chance = 1.0
+interval = 0.5
+scale_by_perk = &"aura"
+require_status = &""
+apply_status = &""
+status_stacks = 0
+consume_status = &""
+consume_per_stack = 0.0
+damage_ratio = 0.5
+aoe_radius = 4.5

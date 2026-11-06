@@ -7,6 +7,7 @@ const BAR_H: float = 14.0
 
 var _prog: Node = null
 var _player: Node3D = null
+var _skill: Node = null
 var _hp_bar: ProgressBar = null
 var _exp_bar: ProgressBar = null
 var _lv_label: Label = null
@@ -15,9 +16,10 @@ var _perf_label: Label = null
 var _t: float = 0.0
 
 
-func setup(prog: Node, player: Node3D) -> void:
+func setup(prog: Node, player: Node3D, skill: Node) -> void:
 	_prog = prog
 	_player = player
+	_skill = skill
 	_build()
 
 
@@ -79,9 +81,9 @@ func _process(delta: float) -> void:
 
 	_lv_label.text = "%s · Lv%d" % [_prog.realm_name, _prog.level]
 
-	if _player.weapon != null:
-		var w = _player.weapon
-		_cd_label.text = "御剑 %.1f" % maxf(0.0, float(w._cd))
+	var w = _player.weapon
+	_cd_label.text = "御剑 %.1f   神通 %.1f" % [
+		maxf(0.0, float(w._cd)), float(_skill.cooldown_left())]
 
 	_t += delta
 	if _t >= 0.25:

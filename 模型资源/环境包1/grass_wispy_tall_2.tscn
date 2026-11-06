@@ -1,0 +1,9 @@
+[gd_scene format=3 uid="uid://jer8uitan7x1"]
+
+[ext_resource type="PackedScene" uid="uid://3wkjqdykvmqe" path="res://模型资源/环境包1/Grass_Wispy_Tall.gltf" id="1_2wf3v"]
+[ext_resource type="ArrayMesh" uid="uid://d04iqbm524ma1" path="res://模型资源/环境包1/地图上的草1.tres" id="2_vw4x2"]
+
+[node name="Grass_Wispy_Tall2" unique_id=140712085 instance=ExtResource("1_2wf3v")]
+
+[node name="Grass_Wispy_Tall" parent="." index="0" unique_id=1884843959]
+mesh = ExtResource("2_vw4x2")

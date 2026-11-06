@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="EffectDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/effect_def.gd" id="1_effect"]
+
+[resource]
+script = ExtResource("1_effect")
+id = &"sword_mark"
+trigger = "on_hit"
+chance = 1.0
+require_status = &""
+apply_status = &"mark"
+status_stacks = 1
+consume_status = &""
+consume_per_stack = 0.0
+damage_ratio = 0.0
+aoe_radius = 0.0

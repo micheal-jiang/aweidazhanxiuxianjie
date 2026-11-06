@@ -1,13 +1,20 @@
 [gd_scene format=3 uid="uid://bo78gqm15o4sx"]
 
-[ext_resource type="Script" path="res://scripts/levels/stress_cpu.gd" id="1_k2hmv"]
-[ext_resource type="Script" path="res://scripts/core/enemy_manager.gd" id="2_olf7d"]
+[ext_resource type="Script" uid="uid://le4km77ds83g" path="res://scripts/levels/stress_cpu.gd" id="1_k2hmv"]
+[ext_resource type="Script" uid="uid://dckahcsybemlu" path="res://scripts/core/enemy_manager.gd" id="2_olf7d"]
+[ext_resource type="Image" path="res://terrainBrush相关/terrainBrush相关_flat/Heightmap_0_0.res" id="3_flat"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ehxkw"]
 albedo_color = Color(0.14, 0.13, 0.16, 1)
 
 [sub_resource type="PlaneMesh" id="PlaneMesh_uvhh3"]
 size = Vector2(140, 140)
+
+[sub_resource type="ZoneResource" id="ZoneResource_flat"]
+heightMapImage = ExtResource("3_flat")
+
+[sub_resource type="ZonesResource" id="ZonesResource_flat"]
+zones = Array[ZoneResource]([SubResource("ZoneResource_flat")])
 
 [node name="stress_cpu" type="Node3D" unique_id=1554164051]
 script = ExtResource("1_k2hmv")
@@ -28,3 +35,9 @@ shadow_enabled = true
 
 [node name="EnemyManager" type="Node3D" parent="." unique_id=1451516689]
 script = ExtResource("2_olf7d")
+
+[node name="TerraBrush" type="TerraBrush" parent="." unique_id=1451516690]
+dataPath = "res://terrainBrush相关_flat"
+terrainZones = SubResource("ZonesResource_flat")
+zonesSize = 64
+collisionOnly = true

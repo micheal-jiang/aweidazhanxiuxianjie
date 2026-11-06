@@ -1,0 +1,17 @@
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://cr7chge3stb42"]
+
+[ext_resource type="Texture2D" path="textures_2K/Stylized_HandpaintedDirt_01_basecolor.jpg" id="1"]
+[ext_resource type="Texture2D" path="textures_2K/Stylized_HandpaintedDirt_01_normalogl.jpg" id="2"]
+[ext_resource type="Texture2D" path="textures_2K/Stylized_HandpaintedDirt_01_height.jpg" id="3"]
+
+[resource]
+resource_name = "Stylized Dirt"
+albedo_texture = ExtResource("1")
+roughness = 1
+metallic_specular = 0.5
+normal_texture = ExtResource("2")
+normal_enabled = true
+normal_scale = 0.1
+heightmap_texture = ExtResource("3")
+heightmap_enabled = true
+uv1_scale = Vector3(2, 2, 2)

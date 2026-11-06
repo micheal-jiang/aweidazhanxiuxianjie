@@ -29,6 +29,7 @@ const BASE_CRIT_MULT: float = 1.5
 const BASE_SWORD_COUNT: int = 1
 const BASE_PENETRATION: int = 1
 const BASE_DASH_CD: float = 3.5
+const BASE_SKILL_CD: float = 12.0       # 神通「万剑归宗」冷却
 const BASE_AURA_LEVEL: int = 0
 
 const MAX_PERK_STACKS: int = 5
@@ -86,6 +87,7 @@ var crit_mult: float = BASE_CRIT_MULT
 var sword_count: int = BASE_SWORD_COUNT
 var penetration: int = BASE_PENETRATION
 var dash_cd: float = BASE_DASH_CD
+var skill_cd: float = BASE_SKILL_CD
 var aura_level: int = BASE_AURA_LEVEL
 
 var hp: float = BASE_MAX_HP
@@ -192,6 +194,7 @@ func recalc() -> void:
 	sword_count = BASE_SWORD_COUNT + perk_stacks("sword_count")
 	penetration = BASE_PENETRATION + perk_stacks("penetration")
 	dash_cd = maxf(0.8, BASE_DASH_CD - 0.4 * float(perk_stacks("dash_cd")))
+	skill_cd = maxf(2.0, BASE_SKILL_CD * (1.0 - 0.08 * float(perk_stacks("skill_cd"))))
 	aura_level = BASE_AURA_LEVEL + perk_stacks("aura")
 
 

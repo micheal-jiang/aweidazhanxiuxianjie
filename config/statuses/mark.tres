@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="StatusDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/status_def.gd" id="1_status"]
+
+[resource]
+script = ExtResource("1_status")
+id = &"mark"
+display_name = "剑印"
+duration = 6.0
+max_stacks = 5
+speed_mult = 1.0
+damage_per_sec = 0.0
+tick_interval = 0.5
+color = Color(0.72, 0.45, 1, 1)
+emission_energy = 0.55

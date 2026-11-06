@@ -13,6 +13,7 @@ const MEASURE: float = 8.0
 
 @onready var _mgr: Node3D = $EnemyManager
 @onready var _target: Node3D = $Target
+@onready var _terrain: Node = $TerraBrush
 
 var _samples: Array[float] = []
 var _phase: String = "warmup"
@@ -25,6 +26,7 @@ func _ready() -> void:
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
 	Engine.max_fps = 0
 	_mgr.set_player(_target)
+	_mgr.set_terrain(_terrain)
 	_spawn_all()
 	_t = 0.0
 	print("[STRESS_CPU] ready n=%d" % N)
