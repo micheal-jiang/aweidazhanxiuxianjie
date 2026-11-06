@@ -165,6 +165,13 @@ func _exec(e: Resource, i: int, base_dmg: float) -> void:
 	# ③ 附加伤害
 	if float(e.damage_ratio) > 0.0 and base_dmg > 0.0:
 		extra += base_dmg * float(e.damage_ratio)
+
+	# ④ 治疗玩家
+	# ⚠️ 必须放在下面"extra <= 0 就 return"之前：纯治疗卡（饮血）没有任何伤害，
+	#    extra 恒为 0，放后面会被直接挡掉，治疗永远执行不到。
+	if float(e.heal_amount) > 0.0:
+		_prog.heal(float(e.heal_amount) * float(stacks))
+
 	if extra <= 0.0:
 		return
 	extra *= float(stacks)

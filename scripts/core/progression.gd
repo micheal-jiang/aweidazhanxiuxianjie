@@ -61,6 +61,7 @@ const PERK_DEFS: Array[Dictionary] = [
 	{"id": "dash_cd",      "name": "缩地",      "desc": "闪现冷却 −0.4s",         "max": 5},
 	{"id": "skill_cd",    "name": "通玄",      "desc": "神通冷却 −8%",            "max": 5},
 	{"id": "blood_qi",    "name": "血煞",      "desc": "击杀时煞气爆开\n对周围 1.8m 敌人造成 20%/层 伤害", "max": 5},
+	{"id": "blood_drink", "name": "饮血",      "desc": "击杀时汲取生机\n回复 1 点生命/层", "max": 5},
 ]
 
 var level: int = 1
@@ -197,6 +198,15 @@ func recalc() -> void:
 	dash_cd = maxf(0.8, BASE_DASH_CD - 0.4 * float(perk_stacks("dash_cd")))
 	skill_cd = maxf(2.0, BASE_SKILL_CD * (1.0 - 0.08 * float(perk_stacks("skill_cd"))))
 	aura_level = BASE_AURA_LEVEL + perk_stacks("aura")
+
+
+## 回复生命。已死就不再生效 —— 否则死亡结算出来以后还能被治疗效果拉回来。
+func heal(amount: float) -> void:
+	if is_dead:
+		return
+	if amount <= 0.0:
+		return
+	hp = minf(hp + amount, max_hp)
 
 
 func take_damage(amount: float) -> void:

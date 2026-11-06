@@ -42,3 +42,9 @@ extends Resource
 @export_range(0.0, 5.0, 0.05) var damage_ratio: float = 0.0
 ## > 0 时以目标位置为中心做球形 AoE，否则只打目标自己
 @export_range(0.0, 20.0, 0.5) var aoe_radius: float = 0.0
+
+@export_group("治疗")
+## 触发时给玩家回复的生命值，会再 × scale_by_perk 层数。0 = 不治疗。
+## ⚠️ 纯治疗效果没有任何伤害，所以 DamageSystem._exec() 里的治疗结算
+##    必须放在"extra <= 0 就 return"之前，否则永远执行不到。
+@export_range(0.0, 100.0, 0.5) var heal_amount: float = 0.0
