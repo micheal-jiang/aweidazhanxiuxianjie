@@ -1,9 +1,13 @@
 extends Node3D
-## 灵石掉落与吸取
-## 敌人死亡时由 EnemyManager 回drop_exp() 生成灵石；玩家进入 pickup_range 后飞向玩家
+## 灵石掉落与拾取
+## 敌人死亡时由 EnemyManager 回调 drop_exp() 生成灵石；
+## 灵石生成后**立刻锁定玩家并飞过去**，碰到就自动进经验 —— 玩家不需要走过去捡。
 ##
 ## 设计：灵石是轻量 MeshInstance3D（八面体 + 自发光），全部走对象池
-##      生命周期：spawn -> 玩家靠近 -> 吸引飞行 -> 触碰 -> 回收 + add_exp
+##      生命周期：spawn -> 直线飘向玩家 -> 触碰 -> 回收 + add_exp
+##
+## ⚠️ 没有"拾取范围"这个概念了。以前要玩家进入 pickup_range 才开始吸，
+##    现在生成即起步，所以 Progression.pickup_range / 词条「感应」已经完全没有人读。
 
 const MAX_PICKUPS: int = 192
 const POOL_WARM: int = 64
@@ -13,7 +17,7 @@ const LIFETIME: float = 30.0            # 未拾取超时回收
 
 @export var exp_per_pickup: float = 2.0
 
-var _items: Array = []                  # 活跃灵石：{node, x, y, z, t, attract, vy}
+var _items: Array = []                  # 活跃灵石：{node, x, y, z, t, amount}
 var _free: Array = []                   # 空闲节点池
 var _mesh: Mesh
 var _mat: StandardMaterial3D
@@ -89,7 +93,6 @@ func drop_exp(pos: Vector3, amount: float) -> void:
 		"y": pos.y,
 		"z": pos.z,
 		"t": 0.0,
-		"attract": false,
 		"amount": amount,
 	})
 
@@ -100,9 +103,6 @@ func _physics_process(delta: float) -> void:
 	var px := _player.global_position.x
 	var py := _player.global_position.y
 	var pz := _player.global_position.z
-	var pr := 3.5
-	if _progression != null:
-		pr = float(_progression.pickup_range)
 
 	var keep: Array = []
 	for it in _items:
@@ -120,18 +120,15 @@ func _physics_process(delta: float) -> void:
 			_collect(it)
 			continue
 
-		# 进入拾取范围 -> 开始吸引
-		if d <= pr:
-			it["attract"] = true
-
-		if bool(it["attract"]):
-			var sp := ATTRACT_SPEED * delta
-			if d > 0.001:
-				var k := mini(sp / d, 1.0)
-				it["x"] += dx * k
-				it["y"] += dy * k
-				it["z"] += dz * k
-			it["node"].position = Vector3(float(it["x"]), float(it["y"]), float(it["z"]))
+		# 生成即起飞，没有"先等玩家靠近"这一步
+		# ⚠️ 这里必须是 minf 不能是 mini：mini 走整数运算，
+		#    sp/d = 0.0117 会被截成 0，灵石一动不动（旧版就是这个 bug，所以从来没吸过来过）
+		var sp := ATTRACT_SPEED * delta
+		var k := minf(sp / d, 1.0)
+		it["x"] += dx * k
+		it["y"] += dy * k
+		it["z"] += dz * k
+		it["node"].position = Vector3(float(it["x"]), float(it["y"]), float(it["z"]))
 		keep.append(it)
 	_items = keep
 
