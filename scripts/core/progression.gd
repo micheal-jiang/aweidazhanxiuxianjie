@@ -60,6 +60,7 @@ const PERK_DEFS: Array[Dictionary] = [
 	{"id": "aura",         "name": "护体罡气",  "desc": "背后光环等级 +1",           "max": 5},
 	{"id": "dash_cd",      "name": "缩地",      "desc": "闪现冷却 −0.4s",         "max": 5},
 	{"id": "skill_cd",    "name": "通玄",      "desc": "神通冷却 −8%",            "max": 5},
+	{"id": "blood_qi",    "name": "血煞",      "desc": "击杀时煞气爆开\n对周围 1.8m 敌人造成 20%/层 伤害", "max": 5},
 ]
 
 var level: int = 1

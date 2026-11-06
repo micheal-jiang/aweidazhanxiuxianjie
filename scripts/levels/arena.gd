@@ -16,6 +16,7 @@ extends Node3D
 @onready var mgr: Node3D = $EnemyManager
 @onready var terrain: Node = $TerraBrush
 @onready var damage_sys: Node = $DamageSystem
+@onready var popup: CanvasLayer = $DamagePopup
 @onready var scar: Node3D = $TerrainScar
 @onready var skill: Node = $SkillSystem
 @onready var pickups: Node3D = $PickupManager
@@ -46,7 +47,8 @@ func _wire() -> void:
 	mgr.set_terrain(terrain)
 
 	# 伤害总闸：状态槽必须建在"敌人刷出来"之前，所以放在这里而不是更后面
-	damage_sys.setup(mgr, progression, player)
+	popup.setup(player.camera)
+	damage_sys.setup(mgr, progression, player, popup)
 	scar.set_terrain(terrain)
 
 	# 灵石：敌人死亡掉落直连

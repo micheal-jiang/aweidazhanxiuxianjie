@@ -21,7 +21,7 @@ extends Node3D
 
 const ENEMY_SCENE: String = "res://模型资源/猪精/猪精.glb"
 const MAX_ENEMIES: int = 240          # 波次表最高 total_cap = 220，留 20 余量
-const SEPARATION_RADIUS: float = 0.85 # 放大后的互推间距（模型变宽，原来的 0.55 会挤成一团）
+const SEPARATION_RADIUS: float = 1.275 # 互推半径；相邻中心距 ≈ 2*R = 2.55m（在 0.85 基础上再拉开 0.5 倍）
 const SEPARATION_STRENGTH: float = 5.0
 const SPAWN_IN_TIME: float = 0.40     # 0.4s 三段式现形
 # 模型高 0.971 × MODEL_SCALE 1.575 ≈ 1.53m，半高 0.76
@@ -36,7 +36,8 @@ const FLASH_EMISSION: float = 4.0     # 受击闪白的自发光强度
 @export var contact_damage: float = 6.0
 @export var hit_radius: float = 0.65  # 随模型放大：半宽约 0.79，0.35 的判定球明显偏小
 @export var arena_radius: float = 50.0
-@export var exp_drop: float = 2.0
+## ⚠️ 临时：卡牌测试期提高到 10 倍，正式平衡时改回 2.0
+@export var exp_drop: float = 20.0
 
 ## 敌人被击杀：pos 为死亡位置，exp_amount 为掉落经验
 signal enemy_killed(pos: Vector3, exp_amount: float)

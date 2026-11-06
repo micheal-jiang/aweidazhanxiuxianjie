@@ -22,6 +22,7 @@ const MAX_CHAIN_DEPTH: int = 3
 var _mgr: Node = null
 var _prog: Node = null
 var _player: Node3D = null
+var _popup: Node = null              # DamagePopup：伤害飘字
 var _slot_of_id: Dictionary = {}     # StringName -> 槽位
 var _by_trigger: Dictionary = {}     # trigger -> Array[Resource]
 var _interval_effects: Array = []    # trigger=on_interval 的效果（光环类）
@@ -31,13 +32,14 @@ var _depth: int = 0
 
 ## 必须在使用前调用一次（arena 里在刷怪之前）。
 ## 这里把状态注册进 EnemyManager —— 状态槽必须建在敌人刷出来之前。
-func setup(mgr: Node, prog: Node, player: Node3D) -> void:
-	if mgr == null or prog == null or player == null:
-		push_error("[Damage] setup() 必须同时传 EnemyManager / Progression / Player")
+func setup(mgr: Node, prog: Node, player: Node3D, popup: Node) -> void:
+	if mgr == null or prog == null or player == null or popup == null:
+		push_error("[Damage] setup() 必须同时传 EnemyManager / Progression / Player / DamagePopup")
 		return
 	_mgr = mgr
 	_prog = prog
 	_player = player
+	_popup = popup
 	_slot_of_id.clear()
 	_by_trigger.clear()
 	_interval_effects.clear()
@@ -103,21 +105,17 @@ func hit(i: int, amount: float) -> bool:
 		return false
 	if amount <= 0.0:
 		return false
-	var dmg: float = _roll_crit(amount)
+	# 暴击只在这里判。百分比增伤已经在 Progression.recalc() 里算进 prog.damage，
+	# 所以这里只负责"暴击"这一层，不重复乘增伤。
+	var crit: bool = randf() < float(_prog.crit_rate)
+	var dmg: float = amount * (float(_prog.crit_mult) if crit else 1.0)
+	var pop_pos: Vector3 = _mgr.position_of(i)
 	var killed: bool = _mgr.damage(i, dmg, true)
+	_popup.show_damage(pop_pos, dmg, crit)
 	_run("on_hit", i, dmg, &"")
 	if killed:
 		_run("on_kill", i, dmg, &"")
 	return killed
-
-
-## 暴击在这里判。伤害的百分比加成已经在 Progression.recalc() 里算进 prog.damage，
-## 所以这里只负责"暴击"这一层，不重复乘增伤。
-func _roll_crit(amount: float) -> float:
-	var dmg: float = amount
-	if randf() < float(_prog.crit_rate):
-		dmg *= float(_prog.crit_mult)
-	return dmg
 
 
 func _run(trigger: String, i: int, base_dmg: float, full_id: StringName) -> void:
