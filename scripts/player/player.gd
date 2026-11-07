@@ -38,6 +38,9 @@ const MODEL_TARGET_HEIGHT: float = 1.75  # 模型自动缩放的目标身高（�
 @export var cam_height: float = CAM_HEIGHT
 @export var cam_shoulder: float = CAM_SHOULDER
 @export var auto_fit_model: bool = true     # 关掉后缩放/落地完全由你在场景里手动调
+## Shift 加速跑（sprint）。逻辑全部保留，只是先关掉 —— 计划做成卡牌解锁的能力。
+## 打开后：移速读 Progression.sprint_speed，FOV 额外 +SPRINT_FOV_BONUS。
+@export var sprint_enabled: bool = false
 
 var hp: float = 100.0
 var camera: Camera3D = null
@@ -296,7 +299,7 @@ func _move(delta: float) -> void:
 	var target_speed: float = float(_prog.move_speed)
 	if Input.is_action_pressed("crouch"):
 		target_speed = CROUCH_SPEED
-	elif Input.is_action_pressed("sprint"):
+	elif sprint_enabled and Input.is_action_pressed("sprint"):
 		target_speed = float(_prog.sprint_speed)
 
 	var target_vel := wish_dir * target_speed
@@ -379,7 +382,7 @@ func _update_fov(delta: float) -> void:
 	if dyn:
 		if _dashing:
 			want += DASH_FOV_BONUS
-		elif Input.is_action_pressed("sprint") and is_on_floor():
+		elif sprint_enabled and Input.is_action_pressed("sprint") and is_on_floor():
 			want += SPRINT_FOV_BONUS
 	want = minf(want, FOV_HARD_CAP) - _hit_fov
 	camera.fov = move_toward(camera.fov, want, FOV_RATE * delta)
