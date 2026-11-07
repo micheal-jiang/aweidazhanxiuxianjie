@@ -38,6 +38,13 @@ func _process(delta: float) -> bool:
 		_prog.crit_rate = 0.0
 		_prog.crit_mult = 1.0
 		_prog.exp_to_next = 1e9          # 顶住升级（升级会 paused，物理停）
+		# 摘掉燃烧：它 30% 概率挂上后每 0.5s 掉 3 血，会把"掉血是单发伤害整数倍"的断言带偏。
+		# 剑印保留（100% 挂、不掉血），用来证明命中确实走了 DamageSystem.hit()。
+		var keep: Array = []
+		for e in _dmg._by_trigger["on_hit"]:
+			if String(e.id) != "sword_burn":
+				keep.append(e)
+		_dmg._by_trigger["on_hit"] = keep
 		_scene.get_node("SpawnDirector").set_physics_process(false)
 		return false
 

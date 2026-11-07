@@ -24,10 +24,14 @@ const MAX_ENEMIES: int = 240          # 波次表最高 total_cap = 220，留 20
 const SEPARATION_RADIUS: float = 1.275 # 互推半径；相邻中心距 ≈ 2*R = 2.55m（在 0.85 基础上再拉开 0.5 倍）
 const SEPARATION_STRENGTH: float = 5.0
 const SPAWN_IN_TIME: float = 0.40     # 0.4s 三段式现形
+const SPAWN_RISE: float = 0.90        # 现形时从地下多少米升上来
 # 模型高 0.971 × MODEL_SCALE 1.575 ≈ 1.53m，半高 0.76
 # BASE_Y 必须等于 FOOT_OFFSET：模型原点在脚底，只有 _py == FOOT_OFFSET 时脚底才正好落在 y=0
 const BASE_Y: float = 0.76            # 身体中心高度（命中判定球心）
 const FOOT_OFFSET: float = 0.76       # 脚底 -> 身体中心 的距离（模型原点在脚底）
+## 瞄准点相对身体中心的抬高量：模型高约 1.53m，身体中心只有 0.76m（腰）。
+## 玩家出招点在胸口（约 1.25m），如果瞄身体中心，弹道会明显朝下飞，看着像在打腹部。
+const AIM_HEAD_OFFSET: float = 0.64   # 0.76 + 0.64 ≈ 1.40m = 头部
 const MODEL_SCALE: float = 1.575      # 用户反馈「太小」-> 放大 1.5 倍
 const BOB_UP: float = 0.06            # 跑动颠簸只向上，避免脚底穿地
 const FLASH_EMISSION: float = 4.0     # 受击闪白的自发光强度
@@ -181,7 +185,9 @@ func spawn(pos: Vector3, hp: float) -> int:
 		return -1
 	var i: int = _free.pop_back()
 	_px[i] = pos.x
-	_py[i] = _ground_y(pos.x, pos.z) + BASE_Y
+	# 起始高度必须等于现形公式在 p=0 时的值（见 _physics_process 里的现形分支），
+	# 否则刷出来那一帧先出现在地面之上，下一帧又掉进地里再升起来 —— 视觉上就是"闪一下"
+	_py[i] = _ground_y(pos.x, pos.z) + BASE_Y - SPAWN_RISE
 	_pz[i] = pos.z
 	_hp[i] = hp
 	_spawn_t[i] = SPAWN_IN_TIME
@@ -195,6 +201,9 @@ func spawn(pos: Vector3, hp: float) -> int:
 		_st_stack[k] = 0
 		_st_tick[k] = 0.0
 	_active.append(i)
+	# ⚠️ 必须立刻同步节点位置：槽位是复用的，节点还停在上一只死掉的地方。
+	#    只设 visible 不设位置的话，会先在旧位置闪一帧，再被 _update_render 挪走。
+	_nodes[i].position = Vector3(_px[i], _py[i] - FOOT_OFFSET, _pz[i])
 	_nodes[i].visible = true
 	# 每只从随机相位起跑，否则几百只猪精会整齐划一地同步抬腿
 	var ap: AnimationPlayer = _aps[i]
@@ -245,6 +254,28 @@ func is_valid(i: int) -> bool:
 
 func position_of(i: int) -> Vector3:
 	return Vector3(_px[i], _py[i], _pz[i])
+
+
+## 瞄准点（头部）。武器瞄准敌人和射线判定都用它 —— 用身体中心会让弹道朝下。
+## 伤害飘字、爆炸中心、掉落位置仍然用 position_of()（身体中心看着更自然）。
+func aim_position(i: int) -> Vector3:
+	return Vector3(_px[i], _py[i] + AIM_HEAD_OFFSET, _pz[i])
+
+
+## 敌人当前的速度向量（朝玩家直线追，含减速状态倍率）。
+## 火球发射时算提前量用 —— 火球慢，照当前位置射必空。
+func velocity_of(i: int) -> Vector3:
+	if not is_valid(i):
+		return Vector3.ZERO
+	if _player == null:
+		return Vector3.ZERO
+	var dx: float = _player.global_position.x - _px[i]
+	var dz: float = _player.global_position.z - _pz[i]
+	var d: float = sqrt(dx * dx + dz * dz)
+	if d < 0.001:
+		return Vector3.ZERO
+	var spd: float = move_speed * _speed_factor(i)
+	return Vector3(dx / d, 0.0, dz / d) * spd
 
 
 # ---------------- 状态 API（供 DamageSystem 调用）----------------
@@ -361,6 +392,8 @@ func nearest(origin: Vector3, max_dist: float) -> int:
 
 
 ## 射线 vs 球解析求交；结果按命中距离升序（穿透词条依赖此排序）
+## ⚠️ 判定球心和武器瞄准点都取头部（aim_position）：球心留在腰部的话，
+##    朝头部飞的射线会擦着判定球边缘过，稍微有点误差就打空。
 func ray_hits(origin: Vector3, dir: Vector3, max_dist: float, out: Array) -> void:
 	out.clear()
 	var r2 := hit_radius * hit_radius
@@ -368,7 +401,7 @@ func ray_hits(origin: Vector3, dir: Vector3, max_dist: float, out: Array) -> voi
 		if not is_valid(i):
 			continue
 		var ox := _px[i] - origin.x
-		var oy := _py[i] - origin.y
+		var oy := (_py[i] + AIM_HEAD_OFFSET) - origin.y
 		var oz := _pz[i] - origin.z
 		var t := ox * dir.x + oy * dir.y + oz * dir.z
 		if t < 0.0 or t > max_dist:
@@ -380,7 +413,7 @@ func ray_hits(origin: Vector3, dir: Vector3, max_dist: float, out: Array) -> voi
 	out.sort_custom(func(a, b): return a["dist"] < b["dist"])
 
 
-## 球体重叠查询（AoE / 护体罡气）
+## 球体重叠查询（AoE / 护体罡气 / 火球飞行碰撞）。判定球心一律取腰部。
 func sphere_overlaps(center: Vector3, radius: float, out: Array) -> void:
 	out.clear()
 	var r2 := radius * radius
@@ -451,7 +484,7 @@ func _physics_process(delta: float) -> void:
 		if _spawn_t[i] > 0.0:
 			_spawn_t[i] -= delta
 			var p := 1.0 - clampf(_spawn_t[i] / SPAWN_IN_TIME, 0.0, 1.0)
-			_py[i] = _ground_y(_px[i], _pz[i]) + BASE_Y - 0.90 * (1.0 - p)
+			_py[i] = _ground_y(_px[i], _pz[i]) + BASE_Y - SPAWN_RISE * (1.0 - p)
 			continue
 		if _flash[i] > 0.0:
 			_flash[i] = maxf(0.0, _flash[i] - delta * 8.0)
