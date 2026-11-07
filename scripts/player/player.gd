@@ -1,7 +1,10 @@
 extends CharacterBody3D
-## 第一人称角色控制器（定案数值：走 6.0 / 冲刺 9.0 / 蹲 2.5 / FOV 75，冲刺 +6，硬上限 88）
+## 第三人称过肩角色控制器（走/冲刺读 Progression 词条，蹲走是本文件的常量）
+##
+## ⚠️ CROUCH_SPEED 是独立常量，不随 Progression 走。整体移速调整时必须同步改它，
+##    固定为走路速度（BASE_MOVE_SPEED）的一半。
 
-const CROUCH_SPEED: float = 2.5
+const CROUCH_SPEED: float = 1.25
 const BASE_FOV: float = 75.0
 const SPRINT_FOV_BONUS: float = 6.0
 const DASH_FOV_BONUS: float = 6.0

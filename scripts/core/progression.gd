@@ -19,10 +19,10 @@ const EXP_POW: float = 1.35
 
 const BASE_MAX_HP: float = 100.0
 const BASE_HP_PER_LEVEL: float = 4.0
-const BASE_MOVE_SPEED: float = 6.0
-const BASE_SPRINT_SPEED: float = 9.0
+const BASE_MOVE_SPEED: float = 3.0
+const BASE_SPRINT_SPEED: float = 4.5
 const BASE_DAMAGE: float = 14.0
-const BASE_FIRE_INTERVAL: float = 0.5
+const BASE_FIRE_INTERVAL: float = 2.0
 const BASE_CRIT_RATE: float = 0.05
 const BASE_CRIT_MULT: float = 1.5
 const BASE_SWORD_COUNT: int = 1

@@ -1,14 +1,19 @@
 extends Node
-## 手动御剑（主攻击）
+## 自动御剑（主攻击）
 ##
-## 链路：① 锥角内选最近目标 -> ② 弹道偏转（上限 = 辅助档位角）-> ③ 射线 vs 球解析求交（按距离排序取前 N，支持穿透）
-## auto_fire：仅替换"扳机来源"，上面三步不变
+## 链路：① 选离玩家最近的敌人 -> ② 从出剑点朝它身体中心算方向
+##       -> ③ 射线 vs 球解析求交（按距离排序取前 N，支持穿透）
+##
+## ⚠️ 方向必须"从出剑点指向敌人中心"算出来，不能沿用相机 forward。
+##    第三人称相机在右肩，相机射线和从胸口出发的射线并不重合；
+##    直接复用相机方向会让剑看着偏左、打不到敌人正中心（这就是之前的偏左问题）。
+##    同理，射线起点也必须是出剑点，否则还要做视差补偿。
 ##
 ## 伤害 / 攻速 / 穿透 / 飞剑数统一从 Progression 读（词条加成实时生效）
 ## 命中结算一律走 DamageSystem.hit()，这样暴击、状态、combo 效果只有一条路径。
 ##
 ## 视觉：御剑弹道用对象池（预热 16 把）复用，挂在世界空间的 "SwordFX" 节点下，
-## 不随玩家移动/旋转。命中判定仍走 ray_hits() 纯数学，视觉只是"演算回放"。
+## 不随玩家移动/旋转。
 
 const HITSTOP_SEC: float = 0.05
 const HITSTOP_SCALE: float = 0.05
@@ -28,9 +33,8 @@ const MUZZLE_FORWARD: float = 0.40       # 沿瞄准方向前移
 const SWORD_SPREAD: float = 0.22         # 多剑横向间距（沿相机 right 轴）
 const SWORD_DELAY: float = 0.045         # 多剑逐把出鞘的时间偏移
 
-@export var auto_fire: bool = false
-@export var assist_angle: float = 12.0    # 关 0 / 弱 6 / 中 12(默认) / 强 15
-## 飞剑最大飞行距离：命中判定与视觉终点都用它，超出就消失
+@export var auto_fire: bool = true
+## 飞剑最大飞行距离：索敌范围、命中判定与视觉终点都用它，超出就消失
 @export var max_range: float = 40.0
 
 var _player: Node3D = null
@@ -74,8 +78,9 @@ func _process(delta: float) -> void:
 	var want_fire := auto_fire or Input.is_action_pressed("fire")
 	_cd -= delta
 	if want_fire and _cd <= 0.0:
-		_cd = _fire_interval()
-		_fire()
+		# 只有真打出去了才进冷却。没目标就空转的话，敌人一进范围反而要干等一个周期
+		if _fire():
+			_cd = _fire_interval()
 
 
 func _fire_interval() -> float:
@@ -94,29 +99,24 @@ func _sword_count() -> int:
 	return int(_prog.sword_count)
 
 
-func _fire() -> void:
-	var origin := _cam.global_position
-	var dir := -_cam.global_basis.z
+## 返回是否真的开火了。没有目标就返回 false —— 不消耗冷却。
+func _fire() -> bool:
+	# ① 自动索敌：不看视角，直接选离玩家最近的敌人
+	var target: int = _mgr.nearest(_player.global_position, max_range)
+	if target < 0:
+		return false
 
-	# ② 软锁定：锥角内选最近目标并偏转弹道（上限 = 辅助档位角）
-	if assist_angle > 0.0:
-		var target: int = _mgr.nearest_in_cone(origin, dir, assist_angle, max_range)
-		if target >= 0:
-			# 注意：_mgr 静态类型为 Node3D，position_of() 是其挂载脚本的动态方法，
-			# 编译器无法推断返回值类型，故必须显式标注，不能用 := 推断。
-			var to: Vector3 = (_mgr.position_of(target) - origin).normalized()
-			var ang: float = dir.angle_to(to)
-			if ang > 0.0001:
-				var w: float = minf(1.0, deg_to_rad(assist_angle) / ang)
-				dir = dir.slerp(to, w)
+	# ② 出剑点 + 精确指向敌人身体中心（不用相机方向，见文件头说明）
+	var cam_dir := -_cam.global_basis.z
+	var muzzle := _muzzle_position(cam_dir)
+	var to_target: Vector3 = _mgr.position_of(target) - muzzle
+	var dir: Vector3 = to_target.normalized()
 
 	# ③ 射线 vs 球解析求交，结果已按命中距离升序（穿透依赖此排序）
-	_mgr.ray_hits(origin, dir, max_range, _hits)
+	_mgr.ray_hits(muzzle, dir, max_range, _hits)
 	var n := mini(_penetration(), _hits.size())
 	var killed_any := false
 	# 一次出鞘 = 一组飞剑，所以伤害必须乘剑数。
-	# ⚠️ 这里以前只算了单剑伤害，导致「万剑诀」纯粹是视觉上的多把剑、
-	#    实战伤害一点没涨，而 Progression.current_dps() 里却乘了 sword_count —— 两边对不上。
 	var dmg := _damage() * float(_sword_count())
 	for k in range(n):
 		var h: Dictionary = _hits[k]
@@ -126,16 +126,13 @@ func _fire() -> void:
 	if killed_any:
 		_hitstop()
 
-	# ④ 视觉回放：命中判定走相机射线（保证准星所指 = 判定所向），
-	#    但飞剑从角色胸口出鞘，所以要把「相机→命中点」的距离换算成「出剑点→命中点」。
-	#    少了这一步，剑会多飞约一个相机距离，看起来像穿过了敌人再消失。
-	var muzzle := _muzzle_position(dir)
-	var visual_dist: float = _end_distance(_hits, n) - (muzzle - origin).dot(dir)
-	visual_dist = maxf(visual_dist, 0.60)
-	_spawn_swords(muzzle, dir, visual_dist)
+	# ④ 视觉：射线起点就是出剑点，命中距离可以直接当飞行距离，不需要再补偿相机视差
+	var fly_dist: float = maxf(_end_distance(_hits, n), 0.60)
+	_spawn_swords(muzzle, dir, fly_dist)
 
 	# ⑤ 沿途犁地：痕迹从出剑点贴地铺到落点
-	_scar.mark_path(muzzle, dir, visual_dist)
+	_scar.mark_path(muzzle, dir, fly_dist)
+	return true
 
 
 ## 出剑点：角色胸口偏上，再沿瞄准方向前移一点，避免剑糊在模型上
@@ -146,21 +143,20 @@ func _muzzle_position(dir: Vector3) -> Vector3:
 ## 神通「万剑归宗」：朝前方扇形齐射，每条射线独立判定 + 独立穿透。
 ## 由 SkillSystem 调用（剑数 / 扇形角 / 伤害倍率都配在 SkillSystem 上）。
 func cast_volley(count: int, fan_deg: float, damage_ratio: float) -> void:
-	var origin := _cam.global_position
 	var base := -_cam.global_basis.z
+	var muzzle := _muzzle_position(base)
 	var half: float = deg_to_rad(fan_deg) * 0.5
 	var dmg := _damage() * float(_sword_count()) * damage_ratio
 	for k in range(count):
 		var t: float = 0.0 if count <= 1 else float(k) / float(count - 1)
 		var dir := base.rotated(Vector3.UP, lerpf(-half, half, t))
 
-		_mgr.ray_hits(origin, dir, max_range, _hits)
+		_mgr.ray_hits(muzzle, dir, max_range, _hits)
 		var n := mini(_penetration(), _hits.size())
 		for j in range(n):
 			_dmg.hit(int(_hits[j]["idx"]), dmg)
 
-		var muzzle := _muzzle_position(dir)
-		var vd: float = maxf(_end_distance(_hits, n) - (muzzle - origin).dot(dir), 0.60)
+		var vd: float = maxf(_end_distance(_hits, n), 0.60)
 		# 齐射每条射线只出一把剑：12 道 × 5 把会把对象池打空，视觉反而更乱
 		_launch(muzzle + dir * MUZZLE_OFFSET, muzzle + dir * vd, dir, 0.0)
 		_scar.mark_path(muzzle, dir, vd)
@@ -216,7 +212,8 @@ func _init_fx() -> void:
 
 
 ## 弹道终点距离：命中时取"最后一个被打到的敌人"的距离（穿透时剑才不会半路停住），
-## 未命中则打满 MAX_RANGE。_hits 已按距离升序，字段名以 enemy_manager.ray_hits() 为准：dist。
+## 未命中则打满 max_range。距离从**出剑点**算起（射线起点就是这个点）。
+## _hits 已按距离升序，字段名以 enemy_manager.ray_hits() 为准：dist。
 func _end_distance(hits: Array, n: int) -> float:
 	if hits.is_empty():
 		return max_range

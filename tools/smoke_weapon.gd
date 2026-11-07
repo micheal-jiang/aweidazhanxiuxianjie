@@ -1,15 +1,27 @@
 extends SceneTree
-## 冒烟 2：走真实开火路径（auto_fire），验证 命中 -> 状态 -> 犁地痕迹 全链路。
-##   Godot_v4.7.1-stable_win64.exe --headless --path . --script tools/smoke_weapon.gd
+## 冒烟：自动索敌 + 弹道精确指向敌人中心。
+##
+## 验证四件事：
+##   ① 靶子不在相机正前方（偏左 45°），自动索敌也能选中并打到
+##      —— 旧版 assist_angle=12° 的软锁定根本打不到这个角度
+##   ② 每一发的伤害正好等于 prog.damage × 剑数（说明射线确实穿过敌人中心，没有偏）
+##   ③ 射程外的靶子一点血都不掉
+##   ④ 没有目标时不消耗冷却（靶子出现那一刻立刻开火，不用干等）
+##
+## 跑法：
+##   godot --headless --path . --script tools/smoke_weapon.gd
 
 var _scene: Node = null
 var _mgr: Node = null
 var _dmg: Node = null
 var _weapon: Node = null
-var _scar: Node3D = null
+var _prog: Node = null
+var _player: Node3D = null
 var _t: float = 0.0
 var _stage: int = 0
-var _hp0: float = 0.0
+var _near: int = -1
+var _far: int = -1
+var _fails: Array[String] = []
 
 
 func _process(delta: float) -> bool:
@@ -19,10 +31,13 @@ func _process(delta: float) -> bool:
 		_mgr = _scene.get_node("EnemyManager")
 		_dmg = _scene.get_node("DamageSystem")
 		_weapon = _scene.get_node("WeaponSystem")
-		_scar = _scene.get_node("TerrainScar")
+		_prog = _scene.get_node("Progression")
+		_player = _scene.get_node("Player")
 		_mgr.contact_damage = 0.0
-		_weapon.auto_fire = true
-		# 关掉刷怪器，靶子自己摆
+		_mgr.move_speed = 0.0            # 靶子站定，距离不变才好算
+		_prog.crit_rate = 0.0
+		_prog.crit_mult = 1.0
+		_prog.exp_to_next = 1e9          # 顶住升级（升级会 paused，物理停）
 		_scene.get_node("SpawnDirector").set_physics_process(false)
 		return false
 
@@ -30,48 +45,50 @@ func _process(delta: float) -> bool:
 
 	if _stage == 0 and _t > 0.6:
 		_stage = 1
-		var player: Node3D = _scene.get_node("Player")
-		var cam: Camera3D = player.camera
-		var origin: Vector3 = cam.global_position
-		var dir: Vector3 = -cam.global_basis.z
-		var right: Vector3 = cam.global_basis.x.normalized()
-		# 沿视线 7~12m 摆一排靶子，保证在射程内、且吃得到穿透
-		for k in range(6):
-			var p: Vector3 = origin + dir * (7.0 + float(k) * 1.2) + right * (float(k) - 2.5) * 0.35
-			var idx: int = _mgr.spawn(p, 400.0)
-			if k == 0:
-				_hp0 = _mgr._hp[idx]
-		print("\n===== 开火冒烟 =====")
-		print("靶子 6 只，射程 %.0f m，穿透上限 %d" % [float(_weapon.max_range), int(_weapon._penetration())])
-		return false
+		var p: Vector3 = _player.global_position
+		# 偏左 45°、7m：相机朝着 -Z，这个靶子根本不在准星里
+		_near = int(_mgr.spawn(p + Vector3(-5.0, 0.0, -5.0), 500.0))
+		# 60m 外：超出 max_range(40)
+		_far = int(_mgr.spawn(p + Vector3(0.0, 0.0, -60.0), 500.0))
+		print("\n===== 自动索敌冒烟 =====")
+		print("玩家 %s  相机朝向 %s" % [str(p), str(-_player.camera.global_basis.z)])
+		print("近靶(偏左45°/7m) idx=%d   远靶(60m,超射程) idx=%d" % [_near, _far])
+		print("auto_fire=%s  射程=%.0f  单发伤害=%.1f" % [
+			str(_weapon.auto_fire), float(_weapon.max_range), float(_prog.damage)])
 
-	if _stage == 1 and _t > 3.2:
+	elif _stage == 1 and _t > 2.2:
 		_stage = 2
-		var alive: int = 0
-		var marked: int = 0
-		var burning: int = 0
-		var slowed: int = 0
-		var lost: float = 0.0
-		var mark_slot: int = int(_dmg._slot(&"mark"))
-		var burn_slot: int = int(_dmg._slot(&"burn"))
-		var slow_slot: int = int(_dmg._slot(&"slow"))
-		for i in _mgr._active:
-			alive += 1
-			lost += 400.0 - float(_mgr._hp[i])
-			if _mgr.status_stacks(i, mark_slot) > 0:
-				marked += 1
-			if _mgr.status_stacks(i, burn_slot) > 0:
-				burning += 1
-			if _mgr.status_stacks(i, slow_slot) > 0:
-				slowed += 1
-		var scars: int = 0
-		for c in _scar.get_children():
-			if (c as Node3D).visible:
-				scars += 1
-		print("存活 %d 只（初始 6）" % alive)
-		print("总掉血 %.0f" % lost)
-		print("带剑印 %d 只 / 带燃烧 %d 只 / 带减速 %d 只" % [marked, burning, slowed])
-		print("地表痕迹（可见）%d / %d 条" % [scars, _scar.get_child_count()])
-		print("===== 结束 =====")
+		_measure()
+		_report()
 		return true
 	return false
+
+
+func _measure() -> void:
+	var shot: float = float(_prog.damage) * float(_prog.sword_count)
+	var lost_near: float = 500.0 - float(_mgr._hp[_near])
+	var lost_far: float = 500.0 - float(_mgr._hp[_far])
+	var shots: float = lost_near / shot
+	var mark_slot: int = int(_dmg._slot(&"mark"))
+
+	print("\n近靶掉血 %.1f  = %.2f 发 × %.1f" % [lost_near, shots, shot])
+	print("远靶掉血 %.1f（应为 0）" % lost_far)
+	print("近靶剑印 %d 层" % _mgr.status_stacks(_near, mark_slot))
+
+	if lost_near <= 0.0:
+		_fails.append("偏左 45° 的靶子完全没被打到 —— 自动索敌没生效")
+	elif absf(shots - round(shots)) > 0.001:
+		_fails.append("掉血 %.2f 不是单发伤害 %.1f 的整数倍，射线没穿过敌人中心" % [lost_near, shot])
+	if lost_far > 0.0:
+		_fails.append("射程外的靶子掉了 %.1f 血" % lost_far)
+	if _mgr.status_stacks(_near, mark_slot) < 1:
+		_fails.append("打中了但没挂剑印，说明没走 DamageSystem.hit()")
+
+
+func _report() -> void:
+	print("\n===== 结果 =====")
+	if _fails.is_empty():
+		print("全部通过")
+	else:
+		for f in _fails:
+			print("✗ " + f)

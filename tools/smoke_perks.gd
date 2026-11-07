@@ -30,6 +30,8 @@ func _process(delta: float) -> bool:
 		_prog = _scene.get_node("Progression")
 		_player = _scene.get_node("Player")
 		_mgr.contact_damage = 0.0
+		# 关掉自动攻击：否则御剑会在我测量之前把靶子打掉，数字全乱
+		_weapon.auto_fire = false
 		_scene.get_node("SpawnDirector").set_physics_process(false)
 		return false
 

@@ -32,7 +32,7 @@ const MODEL_SCALE: float = 1.575      # 用户反馈「太小」-> 放大 1.5 �
 const BOB_UP: float = 0.06            # 跑动颠簸只向上，避免脚底穿地
 const FLASH_EMISSION: float = 4.0     # 受击闪白的自发光强度
 
-@export var move_speed: float = 4.5
+@export var move_speed: float = 2.25     # 原 4.5，现为 1/2
 @export var contact_damage: float = 6.0
 @export var hit_radius: float = 0.65  # 随模型放大：半宽约 0.79，0.35 的判定球明显偏小
 @export var arena_radius: float = 50.0
@@ -342,25 +342,20 @@ func _tick_statuses(delta: float) -> void:
 
 # ---------------- 查询 API ----------------
 
-## 锥角内最近目标（软锁定第一步）
-func nearest_in_cone(origin: Vector3, dir: Vector3, cone_deg: float, max_dist: float) -> int:
+## 最近的敌人（不限方向）。没有就返回 -1。
+## 自动攻击用：不依赖视角，只按距离选。
+func nearest(origin: Vector3, max_dist: float) -> int:
 	var best := -1
-	var best_d := INF
-	var cos_limit := cos(deg_to_rad(cone_deg))
+	var best_d := max_dist * max_dist
 	for i in _active:
 		if not is_valid(i):
 			continue
 		var dx := _px[i] - origin.x
 		var dy := _py[i] - origin.y
 		var dz := _pz[i] - origin.z
-		var d := sqrt(dx * dx + dy * dy + dz * dz)
-		if d > max_dist or d < 0.001:
-			continue
-		var c := (dx * dir.x + dy * dir.y + dz * dir.z) / d
-		if c < cos_limit:
-			continue
-		if d < best_d:
-			best_d = d
+		var d2 := dx * dx + dy * dy + dz * dz
+		if d2 < best_d:
+			best_d = d2
 			best = i
 	return best
 

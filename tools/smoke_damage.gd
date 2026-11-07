@@ -28,6 +28,8 @@ func _process(delta: float) -> bool:
 		_dmg = _scene.get_node("DamageSystem")
 		# 别让接触伤害把玩家打死（会触发暂停/结算面板）
 		_mgr.contact_damage = 0.0
+		# 关掉自动攻击：否则御剑会在我测量之前把靶子打掉，数字全乱
+		_scene.get_node("WeaponSystem").auto_fire = false
 		return false
 
 	_t += delta

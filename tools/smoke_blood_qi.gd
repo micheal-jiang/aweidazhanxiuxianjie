@@ -41,6 +41,8 @@ func _process(delta: float) -> bool:
 		_mgr = _scene.get_node("EnemyManager")
 		_dmg = _scene.get_node("DamageSystem")
 		_prog = _scene.get_node("Progression")
+		# 关掉自动攻击：否则御剑会先把我摆的靶子打掉，伤害全算错
+		_scene.get_node("WeaponSystem").auto_fire = false
 		return false
 
 	_t += delta
