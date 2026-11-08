@@ -116,8 +116,12 @@ func _on_enemy_killed(_pos: Vector3, _exp_amount: float) -> void:
 
 
 func _on_level_up(_lv: int) -> void:
-	_set_state(State.UPGRADING)
+	# 卡池空了就不能进升级态：弹窗里没有任何按钮，状态停在 UPGRADING，游戏直接卡死。
+	# 调试期只留「火球」一张卡，点满 5 层后必走这条。
 	var choices: Array = progression.roll_choices(3)
+	if choices.is_empty():
+		return
+	_set_state(State.UPGRADING)
 	upgrade_offered.emit(choices)
 
 

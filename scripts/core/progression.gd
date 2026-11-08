@@ -59,19 +59,22 @@ const REALMS: Array[Dictionary] = [
 
 # ---------------- MVP 12 词条定义 ----------------
 const PERK_DEFS: Array[Dictionary] = [
-	{"id": "sword_count",  "name": "万剑诀·增", "desc": "飞剑数量 +1",              "max": 5},
-	{"id": "damage",       "name": "锋锐",      "desc": "伤害 +12%",                "max": 5},
-	{"id": "attack_speed", "name": "疾风",      "desc": "攻速 +10%",                "max": 5},
-	{"id": "penetration",  "name": "穿透",      "desc": "可穿透目标 +1",           "max": 5},
-	{"id": "crit_rate",    "name": "洞察",      "desc": "暴击率 +4%",              "max": 5},
-	{"id": "crit_damage",  "name": "灭魂",      "desc": "暴击伤害 +20%",             "max": 5},
-	{"id": "move_speed",   "name": "御风",      "desc": "移速 +5%",                "max": 5},
-	{"id": "max_hp",       "name": "淬体",      "desc": "最大生命 +10",           "max": 5},
-	{"id": "aura",         "name": "护体罡气",  "desc": "背后光环等级 +1",           "max": 5},
-	{"id": "dash_cd",      "name": "缩地",      "desc": "闪现冷却 −0.4s",         "max": 5},
-	{"id": "skill_cd",    "name": "通玄",      "desc": "神通冷却 −8%",            "max": 5},
-	{"id": "blood_qi",    "name": "血煞",      "desc": "击杀时煞气爆开\n对周围 1.8m 敌人造成 20%/层 伤害", "max": 5},
-	{"id": "blood_drink", "name": "饮血",      "desc": "击杀时汲取生机\n回复 1 点生命/层", "max": 5},
+	# ===== [调试] 只留「火球」，其余 13 张暂时停用，方便单独调火球 =====
+	# 恢复方法：删掉这一对分隔注释和它们下面每行开头的 "	# " 即可。
+	# {"id": "sword_count",  "name": "万剑诀·增", "desc": "飞剑数量 +1",              "max": 5},
+	# {"id": "damage",       "name": "锋锐",      "desc": "伤害 +12%",                "max": 5},
+	# {"id": "attack_speed", "name": "疾风",      "desc": "攻速 +10%",                "max": 5},
+	# {"id": "penetration",  "name": "穿透",      "desc": "可穿透目标 +1",           "max": 5},
+	# {"id": "crit_rate",    "name": "洞察",      "desc": "暴击率 +4%",              "max": 5},
+	# {"id": "crit_damage",  "name": "灭魂",      "desc": "暴击伤害 +20%",             "max": 5},
+	# {"id": "move_speed",   "name": "御风",      "desc": "移速 +5%",                "max": 5},
+	# {"id": "max_hp",       "name": "淬体",      "desc": "最大生命 +10",           "max": 5},
+	# {"id": "aura",         "name": "护体罡气",  "desc": "背后光环等级 +1",           "max": 5},
+	# {"id": "dash_cd",      "name": "缩地",      "desc": "闪现冷却 −0.4s",         "max": 5},
+	# {"id": "skill_cd",    "name": "通玄",      "desc": "神通冷却 −8%",            "max": 5},
+	# {"id": "blood_qi",    "name": "血煞",      "desc": "击杀时煞气爆开\n对周围 1.8m 敌人造成 20%/层 伤害", "max": 5},
+	# {"id": "blood_drink", "name": "饮血",      "desc": "击杀时汲取生机\n回复 1 点生命/层", "max": 5},
+	# ===== [调试] 分隔线以上全部停用 =====
 	{"id": "fireball",    "name": "火球",      "desc": "飞剑化为火球，命中时炸开\n球体随层数变大、伤害提高", "max": 5},
 ]
 

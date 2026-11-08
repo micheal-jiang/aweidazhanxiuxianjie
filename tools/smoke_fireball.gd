@@ -30,6 +30,8 @@ var _b: int = -1             # 测试 B 靶子
 var _grp: Array = []         # 测试 C 并排靶子
 var _d: int = -1             # 测试 D 移动靶
 var _far: int = -1           # 测试 F 超射程靶
+var _vfx: Node3D = null
+var _vfx_cursor0: int = 0
 
 const HP: float = 900.0
 
@@ -43,6 +45,8 @@ func _process(delta: float) -> bool:
 		_weapon = _scene.get_node("WeaponSystem")
 		_prog = _scene.get_node("Progression")
 		_player = _scene.get_node("Player")
+		_vfx = _scene.get_node("VFX")
+		_vfx_cursor0 = int(_vfx._burst_cursor)
 		_mgr.contact_damage = 0.0
 		_mgr.move_speed = 0.0            # 前几组靶子站定，距离可控
 		# 关掉所有 on_hit / on_kill 效果：燃烧和剑印会持续掉血，没法精确断言伤害
@@ -203,6 +207,12 @@ func _process(delta: float) -> bool:
 		print("   Lv5 实际伤害 %.1f（应 %.1f）" % [lost, want])
 		if absf(lost - want) > 0.01:
 			_fails.append("Lv5 实际伤害 %.1f ≠ %.1f" % [lost, want])
+
+		# 火球命中必须触发爆炸特效：总管每次 play 都会推进 cursor
+		var played: int = int(_vfx._burst_cursor) - _vfx_cursor0
+		print("   本轮共触发爆炸特效 %d 次（应 > 0）" % played)
+		if played <= 0:
+			_fails.append("火球命中了但一次爆炸特效都没播")
 		_report()
 		return true
 	return false

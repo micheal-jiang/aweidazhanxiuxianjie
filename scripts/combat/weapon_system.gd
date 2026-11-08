@@ -43,10 +43,10 @@ const SWORD_DELAY: float = 0.045         # 多剑逐把出鞘的时间偏移
 ## 拿「火球」卡后飞剑彻底停用，改发火球。
 ## 火球是**真投射物**：逐帧推进 + 球体碰撞，跟飞剑的"瞬时射线结算"是两套机制。
 ## 撞到第一个敌人就在原地炸开，爆炸范围内全部受伤，然后消失。
-const ORB_POOL_SIZE: int = 16
+##
+## 外形不在这里：火球长什么样、怎么烧，全在 特效/预制体/火球本体.tscn。
+## 这里只从特效总管领一个槽位号（整数），每帧报个坐标。
 const ORB_SPREAD: float = 0.45           # 多发火球沿相机 right 轴的横向间距
-const ORB_COLOR: Color = Color(1.0, 0.42, 0.10)   # 橙红，区别于飞剑的淡金
-const ORB_EMISSION_ENERGY: float = 6.0
 ## 下坡时的下坠速度上限（m/s）。恒定速度，不是重力加速度 ——
 ## 加速坠落会让火球看着像块石头，这里要的是"微微飘下去"。
 ## 上坡不走这个速度，直接贴上去，否则会穿进山体。
@@ -62,6 +62,7 @@ var _mgr: Node3D = null
 var _prog: Node = null
 var _dmg: Node = null          # DamageSystem：所有命中的唯一结算入口
 var _scar: Node3D = null       # TerrainScar：飞剑沿途犁出的地面痕迹
+var _vfx: Node3D = null        # 特效总管：只从这里要爆炸，不直接碰粒子
 
 var _cd: float = 0.0
 var _hitstop_cd: float = 0.0
@@ -77,21 +78,23 @@ var _proj_pool: Array = []      # 空闲：Dictionary{node,pos,dir,remain,wait}
 var _proj_active: Array = []    # 飞行中
 
 # ---------------- 火球对象池 ----------------
-var _orb_mesh: SphereMesh = null
-var _orb_mat: StandardMaterial3D = null
+## 这里只存"飞行数据"。视觉是特效总管那边的槽位，用 fx 字段记着是哪一个。
 var _orb_pool: Array = []       # 空闲
 var _orb_active: Array = []     # 飞行中
 var _blast_hits: Array = []     # sphere_overlaps 的查询缓冲
 
 
-func setup(player: Node3D, cam: Camera3D, mgr: Node3D, prog: Node, dmg: Node, scar: Node3D) -> void:
+func setup(player: Node3D, cam: Camera3D, mgr: Node3D, prog: Node, dmg: Node,
+		scar: Node3D, vfx: Node3D) -> void:
 	_player = player
 	_cam = cam
 	_mgr = mgr
 	_prog = prog
 	_dmg = dmg
 	_scar = scar
+	_vfx = vfx
 	_init_fx()
+	_init_orb_pool()
 
 
 func _process(delta: float) -> void:
@@ -176,8 +179,6 @@ func _fire_fireball() -> bool:
 	var target: int = _mgr.nearest(_player.global_position, rng)
 	if target < 0:
 		return false
-
-	_sync_orb_mesh()
 
 	var radius: float = float(_prog.fireball_radius)
 	var speed: float = float(_prog.fireball_speed)
@@ -294,32 +295,13 @@ func _init_fx() -> void:
 			"wait": 0.0,
 		})
 
-	# ---- 火球 ----
-	# 池里所有球共用一个 SphereMesh：同一时刻玩家的球体尺寸是一样的，改一次全变。
-	_orb_mesh = SphereMesh.new()
-	_orb_mesh.radius = float(_prog.fireball_radius)
-	_orb_mesh.height = _orb_mesh.radius * 2.0
-	_orb_mesh.radial_segments = 24
-	_orb_mesh.rings = 12
 
-	_orb_mat = StandardMaterial3D.new()
-	_orb_mat.albedo_color = Color(0.16, 0.03, 0.0, 1.0)
-	_orb_mat.emission_enabled = true
-	_orb_mat.emission = ORB_COLOR
-	_orb_mat.emission_energy_multiplier = ORB_EMISSION_ENERGY
-	_orb_mat.roughness = 0.55
-
-	for i in range(ORB_POOL_SIZE):
-		var oi := MeshInstance3D.new()
-		oi.name = "Orb_%d" % i
-		oi.mesh = _orb_mesh
-		oi.material_override = _orb_mat
-		# 同飞剑：全自发光体靠辉光读位置，落影只会逐帧闪烁
-		oi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		oi.visible = false
-		_fx_root.add_child(oi)
+## 火球槽位表：只存飞行数据，外貌由特效总管按 fx 槽位号负责。
+## 槽位数量直接问特效总管要，不在这里另写一个数字。
+func _init_orb_pool() -> void:
+	for i in range(int(_vfx.orb_capacity())):
 		_orb_pool.append({
-			"node": oi,
+			"fx": -1,
 			"pos": Vector3.ZERO,
 			"dir": Vector3.FORWARD,
 			"speed": 0.0,
@@ -427,15 +409,6 @@ func _update_projectiles(delta: float) -> void:
 
 # ---------------- 火球运行时 ----------------
 
-## 球体尺寸跟着卡牌层数走。升级时会瞬间变大 —— 但升级那一刻整棵树是暂停的，看不到突变。
-func _sync_orb_mesh() -> void:
-	var r: float = float(_prog.fireball_radius)
-	if is_equal_approx(_orb_mesh.radius, r):
-		return
-	_orb_mesh.radius = r
-	_orb_mesh.height = r * 2.0
-
-
 func _launch_orb(start: Vector3, dir: Vector3, speed: float, rng: float,
 		dmg: float, radius: float, blast: float) -> void:
 	var o := _acquire_orb()
@@ -449,9 +422,8 @@ func _launch_orb(start: Vector3, dir: Vector3, speed: float, rng: float,
 	o["damage"] = dmg
 	o["radius"] = radius
 	o["blast"] = blast
-	var node: MeshInstance3D = o["node"]
-	node.global_position = start
-	node.visible = true
+	# 视觉从这一行开始接管：给个坐标和半径，剩下的不归这里管
+	o["fx"] = _vfx.fireball_spawn(start, radius)
 	_orb_active.append(o)
 
 
@@ -466,8 +438,8 @@ func _acquire_orb() -> Dictionary:
 
 
 func _recycle_orb(o: Dictionary) -> void:
-	var node: MeshInstance3D = o["node"]
-	node.visible = false
+	_vfx.fireball_release(int(o["fx"]))
+	o["fx"] = -1
 	o["travel"] = 0.0
 	o["range"] = 0.0
 	_orb_pool.append(o)
@@ -497,8 +469,7 @@ func _update_orbs(delta: float) -> void:
 		travel += step
 		o["pos"] = pos
 		o["travel"] = travel
-		var node: MeshInstance3D = o["node"]
-		node.global_position = pos
+		_vfx.fireball_move(int(o["fx"]), pos)
 
 		# 判定球 = 火球半径 + 敌人半径。球越大越容易在飞行中擦到人，这是体积的实际收益
 		_mgr.sphere_overlaps(pos, float(o["radius"]) + float(_mgr.hit_radius), _blast_hits)
@@ -518,10 +489,13 @@ func _update_orbs(delta: float) -> void:
 ## 这是"体积大"的第二重收益 —— 球大，爆炸范围也大。
 func _explode(o: Dictionary) -> void:
 	var center: Vector3 = o["pos"]
+	var blast: float = float(o["blast"])
 	var dmg: float = float(o["damage"])
+	# 视觉先出去：爆炸半径就是视觉尺寸，两个用的是同一个数
+	_vfx.fireball_impact(center, blast)
 	# ⚠️ 每次新建：sphere_overlaps 会 clear 传入数组，而 hit() 可能连锁触发别的查询
 	var targets: Array = []
-	_mgr.sphere_overlaps(center, float(o["blast"]), targets)
+	_mgr.sphere_overlaps(center, blast, targets)
 	var killed := false
 	for t in targets:
 		if _dmg.hit(int(t), dmg):

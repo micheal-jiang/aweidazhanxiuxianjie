@@ -1,0 +1,493 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://特效/脚本/爆发特效.gd" id="1_jjl1w"]
+[ext_resource type="Shader" path="res://特效/着色器/贴地投影.gdshader" id="2_1b1vq"]
+[ext_resource type="Texture2D" path="res://特效/贴图/冲击环.png" id="3_2si1s"]
+[ext_resource type="Script" path="res://特效/脚本/贴地贴片.gd" id="4_u7wd8"]
+[ext_resource type="Texture2D" path="res://特效/贴图/爆裂.png" id="5_mu7qq"]
+[ext_resource type="Shader" path="res://特效/着色器/风格化.gdshader" id="6_urw1u"]
+[ext_resource type="Texture2D" path="res://特效/贴图/闪光.png" id="7_3e14q"]
+[ext_resource type="Texture2D" path="res://特效/贴图/火焰团.png" id="8_iy2jx"]
+[ext_resource type="Texture2D" path="res://特效/贴图/火星.png" id="9_3cevi"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_gnrpc"]
+resource_local_to_scene = true
+render_priority = 3
+shader = ExtResource("2_1b1vq")
+shader_parameter/main_tex = ExtResource("3_2si1s")
+shader_parameter/center = Vector3(0, 0, 0)
+shader_parameter/half_ext = 1.0
+shader_parameter/half_height = 4.0
+shader_parameter/tint = Color(1.9, 0.75, 0.25, 1)
+shader_parameter/shape_lo = 0.12
+shader_parameter/shape_hi = 0.25
+shader_parameter/ragged = 0.05
+shader_parameter/ragged_scale = 12.0
+shader_parameter/ragged_speed = 0.8
+shader_parameter/band_a = 0.34
+shader_parameter/band_b = 0.8
+shader_parameter/cold_gain = 0.45
+shader_parameter/hot_gain = 1.1
+shader_parameter/hot_add = 0.75
+shader_parameter/style_tint = Color(1, 1, 1, 1)
+shader_parameter/edge_color = Color(0.07, 0.032, 0.018, 1)
+shader_parameter/edge_px = 0.022
+
+[sub_resource type="BoxMesh" id="BoxMesh_vu4tg"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_cnw2g"]
+resource_local_to_scene = true
+render_priority = 0
+shader = ExtResource("2_1b1vq")
+shader_parameter/main_tex = ExtResource("5_mu7qq")
+shader_parameter/center = Vector3(0, 0, 0)
+shader_parameter/half_ext = 1.0
+shader_parameter/half_height = 4.0
+shader_parameter/tint = Color(0.055, 0.046, 0.04, 1)
+shader_parameter/shape_lo = 0.12
+shader_parameter/shape_hi = 0.25
+shader_parameter/ragged = 0.05
+shader_parameter/ragged_scale = 12.0
+shader_parameter/ragged_speed = 0.8
+shader_parameter/band_a = 0.34
+shader_parameter/band_b = 0.8
+shader_parameter/cold_gain = 0.75
+shader_parameter/hot_gain = 1.0
+shader_parameter/hot_add = 0.0
+shader_parameter/style_tint = Color(1, 1, 1, 1)
+shader_parameter/edge_color = Color(0.07, 0.032, 0.018, 1)
+shader_parameter/edge_px = 0.0
+
+[sub_resource type="BoxMesh" id="BoxMesh_e1635"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_28y5t"]
+resource_local_to_scene = true
+render_priority = 1
+shader = ExtResource("2_1b1vq")
+shader_parameter/main_tex = ExtResource("5_mu7qq")
+shader_parameter/center = Vector3(0, 0, 0)
+shader_parameter/half_ext = 1.0
+shader_parameter/half_height = 4.0
+shader_parameter/tint = Color(1.3, 0.3, 0.05, 1)
+shader_parameter/shape_lo = 0.12
+shader_parameter/shape_hi = 0.25
+shader_parameter/ragged = 0.05
+shader_parameter/ragged_scale = 12.0
+shader_parameter/ragged_speed = 0.8
+shader_parameter/band_a = 0.34
+shader_parameter/band_b = 0.8
+shader_parameter/cold_gain = 0.45
+shader_parameter/hot_gain = 1.1
+shader_parameter/hot_add = 0.75
+shader_parameter/style_tint = Color(1, 1, 1, 1)
+shader_parameter/edge_color = Color(0.07, 0.032, 0.018, 1)
+shader_parameter/edge_px = 0.01
+
+[sub_resource type="BoxMesh" id="BoxMesh_1qxsh"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_ajuis"]
+resource_local_to_scene = true
+render_priority = 2
+shader = ExtResource("2_1b1vq")
+shader_parameter/main_tex = ExtResource("5_mu7qq")
+shader_parameter/center = Vector3(0, 0, 0)
+shader_parameter/half_ext = 1.0
+shader_parameter/half_height = 4.0
+shader_parameter/tint = Color(2.4, 0.75, 0.16, 1)
+shader_parameter/shape_lo = 0.12
+shader_parameter/shape_hi = 0.25
+shader_parameter/ragged = 0.05
+shader_parameter/ragged_scale = 12.0
+shader_parameter/ragged_speed = 0.8
+shader_parameter/band_a = 0.34
+shader_parameter/band_b = 0.8
+shader_parameter/cold_gain = 0.45
+shader_parameter/hot_gain = 1.1
+shader_parameter/hot_add = 0.75
+shader_parameter/style_tint = Color(1, 1, 1, 1)
+shader_parameter/edge_color = Color(0.07, 0.032, 0.018, 1)
+shader_parameter/edge_px = 0.012
+
+[sub_resource type="BoxMesh" id="BoxMesh_a0hyd"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_4d671"]
+resource_local_to_scene = true
+render_priority = 0
+shader = ExtResource("6_urw1u")
+shader_parameter/main_tex = ExtResource("7_3e14q")
+shader_parameter/tint = Color(1, 1, 1, 1)
+shader_parameter/shape_lo = 0.12
+shader_parameter/shape_hi = 0.25
+shader_parameter/ragged = 0.05
+shader_parameter/ragged_scale = 12.0
+shader_parameter/ragged_speed = 0.8
+shader_parameter/band_a = 0.34
+shader_parameter/band_b = 0.55
+shader_parameter/cold_gain = 0.45
+shader_parameter/hot_gain = 1.1
+shader_parameter/hot_add = 0.75
+shader_parameter/style_tint = Color(1, 1, 1, 1)
+shader_parameter/edge_color = Color(0.07, 0.032, 0.018, 1)
+shader_parameter/edge_px = 0.0
+
+[sub_resource type="Curve" id="Curve_0pvys"]
+_data = [Vector2(0, 0), 0.0, 0.0, 0, 0, Vector2(0.06, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 3
+
+[sub_resource type="CurveTexture" id="CurveTexture_4e1tv"]
+curve = SubResource("Curve_0pvys")
+
+[sub_resource type="Curve" id="Curve_eqgaa"]
+_limits = [0.0, 4.0, 0.0, 1.0]
+_data = [Vector2(0, 0.45), 0.0, 0.0, 0, 0, Vector2(1, 1.7), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="CurveTexture" id="CurveTexture_hwm3a"]
+curve = SubResource("Curve_eqgaa")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_6itk7"]
+angle_min = -180.0
+angle_max = 180.0
+scale_curve = SubResource("CurveTexture_hwm3a")
+color = Color(4, 3, 2.2, 1)
+alpha_curve = SubResource("CurveTexture_4e1tv")
+
+[sub_resource type="QuadMesh" id="QuadMesh_vnexu"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_yml6m"]
+resource_local_to_scene = true
+render_priority = 0
+shader = ExtResource("6_urw1u")
+shader_parameter/main_tex = ExtResource("8_iy2jx")
+shader_parameter/tint = Color(1, 1, 1, 1)
+shader_parameter/shape_lo = 0.12
+shader_parameter/shape_hi = 0.25
+shader_parameter/ragged = 0.05
+shader_parameter/ragged_scale = 12.0
+shader_parameter/ragged_speed = 0.8
+shader_parameter/band_a = 0.34
+shader_parameter/band_b = 0.8
+shader_parameter/cold_gain = 0.45
+shader_parameter/hot_gain = 1.1
+shader_parameter/hot_add = 0.75
+shader_parameter/style_tint = Color(1, 1, 1, 1)
+shader_parameter/edge_color = Color(0.07, 0.032, 0.018, 1)
+shader_parameter/edge_px = 0.0
+
+[sub_resource type="Gradient" id="Gradient_rngrv"]
+offsets = PackedFloat32Array(0, 0.25, 0.62, 1)
+colors = PackedColorArray(1, 0.95, 0.8, 1, 1, 0.62, 0.22, 1, 0.75, 0.22, 0.05, 0.7, 0.25, 0.06, 0.01, 0)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_fhvs4"]
+gradient = SubResource("Gradient_rngrv")
+
+[sub_resource type="Curve" id="Curve_ev8ci"]
+_limits = [0.0, 4.0, 0.0, 1.0]
+_data = [Vector2(0, 0.75), 0.0, 0.0, 0, 0, Vector2(1, 1.45), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="CurveTexture" id="CurveTexture_ao8er"]
+curve = SubResource("Curve_ev8ci")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_24ext"]
+emission_shape = 1
+emission_sphere_radius = 0.22
+angle_min = -180.0
+angle_max = 180.0
+direction = Vector3(0, 1, 0)
+spread = 100.0
+initial_velocity_min = 2.5
+initial_velocity_max = 6.5
+gravity = Vector3(0, 1, 0)
+damping_min = 3.5
+damping_max = 6.0
+scale_min = 0.9
+scale_max = 1.4
+scale_curve = SubResource("CurveTexture_ao8er")
+color = Color(2.8, 1, 0.3, 1)
+color_ramp = SubResource("GradientTexture1D_fhvs4")
+
+[sub_resource type="QuadMesh" id="QuadMesh_dth0c"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_wydcx"]
+resource_local_to_scene = true
+render_priority = 0
+shader = ExtResource("6_urw1u")
+shader_parameter/main_tex = ExtResource("9_3cevi")
+shader_parameter/tint = Color(1, 1, 1, 1)
+shader_parameter/shape_lo = 0.12
+shader_parameter/shape_hi = 0.25
+shader_parameter/ragged = 0.05
+shader_parameter/ragged_scale = 12.0
+shader_parameter/ragged_speed = 0.8
+shader_parameter/band_a = 0.34
+shader_parameter/band_b = 0.8
+shader_parameter/cold_gain = 0.45
+shader_parameter/hot_gain = 1.1
+shader_parameter/hot_add = 0.75
+shader_parameter/style_tint = Color(1, 1, 1, 1)
+shader_parameter/edge_color = Color(0.07, 0.032, 0.018, 1)
+shader_parameter/edge_px = 0.0
+
+[sub_resource type="Curve" id="Curve_sea0r"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(0.55, 0.85), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 3
+
+[sub_resource type="CurveTexture" id="CurveTexture_g5tsp"]
+curve = SubResource("Curve_sea0r")
+
+[sub_resource type="Curve" id="Curve_e1hrv"]
+_limits = [0.0, 4.0, 0.0, 1.0]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0.45), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="CurveTexture" id="CurveTexture_lv88p"]
+curve = SubResource("Curve_e1hrv")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_lit45"]
+emission_shape = 1
+emission_sphere_radius = 0.16
+angle_min = -180.0
+angle_max = 180.0
+direction = Vector3(0, 1, 0)
+spread = 100.0
+initial_velocity_min = 4.5
+initial_velocity_max = 10.0
+gravity = Vector3(0, -16, 0)
+damping_min = 0.6
+damping_max = 1.4
+scale_min = 0.14
+scale_max = 0.26
+scale_curve = SubResource("CurveTexture_lv88p")
+color = Color(3.8, 1.95, 0.7, 1)
+alpha_curve = SubResource("CurveTexture_g5tsp")
+
+[sub_resource type="QuadMesh" id="QuadMesh_7irhf"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_uwb5n"]
+resource_local_to_scene = true
+render_priority = 0
+shader = ExtResource("6_urw1u")
+shader_parameter/main_tex = ExtResource("9_3cevi")
+shader_parameter/tint = Color(1, 1, 1, 1)
+shader_parameter/shape_lo = 0.12
+shader_parameter/shape_hi = 0.25
+shader_parameter/ragged = 0.05
+shader_parameter/ragged_scale = 12.0
+shader_parameter/ragged_speed = 0.8
+shader_parameter/band_a = 0.34
+shader_parameter/band_b = 0.8
+shader_parameter/cold_gain = 0.45
+shader_parameter/hot_gain = 1.1
+shader_parameter/hot_add = 0.75
+shader_parameter/style_tint = Color(1, 1, 1, 1)
+shader_parameter/edge_color = Color(0.07, 0.032, 0.018, 1)
+shader_parameter/edge_px = 0.0
+
+[sub_resource type="Curve" id="Curve_uia71"]
+_data = [Vector2(0, 0), 0.0, 0.0, 0, 0, Vector2(0.08, 0.9), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 3
+
+[sub_resource type="CurveTexture" id="CurveTexture_iystd"]
+curve = SubResource("Curve_uia71")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_6g1we"]
+emission_shape = 1
+emission_sphere_radius = 0.2
+angle_min = -180.0
+angle_max = 180.0
+direction = Vector3(0, 1, 0)
+spread = 100.0
+initial_velocity_min = 3.0
+initial_velocity_max = 7.0
+gravity = Vector3(0, -18, 0)
+damping_min = 0.3
+damping_max = 0.9
+scale_min = 0.18
+scale_max = 0.34
+color = Color(0.22, 0.14, 0.1, 1)
+alpha_curve = SubResource("CurveTexture_iystd")
+
+[sub_resource type="QuadMesh" id="QuadMesh_47fqu"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_3vtwv"]
+resource_local_to_scene = true
+render_priority = 0
+shader = ExtResource("6_urw1u")
+shader_parameter/main_tex = ExtResource("8_iy2jx")
+shader_parameter/tint = Color(1, 1, 1, 1)
+shader_parameter/shape_lo = 0.12
+shader_parameter/shape_hi = 0.25
+shader_parameter/ragged = 0.05
+shader_parameter/ragged_scale = 12.0
+shader_parameter/ragged_speed = 0.8
+shader_parameter/band_a = 0.35
+shader_parameter/band_b = 0.7
+shader_parameter/cold_gain = 0.55
+shader_parameter/hot_gain = 1.15
+shader_parameter/hot_add = 0.0
+shader_parameter/style_tint = Color(1, 1, 1, 1)
+shader_parameter/edge_color = Color(0.07, 0.032, 0.018, 1)
+shader_parameter/edge_px = 0.016
+
+[sub_resource type="Curve" id="Curve_fiukh"]
+_data = [Vector2(0, 0), 0.0, 0.0, 0, 0, Vector2(0.18, 0.48), 0.0, 0.0, 0, 0, Vector2(0.6, 0.22), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 4
+
+[sub_resource type="CurveTexture" id="CurveTexture_0vion"]
+curve = SubResource("Curve_fiukh")
+
+[sub_resource type="Curve" id="Curve_nxxol"]
+_limits = [0.0, 4.0, 0.0, 1.0]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 2.4), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="CurveTexture" id="CurveTexture_6vkap"]
+curve = SubResource("Curve_nxxol")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_eqovr"]
+emission_shape = 1
+emission_sphere_radius = 0.35
+angle_min = -180.0
+angle_max = 180.0
+direction = Vector3(0, 1, 0)
+spread = 180.0
+initial_velocity_min = 1.4
+initial_velocity_max = 3.2
+gravity = Vector3(0, 1.2, 0)
+damping_min = 1.0
+damping_max = 1.8
+scale_min = 0.9
+scale_max = 1.3
+scale_curve = SubResource("CurveTexture_6vkap")
+color = Color(0.17, 0.16, 0.15, 1)
+alpha_curve = SubResource("CurveTexture_0vion")
+
+[sub_resource type="QuadMesh" id="QuadMesh_c2hwx"]
+
+[node name="火球爆炸" type="Node3D" unique_id=1790872849]
+script = ExtResource("1_jjl1w")
+
+[node name="冲击环" type="MeshInstance3D" parent="." unique_id=930024467]
+top_level = true
+visible = false
+material_override = SubResource("ShaderMaterial_gnrpc")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_vu4tg")
+script = ExtResource("4_u7wd8")
+life = 0.45
+alpha_start = 0.6
+scale_start = 0.8
+scale_end = 3.4
+hold = 0.15
+
+[node name="焦痕暗" type="MeshInstance3D" parent="." unique_id=773771802]
+top_level = true
+visible = false
+material_override = SubResource("ShaderMaterial_cnw2g")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_e1635")
+script = ExtResource("4_u7wd8")
+life = 2.8
+scale_start = 2.2
+scale_end = 2.2
+hold = 0.45
+
+[node name="余烬" type="MeshInstance3D" parent="." unique_id=661773142]
+top_level = true
+visible = false
+material_override = SubResource("ShaderMaterial_28y5t")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_1qxsh")
+script = ExtResource("4_u7wd8")
+life = 1.5
+alpha_start = 0.85
+scale_start = 1.6
+scale_end = 1.55
+hold = 0.1
+
+[node name="焦痕亮" type="MeshInstance3D" parent="." unique_id=1492910154]
+top_level = true
+visible = false
+material_override = SubResource("ShaderMaterial_ajuis")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_a0hyd")
+script = ExtResource("4_u7wd8")
+life = 0.6
+scale_start = 1.9
+scale_end = 1.8
+hold = 0.05
+
+[node name="闪光" type="GPUParticles3D" parent="." unique_id=858041897]
+material_override = SubResource("ShaderMaterial_4d671")
+emitting = false
+amount = 1
+lifetime = 0.1
+one_shot = true
+explosiveness = 1.0
+fixed_fps = 60
+visibility_aabb = AABB(-5, -5, -5, 10, 10, 10)
+local_coords = true
+process_material = SubResource("ParticleProcessMaterial_6itk7")
+draw_pass_1 = SubResource("QuadMesh_vnexu")
+
+[node name="火团" type="GPUParticles3D" parent="." unique_id=915754774]
+material_override = SubResource("ShaderMaterial_yml6m")
+emitting = false
+amount = 30
+lifetime = 0.5
+one_shot = true
+explosiveness = 0.55
+fixed_fps = 60
+visibility_aabb = AABB(-5, -5, -5, 10, 10, 10)
+local_coords = true
+process_material = SubResource("ParticleProcessMaterial_24ext")
+draw_pass_1 = SubResource("QuadMesh_dth0c")
+
+[node name="火星亮" type="GPUParticles3D" parent="." unique_id=880362355]
+material_override = SubResource("ShaderMaterial_wydcx")
+emitting = false
+amount = 44
+lifetime = 0.85
+one_shot = true
+explosiveness = 1.0
+fixed_fps = 60
+visibility_aabb = AABB(-5, -5, -5, 10, 10, 10)
+local_coords = true
+process_material = SubResource("ParticleProcessMaterial_lit45")
+draw_pass_1 = SubResource("QuadMesh_7irhf")
+
+[node name="火星暗" type="GPUParticles3D" parent="." unique_id=1095823350]
+material_override = SubResource("ShaderMaterial_uwb5n")
+emitting = false
+amount = 30
+lifetime = 1.5
+one_shot = true
+explosiveness = 0.9
+fixed_fps = 60
+visibility_aabb = AABB(-5, -5, -5, 10, 10, 10)
+local_coords = true
+process_material = SubResource("ParticleProcessMaterial_6g1we")
+draw_pass_1 = SubResource("QuadMesh_47fqu")
+
+[node name="烟" type="GPUParticles3D" parent="." unique_id=1094600823]
+material_override = SubResource("ShaderMaterial_3vtwv")
+emitting = false
+amount = 16
+lifetime = 1.6
+one_shot = true
+explosiveness = 0.8
+fixed_fps = 60
+visibility_aabb = AABB(-5, -5, -5, 10, 10, 10)
+local_coords = true
+process_material = SubResource("ParticleProcessMaterial_eqovr")
+draw_pass_1 = SubResource("QuadMesh_c2hwx")
+
+[node name="火光" type="OmniLight3D" parent="." unique_id=1931831419]
+visible = false
+light_color = Color(1, 0.52, 0.16, 1)
+light_energy = 10.0
+light_specular = 0.2
+light_bake_mode = 0
+omni_range = 9.0
+omni_attenuation = 1.2

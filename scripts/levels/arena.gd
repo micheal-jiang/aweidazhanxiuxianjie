@@ -22,6 +22,7 @@ extends Node3D
 @onready var pickups: Node3D = $PickupManager
 @onready var director: Node = $SpawnDirector
 @onready var weapon: Node = $WeaponSystem
+@onready var vfx: Node3D = $VFX
 @onready var game_director: Node = $GameDirector
 @onready var hud: CanvasLayer = $HUD
 @onready var upgrade_ui: CanvasLayer = $UpgradeUI
@@ -60,7 +61,7 @@ func _wire() -> void:
 
 	# 武器：需要相机（瞄准）、敌人（命中）、Progression（伤害/攻速等词条）、
 	#       DamageSystem（唯一伤害入口）、TerrainScar（沿途犁地）
-	weapon.setup(player, player.camera, mgr, progression, damage_sys, scar)
+	weapon.setup(player, player.camera, mgr, progression, damage_sys, scar, vfx)
 	player.weapon = weapon
 
 	# 神通：只管冷却和按键，实际弹道复用 weapon.cast_volley()

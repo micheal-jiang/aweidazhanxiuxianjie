@@ -19,6 +19,7 @@
 [ext_resource type="Script" path="res://scripts/combat/terrain_scar.gd" id="21_scar"]
 [ext_resource type="Script" path="res://scripts/combat/skill_system.gd" id="22_skill"]
 [ext_resource type="Script" path="res://scripts/combat/damage_popup.gd" id="23_popup"]
+[ext_resource type="Script" path="res://特效/脚本/特效总管.gd" id="24_vfx"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_night"]
 sky_top_color = Color(0.016, 0.02, 0.078, 1)
@@ -144,6 +145,9 @@ script = ExtResource("9_qrxf6")
 
 [node name="DamagePopup" type="CanvasLayer" parent="."]
 script = ExtResource("23_popup")
+
+[node name="VFX" type="Node3D" parent="."]
+script = ExtResource("24_vfx")
 
 [node name="Vignette" type="CanvasLayer" parent="." unique_id=1928374650]
 layer = 0

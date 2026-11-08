@@ -1,0 +1,235 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://特效/脚本/火球本体特效.gd" id="1_fpngd"]
+[ext_resource type="Shader" path="res://特效/着色器/火球内核.gdshader" id="2_uirmj"]
+[ext_resource type="Shader" path="res://特效/着色器/火焰壳.gdshader" id="3_1ukim"]
+[ext_resource type="Texture2D" path="res://特效/贴图/火焰流动.png" id="4_r7fw8"]
+[ext_resource type="Shader" path="res://特效/第三方/GPUTrail3D/shaders/trail.gdshader" id="5_cnjc2"]
+[ext_resource type="Shader" path="res://特效/第三方/GPUTrail3D/shaders/trail_draw_pass.gdshader" id="6_tiomu"]
+[ext_resource type="Texture2D" path="res://特效/贴图/拖尾.png" id="7_gl5lv"]
+[ext_resource type="Script" path="res://特效/第三方/GPUTrail3D/GPUTrail3D.gd" id="8_aqjob"]
+[ext_resource type="Texture2D" path="res://特效/贴图/火焰团.png" id="9_nv1h1"]
+[ext_resource type="Texture2D" path="res://特效/贴图/火星.png" id="10_nq84n"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_ogckj"]
+render_priority = 0
+shader = ExtResource("2_uirmj")
+shader_parameter/core_color = Color(2.2, 0.7, 0.16, 1)
+shader_parameter/edge_color = Color(1, 0.22, 0.03, 1)
+shader_parameter/falloff = 0.55
+
+[sub_resource type="SphereMesh" id="SphereMesh_x13yc"]
+radius = 0.8
+height = 1.6
+radial_segments = 24
+rings = 12
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_26s1s"]
+render_priority = 0
+shader = ExtResource("3_1ukim")
+shader_parameter/flow_a = ExtResource("4_r7fw8")
+shader_parameter/flow_b = ExtResource("4_r7fw8")
+shader_parameter/hot_color = Color(1, 0.82, 0.36, 1)
+shader_parameter/cool_color = Color(1, 0.26, 0.04, 1)
+shader_parameter/energy = 1.6
+shader_parameter/scroll_a = Vector2(0.06, 0.015)
+shader_parameter/scroll_b = Vector2(-0.035, 0.05)
+shader_parameter/scale_b = 1.9
+shader_parameter/density = 1.3
+shader_parameter/hardness = 1.4
+
+[sub_resource type="SphereMesh" id="SphereMesh_1mhjk"]
+radius = 1.12
+height = 2.24
+radial_segments = 32
+rings = 16
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_23lph"]
+shader = ExtResource("5_cnjc2")
+
+[sub_resource type="Gradient" id="Gradient_bg0d7"]
+offsets = PackedFloat32Array(0, 0.52, 1)
+colors = PackedColorArray(6, 3, 1, 1, 6, 3, 1, 0.24, 6, 3, 1, 0)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_21c52"]
+gradient = SubResource("Gradient_bg0d7")
+use_hdr = true
+
+[sub_resource type="Curve" id="Curve_qfxo1"]
+_limits = [0.0, 2.0, 0.0, 1.0]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0.55), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="CurveTexture" id="CurveTexture_jtjxr"]
+curve = SubResource("Curve_qfxo1")
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_a6oc7"]
+resource_local_to_scene = true
+render_priority = 0
+shader = ExtResource("6_tiomu")
+shader_parameter/tex = ExtResource("7_gl5lv")
+shader_parameter/uv_offset = Vector2(0, 0)
+shader_parameter/color_ramp = SubResource("GradientTexture1D_21c52")
+shader_parameter/curve = SubResource("CurveTexture_jtjxr")
+shader_parameter/emmission_transform = null
+shader_parameter/flags = 46
+
+[sub_resource type="QuadMesh" id="QuadMesh_nx6qs"]
+material = SubResource("ShaderMaterial_a6oc7")
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_3mrdv"]
+transparency = 1
+blend_mode = 1
+cull_mode = 2
+shading_mode = 0
+vertex_color_use_as_albedo = true
+albedo_color = Color(1.55, 0.46, 0.1, 1)
+albedo_texture = ExtResource("9_nv1h1")
+disable_receive_shadows = true
+billboard_mode = 3
+billboard_keep_scale = true
+particles_anim_h_frames = 1
+particles_anim_v_frames = 1
+particles_anim_loop = false
+
+[sub_resource type="Gradient" id="Gradient_ht62f"]
+offsets = PackedFloat32Array(0, 0.28, 1)
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_3dunj"]
+gradient = SubResource("Gradient_ht62f")
+
+[sub_resource type="Curve" id="Curve_ji7sh"]
+_limits = [0.0, 2.0, 0.0, 1.0]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0.5), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="CurveTexture" id="CurveTexture_34upf"]
+curve = SubResource("Curve_ji7sh")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_o312q"]
+emission_shape = 1
+emission_sphere_radius = 0.5
+angle_min = -180.0
+angle_max = 180.0
+direction = Vector3(0, 0, 1)
+spread = 180.0
+initial_velocity_min = 0.2
+initial_velocity_max = 0.6
+gravity = Vector3(0, 0, 0)
+damping_min = 2.0
+damping_max = 3.5
+scale_curve = SubResource("CurveTexture_34upf")
+color_ramp = SubResource("GradientTexture1D_3dunj")
+
+[sub_resource type="QuadMesh" id="QuadMesh_mrtx2"]
+size = Vector2(0.75, 0.75)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_aor8o"]
+transparency = 1
+blend_mode = 1
+cull_mode = 2
+shading_mode = 0
+vertex_color_use_as_albedo = true
+albedo_color = Color(2.4, 1.1, 0.34, 1)
+albedo_texture = ExtResource("10_nq84n")
+disable_receive_shadows = true
+billboard_mode = 3
+billboard_keep_scale = true
+particles_anim_h_frames = 1
+particles_anim_v_frames = 1
+particles_anim_loop = false
+
+[sub_resource type="Gradient" id="Gradient_c2y3q"]
+offsets = PackedFloat32Array(0, 0.15, 1)
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_chygi"]
+gradient = SubResource("Gradient_c2y3q")
+
+[sub_resource type="Curve" id="Curve_aiaht"]
+_limits = [0.0, 2.0, 0.0, 1.0]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0.55), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="CurveTexture" id="CurveTexture_hs6p5"]
+curve = SubResource("Curve_aiaht")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_qhh87"]
+emission_shape = 1
+emission_sphere_radius = 0.85
+direction = Vector3(0, 0, 1)
+spread = 180.0
+initial_velocity_min = 0.8
+initial_velocity_max = 2.2
+angular_velocity_min = -180.0
+angular_velocity_max = 180.0
+gravity = Vector3(0, 1.2, 0)
+damping_min = 1.5
+damping_max = 3.0
+scale_curve = SubResource("CurveTexture_hs6p5")
+color_ramp = SubResource("GradientTexture1D_chygi")
+
+[sub_resource type="QuadMesh" id="QuadMesh_4wrhl"]
+size = Vector2(0.45, 0.45)
+
+[node name="火球本体" type="Node3D" unique_id=1164570998]
+script = ExtResource("1_fpngd")
+
+[node name="内核" type="MeshInstance3D" parent="." unique_id=1713423679]
+material_override = SubResource("ShaderMaterial_ogckj")
+cast_shadow = 0
+mesh = SubResource("SphereMesh_x13yc")
+
+[node name="火焰壳" type="MeshInstance3D" parent="." unique_id=1411286744]
+material_override = SubResource("ShaderMaterial_26s1s")
+cast_shadow = 0
+mesh = SubResource("SphereMesh_1mhjk")
+
+[node name="拖尾" type="GPUParticles3D" parent="." unique_id=1964266378]
+transform = Transform3D(1, 0, 0, 0, 0.35, 0, 0, 0, 1, 0, 0, 0)
+emitting = false
+amount = 13
+lifetime = 13.0
+explosiveness = 1.0
+fixed_fps = 60
+visibility_aabb = AABB(-40, -40, -40, 80, 80, 80)
+process_material = SubResource("ShaderMaterial_23lph")
+draw_pass_1 = SubResource("QuadMesh_nx6qs")
+script = ExtResource("8_aqjob")
+length = 13
+length_seconds = 0.21666666666666667
+texture = ExtResource("7_gl5lv")
+scroll = Vector2(2.5, 0)
+color_ramp = SubResource("GradientTexture1D_21c52")
+curve = SubResource("CurveTexture_jtjxr")
+use_red_as_alpha = true
+billboard = true
+_defaults_have_been_set = true
+
+[node name="火焰尾" type="GPUParticles3D" parent="." unique_id=2109963261]
+material_override = SubResource("StandardMaterial3D_3mrdv")
+emitting = false
+amount = 20
+lifetime = 0.28
+fixed_fps = 60
+visibility_aabb = AABB(-30, -30, -30, 60, 60, 60)
+process_material = SubResource("ParticleProcessMaterial_o312q")
+draw_pass_1 = SubResource("QuadMesh_mrtx2")
+
+[node name="火星" type="GPUParticles3D" parent="." unique_id=1467292038]
+material_override = SubResource("StandardMaterial3D_aor8o")
+emitting = false
+amount = 12
+lifetime = 0.34
+fixed_fps = 60
+visibility_aabb = AABB(-30, -30, -30, 60, 60, 60)
+process_material = SubResource("ParticleProcessMaterial_qhh87")
+draw_pass_1 = SubResource("QuadMesh_4wrhl")
+
+[node name="火光" type="OmniLight3D" parent="." unique_id=1247895037]
+light_color = Color(1, 0.45, 0.12, 1)
+light_energy = 4.0
+light_specular = 0.2
+light_bake_mode = 0
+omni_range = 7.5
