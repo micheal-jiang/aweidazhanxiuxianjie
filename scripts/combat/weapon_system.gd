@@ -18,19 +18,16 @@ extends Node
 ## 伤害 / 攻速 / 穿透 / 飞剑数统一从 Progression 读（词条加成实时生效）
 ## 命中结算一律走 DamageSystem.hit()，这样暴击、状态、combo 效果只有一条路径。
 ##
-## 视觉：御剑弹道用对象池（预热 16 把）复用，挂在世界空间的 "SwordFX" 节点下，
-## 不随玩家移动/旋转。
+## 视觉：御剑弹道和火球一样只管飞行数据，外貌全部由特效总管负责 ——
+## 出鞘时领一个整数槽位号，每帧报个坐标，飞完还回去。这里不建网格、不建材质。
 
 const HITSTOP_SEC: float = 0.05
 const HITSTOP_SCALE: float = 0.05
 const HITSTOP_CD: float = 0.5
 
-# ---------------- 飞剑视觉参数 ----------------
+# ---------------- 飞剑飞行参数 ----------------
+## 剑长什么样（尺寸 / 颜色 / 自发光）全在 特效/预制体/飞剑.tscn，这里一个数都不留。
 const PROJECTILE_SPEED: float = 110.0    # m/s：40m 约 0.36s，与 2 发/s 射速只少量重叠
-const POOL_SIZE: int = 16                # 预热把数（峰值：5 剑 x 0.36s x 2 发/s ≈ 4 把在飞）
-const SWORD_SIZE: Vector3 = Vector3(0.05, 0.05, 0.85)
-const SWORD_COLOR: Color = Color(1.0, 0.84, 0.42)   # 淡金，明显区别于敌人的亮青 (0.22,0.46,0.70)
-const SWORD_EMISSION_ENERGY: float = 5.0            # 超过 glow_hdr_threshold(0.95) 才会起泛光
 const MUZZLE_OFFSET: float = 0.6         # 起点前推，避免糊在镜头上
 # 第三人称：出剑点在角色身上（player 原点 = 胶囊中心 ≈ 腰部），
 # 不能再从相机飞出去，否则剑会穿过角色身体。
@@ -61,20 +58,16 @@ var _cam: Camera3D = null
 var _mgr: Node3D = null
 var _prog: Node = null
 var _dmg: Node = null          # DamageSystem：所有命中的唯一结算入口
-var _scar: Node3D = null       # TerrainScar：飞剑沿途犁出的地面痕迹
-var _vfx: Node3D = null        # 特效总管：只从这里要爆炸，不直接碰粒子
+var _vfx: Node3D = null        # 特效总管：爆炸 / 剑 / 痕迹都只从这里要，不直接碰节点
 
 var _cd: float = 0.0
 var _hitstop_cd: float = 0.0
 var _hits: Array = []
 
 # ---------------- 飞剑对象池 ----------------
-## 特效根节点：必须挂世界空间（arena 根 / current_scene），
-## 否则作为 weapon(player 子节点) 的子物体会跟着玩家一起移动旋转，看起来"粘在身上"。
-var _fx_root: Node3D = null
-var _sword_mesh: BoxMesh = null
-var _sword_mat: StandardMaterial3D = null
-var _proj_pool: Array = []      # 空闲：Dictionary{node,pos,dir,remain,wait}
+## 这里只存"飞行数据"。视觉是特效总管那边的槽位，用 fx 字段记着是哪一个；
+## 多剑逐把出鞘，fx = -1 表示还没到出场时间、世界上根本没有这把剑。
+var _proj_pool: Array = []      # 空闲：Dictionary{pos,dir,remain,wait,fx}
 var _proj_active: Array = []    # 飞行中
 
 # ---------------- 火球对象池 ----------------
@@ -85,15 +78,14 @@ var _blast_hits: Array = []     # sphere_overlaps 的查询缓冲
 
 
 func setup(player: Node3D, cam: Camera3D, mgr: Node3D, prog: Node, dmg: Node,
-		scar: Node3D, vfx: Node3D) -> void:
+		vfx: Node3D) -> void:
 	_player = player
 	_cam = cam
 	_mgr = mgr
 	_prog = prog
 	_dmg = dmg
-	_scar = scar
 	_vfx = vfx
-	_init_fx()
+	_init_proj_pool()
 	_init_orb_pool()
 
 
@@ -169,7 +161,7 @@ func _fire_sword() -> bool:
 	_spawn_swords(muzzle, dir, fly_dist)
 
 	# ⑤ 沿途犁地：痕迹从出剑点贴地铺到落点
-	_scar.mark_path(muzzle, dir, fly_dist)
+	_vfx.scar_mark(muzzle, dir, fly_dist)
 	return true
 
 
@@ -244,55 +236,21 @@ func cast_volley(count: int, fan_deg: float, damage_ratio: float) -> void:
 		var vd: float = maxf(_end_distance(_hits, n), 0.60)
 		# 齐射每条射线只出一把剑：12 道 × 5 把会把对象池打空，视觉反而更乱
 		_launch(muzzle + dir * MUZZLE_OFFSET, muzzle + dir * vd, dir, 0.0)
-		_scar.mark_path(muzzle, dir, vd)
+		_vfx.scar_mark(muzzle, dir, vd)
 
 
 # ---------------- 飞剑视觉 ----------------
 
-## 建池。特效根挂 player.get_parent()（= arena 根），取不到再退 current_scene。
-func _init_fx() -> void:
-	_sword_mesh = BoxMesh.new()
-	_sword_mesh.size = SWORD_SIZE
-
-	_sword_mat = StandardMaterial3D.new()
-	_sword_mat.albedo_color = Color(0.05, 0.06, 0.08, 1.0)
-	_sword_mat.emission_enabled = true
-	_sword_mat.emission = SWORD_COLOR
-	_sword_mat.emission_energy_multiplier = SWORD_EMISSION_ENERGY
-	_sword_mat.metallic = 0.25
-	_sword_mat.roughness = 0.30
-
-	_fx_root = Node3D.new()
-	_fx_root.name = "SwordFX"
-	_fx_root.top_level = true      # 忽略父节点变换，飞剑一律用世界坐标
-
-	var host: Node = null
-	if _player != null:
-		host = _player.get_parent()
-	if host == null:
-		var tree := get_tree()
-		if tree != null:
-			host = tree.current_scene
-	if host != null:
-		host.add_child(_fx_root)
-
-	for i in range(POOL_SIZE):
-		var mi := MeshInstance3D.new()
-		mi.name = "Sword_%d" % i
-		mi.mesh = _sword_mesh
-		mi.material_override = _sword_mat
-		# 飞剑不投影：剑身只有 5cm 宽，落到地面是一条 2~3 像素的细线，
-		# 而它以 110 m/s 飞行，每帧跳约 1.8m —— 落影不可读且会逐帧闪烁，收益为负。
-		# 剑是全自发光体，玩家靠辉光读位置，不靠影子。
-		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		mi.visible = false
-		_fx_root.add_child(mi)
+## 飞剑槽位表：只存飞行数据，外貌由特效总管按 fx 槽位号负责。
+## 槽位数量直接问特效总管要，不在这里另写一个数字。
+func _init_proj_pool() -> void:
+	for i in range(int(_vfx.sword_capacity())):
 		_proj_pool.append({
-			"node": mi,
 			"pos": Vector3.ZERO,
 			"dir": Vector3.FORWARD,
 			"remain": 0.0,
 			"wait": 0.0,
+			"fx": -1,
 		})
 
 
@@ -328,8 +286,6 @@ func _end_distance(hits: Array, n: int) -> float:
 
 ## 一次攻击发射 n 把剑（数量走 _sword_count()，受词条影响），带横向 + 时间错位
 func _spawn_swords(origin: Vector3, dir: Vector3, end_dist: float) -> void:
-	if _fx_root == null:
-		return
 	var count: int = maxi(1, _sword_count())
 	var right := _cam.global_basis.x
 	if right.length_squared() < 0.000001:
@@ -351,14 +307,12 @@ func _launch(start: Vector3, endp: Vector3, dir: Vector3, wait: float) -> void:
 	p["dir"] = dir
 	p["remain"] = maxf(start.distance_to(endp), 0.05)
 	p["wait"] = wait
-	var node: MeshInstance3D = p["node"]
-	node.global_position = start
-	node.global_basis = _blade_basis(dir)
-	node.visible = (wait <= 0.0)
+	# 还没出鞘：等 wait 走完再向特效总管要槽位，在此之前世界上一把剑都没有
+	p["fx"] = -1
 	_proj_active.append(p)
 
 
-## 取一把空闲剑；池空时抢占最早发射的那把，保证不掉帧时"看得见"
+## 取一个空闲槽位；槽位用光时抢占发射最早的那把，保证不掉帧时"看得见"
 func _acquire() -> Dictionary:
 	if _proj_pool.is_empty():
 		if _proj_active.is_empty():
@@ -370,8 +324,9 @@ func _acquire() -> Dictionary:
 
 
 func _recycle(p: Dictionary) -> void:
-	var node: MeshInstance3D = p["node"]
-	node.visible = false
+	if int(p["fx"]) >= 0:
+		_vfx.sword_release(int(p["fx"]))
+		p["fx"] = -1
 	p["remain"] = 0.0
 	p["wait"] = 0.0
 	_proj_pool.append(p)
@@ -386,20 +341,21 @@ func _update_projectiles(delta: float) -> void:
 		var p: Dictionary = _proj_active[i]
 		var wait: float = p["wait"]
 		if wait > 0.0:
-			p["wait"] = wait - delta
-			i += 1
-			continue
-		var node: MeshInstance3D = p["node"]
-		node.visible = true
+			wait = maxf(wait - delta, 0.0)
+			p["wait"] = wait
+			if wait > 0.0:
+				i += 1
+				continue
+		if int(p["fx"]) < 0:
+			p["fx"] = _vfx.sword_spawn(p["pos"], p["dir"])
 		var remain: float = p["remain"]
 		var pos: Vector3 = p["pos"]
-		var d: Vector3 = p["dir"]
 		var move: float = minf(step, remain)
-		pos += d * move
+		pos += (p["dir"] as Vector3) * move
 		remain -= move
 		p["pos"] = pos
 		p["remain"] = remain
-		node.global_position = pos
+		_vfx.sword_move(int(p["fx"]), pos)
 		if remain <= 0.0:
 			_recycle(p)
 			_proj_active.remove_at(i)
@@ -504,23 +460,8 @@ func _explode(o: Dictionary) -> void:
 		_hitstop()
 
 
-## 剑刃长轴是 BoxMesh 的局部 Z，用 looking_at 让 -Z 对准飞行方向
-func _blade_basis(d: Vector3) -> Basis:
-	var fwd := d
-	if fwd.length_squared() < 0.000001:
-		fwd = Vector3.FORWARD
-	fwd = fwd.normalized()
-	var up := Vector3.UP
-	if absf(fwd.dot(up)) > 0.99:
-		up = Vector3.BACK
-	return Basis.looking_at(fwd, up)
-
-
+## 武器被移除时清空槽位表（视觉节点归特效总管，不用这里收）
 func _exit_tree() -> void:
-	# 武器被移除时连带清掉特效根，避免重开一局后残留空节点
-	if _fx_root != null and is_instance_valid(_fx_root):
-		_fx_root.queue_free()
-	_fx_root = null
 	_proj_pool.clear()
 	_proj_active.clear()
 	_orb_pool.clear()

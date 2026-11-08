@@ -32,9 +32,15 @@ render_mode unshaded, cull_front, depth_draw_never, depth_test_disabled, shadows
 uniform sampler2D main_tex : source_color, filter_linear_mipmap, repeat_disable;
 uniform sampler2D depth_tex : hint_depth_texture, filter_nearest;
 
-// 投影体：中心（世界坐标）、水平半边、竖直半边
+// 投影体：中心（世界坐标）、朝向、沿朝向的半长、垂直朝向的半宽、竖直半边
+//
+// 方贴花（爆炸焦痕）传 dir = (1,0)、half_len = half_wid；
+// 条带（剑气犁地）传剑气方向、half_len 拉长、half_wid 压到几厘米。
+// 同一个着色器、同一条出框判定，不分支。
 uniform vec3 center = vec3(0.0);
-uniform float half_ext = 1.0;
+uniform vec2 dir = vec2(1.0, 0.0);
+uniform float half_len = 1.0;
+uniform float half_wid = 1.0;
 uniform float half_height = 4.0;
 
 uniform vec4 tint : source_color = vec4(1.0, 1.0, 1.0, 1.0);
@@ -93,17 +99,23 @@ void fragment() {
 	// 写成"全部满足才留下"的正向判断：天空的深度还原出来可能是 NaN / inf，
 	// 而 NaN 参与任何比较都是 false。用 `if (abs(...) > ...) discard` 这种反向写法，
 	// NaN 会让条件为 false，于是天空也照样画出一片花花绿绿的东西。
-	vec2 rel = wpos.xz - center.xz;
-	bool inside = abs(rel.x) <= half_ext
-			&& abs(rel.y) <= half_ext
+	//
+	// 投影矩形可以是任意朝向：把地面坐标投到 (沿朝向, 垂直朝向) 这组基上再比大小。
+	vec2 p = wpos.xz - center.xz;
+	vec2 ex = normalize(dir);
+	vec2 ey = vec2(-ex.y, ex.x);
+	float along = dot(p, ex);
+	float across = dot(p, ey);
+	bool inside = abs(along) <= half_len
+			&& abs(across) <= half_wid
 			&& abs(wpos.y - center.y) <= half_height;
 	if (!inside) {
 		discard;
 	}
 
 	// ---- 3. 投影 UV ----
-	// u 顺着 +X，v 逆着 +Z —— 和原来 QuadMesh 的朝向一致，换实现不换画面
-	vec2 uv = vec2(rel.x, -rel.y) / (2.0 * half_ext) + 0.5;
+	// u 顺着朝向，v 逆着垂直方向 —— dir=(1,0) 时就是原来的 "u 顺 +X、v 逆 +Z"
+	vec2 uv = vec2(along / (2.0 * half_len) + 0.5, 0.5 - across / (2.0 * half_wid));
 
 	// ---- 4. 以下与 风格化.gdshader 完全一致 ----
 	float wob = 0.0;

@@ -17,7 +17,6 @@ extends Node3D
 @onready var terrain: Node = $TerraBrush
 @onready var damage_sys: Node = $DamageSystem
 @onready var popup: CanvasLayer = $DamagePopup
-@onready var scar: Node3D = $TerrainScar
 @onready var skill: Node = $SkillSystem
 @onready var pickups: Node3D = $PickupManager
 @onready var director: Node = $SpawnDirector
@@ -50,7 +49,6 @@ func _wire() -> void:
 	# 伤害总闸：状态槽必须建在"敌人刷出来"之前，所以放在这里而不是更后面
 	popup.setup(player.camera)
 	damage_sys.setup(mgr, progression, player, popup)
-	scar.set_terrain(terrain)
 
 	# 灵石：敌人死亡掉落直连
 	pickups.setup(player, progression)
@@ -60,8 +58,8 @@ func _wire() -> void:
 	director.setup(player, mgr)
 
 	# 武器：需要相机（瞄准）、敌人（命中）、Progression（伤害/攻速等词条）、
-	#       DamageSystem（唯一伤害入口）、TerrainScar（沿途犁地）
-	weapon.setup(player, player.camera, mgr, progression, damage_sys, scar, vfx)
+	#       DamageSystem（唯一伤害入口）、特效总管（爆炸 / 飞剑 / 接地图痕迹）
+	weapon.setup(player, player.camera, mgr, progression, damage_sys, vfx)
 	player.weapon = weapon
 
 	# 神通：只管冷却和按键，实际弹道复用 weapon.cast_volley()

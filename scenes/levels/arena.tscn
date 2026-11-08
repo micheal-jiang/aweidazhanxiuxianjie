@@ -16,7 +16,6 @@
 [ext_resource type="PackedScene" uid="uid://bhjvr401tnlbd" path="res://模型资源/环境包1/CommonTree_2.gltf" id="13_l73kt"]
 [ext_resource type="Image" uid="uid://c1aai7unhqawt" path="res://terrainBrush相关/Object_0_0_0.res" id="14_l73kt"]
 [ext_resource type="Script" path="res://scripts/combat/damage_system.gd" id="20_dsys"]
-[ext_resource type="Script" path="res://scripts/combat/terrain_scar.gd" id="21_scar"]
 [ext_resource type="Script" path="res://scripts/combat/skill_system.gd" id="22_skill"]
 [ext_resource type="Script" path="res://scripts/combat/damage_popup.gd" id="23_popup"]
 [ext_resource type="Script" path="res://特效/脚本/特效总管.gd" id="24_vfx"]
@@ -124,9 +123,6 @@ script = ExtResource("5_xw745")
 
 [node name="DamageSystem" type="Node" parent="."]
 script = ExtResource("20_dsys")
-
-[node name="TerrainScar" type="Node3D" parent="."]
-script = ExtResource("21_scar")
 
 [node name="SkillSystem" type="Node" parent="."]
 script = ExtResource("22_skill")

@@ -29,6 +29,7 @@ func _process(delta: float) -> bool:
 		_stage = 1
 		_check_burst()
 		_check_orb_scene()
+		_check_sword_scar()
 		_check_orb_alloc()
 		_check_weapon_link()
 
@@ -86,15 +87,15 @@ func _check_burst() -> void:
 	var longest: float = 0.0
 	for p in parts:
 		longest = maxf(longest, p.lifetime)
+	# 贴片不是靠节点名认出来的，是场景里显式填进 pads 数组的（爆发特效.gd 的 @export）
 	var pads: Array = []
-	for c in b.get_children():
-		if c is MeshInstance3D:
-			pads.append(c)
-			longest = maxf(longest, float(c.get("life")))
+	for c in b.pads:
+		pads.append(c)
+		longest = maxf(longest, float(c.get("life")))
 	print("粒子层 %d，贴地贴片 %d，最长寿命 = %.2fs，total_life = %.2fs" % [
 		parts.size(), pads.size(), longest, b.total_life])
 	if pads.size() < 1:
-		_fails.append("一块贴地贴花都没有，地面不会留下任何痕迹")
+		_fails.append("pads 数组是空的，地面不会留下任何痕迹")
 	for pad in pads:
 		var pm := pad.material_override as ShaderMaterial
 		if pm == null:
@@ -157,15 +158,19 @@ func _check_burst() -> void:
 		var blast: float = 2.4
 		var pm := pad.material_override as ShaderMaterial
 		var want_half: float = float(pad.get("base_size")) * blast * float(pad.get("scale_start")) * 0.5
-		var half_ext: float = float(pm.get_shader_parameter("half_ext"))
+		var half_len: float = float(pm.get_shader_parameter("half_len"))
+		var half_wid: float = float(pm.get_shader_parameter("half_wid"))
+		var pdir: Vector2 = pm.get_shader_parameter("dir")
 		var c: Vector3 = pm.get_shader_parameter("center")
 		var tint: Color = pm.get_shader_parameter("tint")
-		print("%s：半边长 %.2f m（应 %.2f）  盒子 %.1f×%.1f×%.1f  center=%s（应 %s）  透明度 %.2f" % [
-			pad.name, half_ext, want_half, pad.scale.x, pad.scale.y, pad.scale.z,
-			str(c), str(at), tint.a])
-		if absf(half_ext - want_half) > 0.01:
-			_fails.append("%s 半边长 %.2f ≠ 期望 %.2f（贴花是 top_level，拿不到根节点的 scale）" % [
-				pad.name, half_ext, want_half])
+		print("%s：半边长 %.2f/%.2f m（应 %.2f）  dir=%s  盒子 %.1f×%.1f×%.1f  center=%s（应 %s）  透明度 %.2f" % [
+			pad.name, half_len, half_wid, want_half, str(pdir),
+			pad.scale.x, pad.scale.y, pad.scale.z, str(c), str(at), tint.a])
+		if absf(half_len - want_half) > 0.01 or absf(half_wid - want_half) > 0.01:
+			_fails.append("%s 半边长 %.2f/%.2f ≠ 期望 %.2f（贴花是 top_level，拿不到根节点的 scale）" % [
+				pad.name, half_len, half_wid, want_half])
+		if pdir.distance_to(Vector2(1.0, 0.0)) > 0.001:
+			_fails.append("%s 的投影朝向 %s 不是 +X，方贴花会跟着歪" % [pad.name, str(pdir)])
 		if absf(pad.scale.x - want_half * 2.0) > 0.02:
 			_fails.append("%s 盒子水平尺寸 %.2f ≠ 投影范围 %.2f" % [
 				pad.name, pad.scale.x, want_half * 2.0])
@@ -178,10 +183,11 @@ func _check_burst() -> void:
 			_fails.append("%s 播放后透明度 %.2f ≠ alpha_start %.2f" % [
 				pad.name, tint.a, float(pad.get("alpha_start"))])
 
-	# 火光必须在开场打亮，否则命中那一下完全没有环境反应
-	var lamp = b.get_node_or_null("火光")
+	# 火光必须在开场打亮，否则命中那一下完全没有环境反应。
+	# 它也是场景里显式填进 flash 字段的，不靠 $火光 这个节点名。
+	var lamp: OmniLight3D = b.flash
 	if lamp == null:
-		_fails.append("没有火光节点，命中不会照亮环境")
+		_fails.append("flash 字段是空的，命中不会照亮环境")
 	else:
 		print("火光：energy=%.1f  range=%.1f  visible=%s" % [
 			lamp.light_energy, lamp.omni_range, str(lamp.visible)])
@@ -306,6 +312,99 @@ func _check_orb_scene() -> void:
 			still += 1
 	if still > 0:
 		_fails.append("release 之后还有 %d 层在发射" % still)
+
+
+## 飞剑和剑气痕迹现在都在特效层。武器侧只应剩飞行数据 + 一个整数槽位号。
+func _check_sword_scar() -> void:
+	print("\n===== 飞剑本体（特效槽位）=====")
+	var w = _scene.get_node("WeaponSystem")
+	print("特效飞剑槽位 = %d（sword_pool=%d），武器侧槽位 = %d" % [
+		_vfx.sword_capacity(), _vfx.sword_pool, w._proj_pool.size()])
+	if _vfx.sword_capacity() != _vfx.sword_pool:
+		_fails.append("sword_capacity %d ≠ sword_pool %d" % [
+			_vfx.sword_capacity(), _vfx.sword_pool])
+	if w._proj_pool.size() != _vfx.sword_capacity():
+		_fails.append("武器飞剑槽位 %d ≠ 特效飞剑槽位 %d" % [
+			w._proj_pool.size(), _vfx.sword_capacity()])
+	# 武器侧不该再自己建网格 / 材质
+	if w.get("_sword_mesh") != null or w.get("_sword_mat") != null or w.get("_fx_root") != null:
+		_fails.append("武器系统里还留着飞剑视觉的旧字段")
+
+	var at := Vector3(3.0, 2.0, -4.0)
+	var dir := Vector3(1.0, 0.0, 1.0).normalized()
+	var idx: int = _vfx.sword_spawn(at, dir)
+	var s = _vfx._swords[idx]
+	print("spawn -> 槽位 %d  位置 = %s  可见 = %s" % [
+		idx, str(s.global_position), str(s.visible)])
+	if not s.visible:
+		_fails.append("sword_spawn 之后剑不可见")
+	if s.global_position.distance_to(at) > 0.001:
+		_fails.append("剑没摆到出鞘点")
+	# 剑身长轴是局部 -Z，必须对准飞行方向，否则剑是横着飞的
+	var nose: Vector3 = -s.global_basis.z
+	if nose.distance_to(dir) > 0.01:
+		_fails.append("剑的朝向 %s ≠ 飞行方向 %s" % [str(nose), str(dir)])
+
+	var moved := at + dir * 5.0
+	_vfx.sword_move(idx, moved)
+	if s.global_position.distance_to(moved) > 0.001:
+		_fails.append("sword_move 没把剑挪过去")
+	_vfx.sword_release(idx)
+	if s.visible:
+		_fails.append("sword_release 之后剑还可见")
+
+	# 武器侧那条链路：出鞘 -> 逐帧推进 -> 飞完还槽位。以前是直接改节点，现在是借还槽位号。
+	var before: int = _vfx._sword_free.size()
+	w._launch(Vector3(0.0, 1.0, 0.0), Vector3(0.0, 1.0, 10.0), Vector3(0.0, 0.0, 1.0), 0.0)
+	w._update_projectiles(0.05)
+	var flying: Dictionary = w._proj_active[w._proj_active.size() - 1]
+	print("武器出鞘 -> fx 槽位 = %d（应 >= 0），剩余 %.2f m" % [
+		int(flying["fx"]), float(flying["remain"])])
+	if int(flying["fx"]) < 0:
+		_fails.append("武器发射后没有向特效总管借到飞剑槽位")
+	if _vfx._sword_free.size() != before - 1:
+		_fails.append("借了槽位但特效总管空闲数没减：%d -> %d" % [
+			before, _vfx._sword_free.size()])
+	w._update_projectiles(10.0)
+	if _vfx._sword_free.size() != before:
+		_fails.append("飞完之后槽位没还回来：%d ≠ %d" % [
+			_vfx._sword_free.size(), before])
+
+	print("\n===== 剑气痕迹 =====")
+	print("痕迹槽位 = %d（scar_pool=%d）" % [_vfx._scars.size(), _vfx.scar_pool])
+	if _vfx._scars.size() != _vfx.scar_pool:
+		_fails.append("痕迹槽位 %d ≠ scar_pool %d" % [_vfx._scars.size(), _vfx.scar_pool])
+
+	var from := Vector3(1.0, 1.5, 2.0)
+	var sdir := Vector3(0.0, 0.0, -1.0)
+	var length: float = 12.0
+	_vfx.scar_mark(from, sdir, length)
+	var bar = _vfx._scars[0]
+	var bm: ShaderMaterial = bar.material_override
+	if bm == null or bm.shader == null or bm.shader.resource_path != PROJ_SHADER:
+		_fails.append("剑痕用的不是投影着色器，坡上会断成几截")
+	else:
+		var c: Vector3 = bm.get_shader_parameter("center")
+		var bd: Vector2 = bm.get_shader_parameter("dir")
+		var hl: float = bm.get_shader_parameter("half_len")
+		var hw: float = bm.get_shader_parameter("half_wid")
+		var want_c: Vector3 = from + sdir * (length * 0.5)
+		print("痕迹 中心=%s（应 %s）  dir=%s  半长 %.2f（应 %.2f）  半宽 %.3f  盒子 %.1f×%.1f×%.1f  可见=%s" % [
+			str(c), str(want_c), str(bd), hl, length * 0.5, hw,
+			bar.scale.x, bar.scale.y, bar.scale.z, str(bar.visible)])
+		if not bar.visible:
+			_fails.append("scar_mark 之后痕迹不可见")
+		if c.distance_to(want_c) > 0.01:
+			_fails.append("痕迹中心 %s ≠ %s" % [str(c), str(want_c)])
+		if bd.distance_to(Vector2(0.0, -1.0)) > 0.001:
+			_fails.append("痕迹朝向 %s 不对" % str(bd))
+		if absf(hl - length * 0.5) > 0.01:
+			_fails.append("痕迹半长 %.2f ≠ %.2f" % [hl, length * 0.5])
+		# 盒子局部 Z = 长度方向，必须真的罩住整条带子
+		if absf(bar.scale.z - length) > 0.05:
+			_fails.append("痕迹盒子长度 %.2f ≠ %.2f" % [bar.scale.z, length])
+		if absf(bar.scale.y - 24.0) > 0.05:
+			_fails.append("痕迹盒子高度 %.2f ≠ 24" % bar.scale.y)
 
 
 func _check_orb_alloc() -> void:

@@ -45,53 +45,31 @@ func _init() -> void:
 	root.name = "火球爆炸"
 	root.set_script(load(SCRIPT))
 
-	# 贴地贴片直接挂在根节点下，但它们都是 top_level：
+	# 贴地贴花直接挂在根节点下，但它们都是 top_level：
 	# 中心点按爆炸点的世界坐标定，不吃根节点的位移和缩放。
 	# （跟着根节点缩放的话，盒子会被竖直方向一起拉长。）
 	#
 	# priority 决定透明层的绘制顺序。四块贴花投影的是同一片地，深度排不出先后 ——
 	# 不写 priority 的话每帧顺序都可能变，全不透明的黑焦痕一旦排在后面就把上面几层全盖掉，
 	# 表现出来就是"有时候只剩下焦痕一层"。数字大的画在上面。
-	root.add_child(_pad("冲击环", "冲击环.png", {
-		"life": 0.45, "hold": 0.15,
-		"alpha_start": 0.60, "alpha_end": 0.0,
-		"scale_start": 0.80, "scale_end": 3.40,
-		"color": Color(1.90, 0.75, 0.25),
-		"priority": 3,
-		"over": {"edge_px": 0.022},
-	}))
-	root.add_child(_pad("焦痕暗", "爆裂.png", {
-		"life": 2.80, "hold": 0.45,
-		"alpha_start": 1.00, "alpha_end": 0.0,
-		"scale_start": 2.20, "scale_end": 2.20,
-		"color": Color(0.055, 0.046, 0.040),
-		"priority": 0,
-		# 焦痕本身就是黑的：不能再加高光色阶，也不需要描边
-		"over": {"hot_add": 0.0, "hot_gain": 1.0, "cold_gain": 0.75, "edge_px": 0.0},
-	}))
-	root.add_child(_pad("余烬", "爆裂.png", {
-		"life": 1.50, "hold": 0.10,
-		"alpha_start": 0.85, "alpha_end": 0.0,
-		"scale_start": 1.60, "scale_end": 1.55,
-		"color": Color(1.30, 0.30, 0.05),
-		"priority": 1,
-		"over": {"edge_px": 0.010},
-	}))
-	root.add_child(_pad("焦痕亮", "爆裂.png", {
-		"life": 0.60, "hold": 0.05,
-		"alpha_start": 1.00, "alpha_end": 0.0,
-		"scale_start": 1.90, "scale_end": 1.80,
-		"color": Color(2.40, 0.75, 0.16),
-		"priority": 2,
-		"over": {"edge_px": 0.012},
-	}))
+	#
+	# 它们不靠节点名被认出来，而是显式写进根节点的 pads 数组（爆发特效.gd 的 @export）。
+	var pads: Array[MeshInstance3D] = []
+	for p in _pads():
+		pads.append(p)
+		root.add_child(p)
 
 	root.add_child(_flash())
 	root.add_child(_fireball())
 	root.add_child(_spark_hot())
 	root.add_child(_spark_dark())
 	root.add_child(_smoke())
-	root.add_child(_light())
+	var light := _light()
+	root.add_child(light)
+
+	# 爆发特效.gd 只认这两个字段，不认节点名和层级
+	root.set("flash", light)
+	root.set("pads", pads)
 
 	# owner 只设直接子节点：设递归会进到 地面 的子节点，
 	# 那是我们要的（它们也在本场景里），但更要小心别扫到实例化进来的东西
@@ -247,6 +225,44 @@ func _smoke() -> GPUParticles3D:
 
 # ============================ 贴地层 ============================
 
+## 四块贴地贴花。顺序就是挂进场景的顺序，绘制先后由每个材质的 render_priority 定。
+func _pads() -> Array[MeshInstance3D]:
+	return [
+		_pad("冲击环", "冲击环.png", {
+			"life": 0.45, "hold": 0.15,
+			"alpha_start": 0.60, "alpha_end": 0.0,
+			"scale_start": 0.80, "scale_end": 3.40,
+			"color": Color(1.90, 0.75, 0.25),
+			"priority": 3,
+			"over": {"edge_px": 0.022},
+		}),
+		_pad("焦痕暗", "爆裂.png", {
+			"life": 2.80, "hold": 0.45,
+			"alpha_start": 1.00, "alpha_end": 0.0,
+			"scale_start": 2.20, "scale_end": 2.20,
+			"color": Color(0.055, 0.046, 0.040),
+			"priority": 0,
+			# 焦痕本身就是黑的：不能再加高光色阶，也不需要描边
+			"over": {"hot_add": 0.0, "hot_gain": 1.0, "cold_gain": 0.75, "edge_px": 0.0},
+		}),
+		_pad("余烬", "爆裂.png", {
+			"life": 1.50, "hold": 0.10,
+			"alpha_start": 0.85, "alpha_end": 0.0,
+			"scale_start": 1.60, "scale_end": 1.55,
+			"color": Color(1.30, 0.30, 0.05),
+			"priority": 1,
+			"over": {"edge_px": 0.010},
+		}),
+		_pad("焦痕亮", "爆裂.png", {
+			"life": 0.60, "hold": 0.05,
+			"alpha_start": 1.00, "alpha_end": 0.0,
+			"scale_start": 1.90, "scale_end": 1.80,
+			"color": Color(2.40, 0.75, 0.16),
+			"priority": 2,
+			"over": {"edge_px": 0.012},
+		}),
+	]
+
 ## 一块贴在地上的贴花。不是粒子 —— 非 billboard 的粒子四边形在 Godot 里画不出来
 ## （四组对照实测只有 billboard 的两种能看见），而焦痕必须平躺贴地，所以自己做。
 ##
@@ -278,7 +294,7 @@ func _pad(node_name: String, tex: String, cfg: Dictionary) -> MeshInstance3D:
 
 ## 贴地贴花的材质。和 _style_mat 的区别只有着色器：
 ## 这边从深度缓冲还原世界坐标做投影采样，粒子那边直接用网格 UV。
-## center / half_ext 由 贴地贴片.gd 在 play() 里按爆炸点写进来，这里只给占位值。
+## center / dir / half_len / half_wid 由 贴地贴片.gd 在 play() 里按爆炸点写进来，这里只给占位值。
 func _proj_mat(tex: String, tint: Color, over: Dictionary = {}) -> ShaderMaterial:
 	var m := ShaderMaterial.new()
 	# 池子里 16 个爆炸各拿一份，改参数不会互相串
@@ -287,7 +303,9 @@ func _proj_mat(tex: String, tint: Color, over: Dictionary = {}) -> ShaderMateria
 	m.set_shader_parameter("main_tex", load(TEX + tex))
 	m.set_shader_parameter("tint", tint)
 	m.set_shader_parameter("center", Vector3.ZERO)
-	m.set_shader_parameter("half_ext", 1.0)
+	m.set_shader_parameter("dir", Vector2(1.0, 0.0))
+	m.set_shader_parameter("half_len", 1.0)
+	m.set_shader_parameter("half_wid", 1.0)
 	m.set_shader_parameter("half_height", 4.0)
 	var cfg: Dictionary = STYLES[STYLE]
 	for k in cfg:

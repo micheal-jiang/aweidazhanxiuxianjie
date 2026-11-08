@@ -4,14 +4,19 @@ extends Node3D
 ## 子节点全是 emitting = false 的 GPUParticles3D，play() 时统一重启并播放，
 ## total_life 到点后自动隐藏，等待特效总管回收复用 —— 不销毁节点，避免运行中反复实例化。
 ##
-## 贴地层（冲击环 / 焦痕 / 余烬）是 MeshInstance3D，各自把贴图投影到脚下真实渲染的地面上
-## （见 贴地贴片.gd / 贴地投影.gdshader），不跟着根节点缩放 ——
-## 所以根节点怎么摆怎么缩都影响不到它们。
-##
 ## ⚠️ 这一层只负责"把子节点播起来 + 让火光衰减"，不认识任何游戏概念。
-##    换成别的特效（冰爆、血雾）时，直接换这个场景里的节点和贴图即可。
+##    要换一套特效（冰爆、雷击、血雾），照这个场景搭一个 .tscn、把 flash 和 pads
+##    在检查器里指过去就行，**本脚本一行都不用改**。
 
 signal finished
+
+## 火光：命中那一瞬间照亮周围。
+## **留空 = 这层特效没有火光**（冰爆可能就不想要），不是"取不到就找别的"。
+@export var flash: OmniLight3D = null
+## 贴地贴花（冲击环 / 焦痕 / 余烬）。留空 = 这个特效不在地上留痕迹。
+## 它们自己把贴图投影到脚下真实渲染的地面上（见 贴地贴片.gd / 贴地投影.gdshader），
+## 且都是 top_level，不吃根节点的缩放。
+@export var pads: Array[MeshInstance3D] = []
 
 ## 从 play() 到自动隐藏的总时长（秒）。由场景里活得最久的那一层算出来，
 ## 不手填 —— 手填的数字在改完粒子寿命之后必然忘记同步，尾巴就会被提前掐掉。
@@ -19,21 +24,14 @@ var total_life: float = 0.0
 ## 火光衰减时间。爆炸是一闪就暗，和粒子不是一个时间尺度。
 @export_range(0.05, 2.0, 0.01) var flash_decay: float = 0.25
 
-@onready var _flash: OmniLight3D = $火光
-
 var _life: float = 0.0
 var _flash_t: float = 0.0
 var _flash_peak: float = 0.0
-var _pads: Array = []
 
 
 func _ready() -> void:
-	_flash_peak = _flash.light_energy
-	# 根节点下的 MeshInstance3D 就是贴地贴片（焦痕 / 余烬 / 冲击环）。
-	# 它们不是粒子，得由这里驱动 —— 非 billboard 的粒子四边形根本画不出来
-	for c in get_children():
-		if c is MeshInstance3D:
-			_pads.append(c)
+	if flash != null:
+		_flash_peak = flash.light_energy
 	total_life = _measure_life()
 	set_process(false)
 
@@ -43,9 +41,9 @@ func _measure_life() -> float:
 	var longest: float = 0.0
 	for p in _collect(self):
 		longest = maxf(longest, p.lifetime)
-	for pad in _pads:
+	for pad in pads:
 		longest = maxf(longest, float(pad.get("life")))
-	return longest
+	return float(longest)
 
 
 ## 在 at 处炸开。size 是整体缩放（火球爆炸按爆炸半径传进来）。
@@ -56,11 +54,12 @@ func play(at: Vector3, size: float) -> void:
 
 	visible = true
 	_life = total_life
-	_flash_t = flash_decay
-	_flash.visible = true
-	_flash.light_energy = _flash_peak
+	if flash != null:
+		_flash_t = flash_decay
+		flash.visible = true
+		flash.light_energy = _flash_peak
 	# 贴片是 top_level，吃不到根节点的缩放，尺寸得自己传
-	for pad in _pads:
+	for pad in pads:
 		pad.play(at, s)
 	_play_all(self)
 	set_process(true)
@@ -71,11 +70,11 @@ func is_playing() -> bool:
 
 
 func _process(delta: float) -> void:
-	if _flash_t > 0.0:
+	if flash != null and _flash_t > 0.0:
 		_flash_t = maxf(_flash_t - delta, 0.0)
-		_flash.light_energy = _flash_peak * (_flash_t / flash_decay)
+		flash.light_energy = _flash_peak * (_flash_t / flash_decay)
 		if _flash_t <= 0.0:
-			_flash.visible = false
+			flash.visible = false
 	if _life <= 0.0:
 		return
 	_life -= delta
@@ -87,8 +86,9 @@ func _process(delta: float) -> void:
 func stop() -> void:
 	_life = 0.0
 	set_process(false)
-	_flash.visible = false
-	for pad in _pads:
+	if flash != null:
+		flash.visible = false
+	for pad in pads:
 		pad.stop()
 	_halt_all(self)
 	visible = false

@@ -103,7 +103,10 @@ func _apply(k: float) -> void:
 	_mat.set_shader_parameter("tint", c)
 
 	var half: float = base_size * _base * lerpf(scale_start, scale_end, k) * 0.5
-	_mat.set_shader_parameter("half_ext", half)
+	# 方贴花：朝向固定 +X，长宽相等 —— 条带那边传的是剑气方向和一个压扁的宽度
+	_mat.set_shader_parameter("dir", Vector2(1.0, 0.0))
+	_mat.set_shader_parameter("half_len", half)
+	_mat.set_shader_parameter("half_wid", half)
 	# 盒子是 BoxMesh(size=1)：缩放就是它的实际尺寸。
 	# 竖直方向固定 BOX_HEIGHT，只让水平方向跟着贴花长大。
 	scale = Vector3(half * 2.0, BOX_HEIGHT, half * 2.0)

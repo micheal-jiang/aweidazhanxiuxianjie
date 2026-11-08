@@ -16,7 +16,9 @@ render_priority = 3
 shader = ExtResource("2_1b1vq")
 shader_parameter/main_tex = ExtResource("3_2si1s")
 shader_parameter/center = Vector3(0, 0, 0)
-shader_parameter/half_ext = 1.0
+shader_parameter/dir = Vector2(1, 0)
+shader_parameter/half_len = 1.0
+shader_parameter/half_wid = 1.0
 shader_parameter/half_height = 4.0
 shader_parameter/tint = Color(1.9, 0.75, 0.25, 1)
 shader_parameter/shape_lo = 0.12
@@ -41,7 +43,9 @@ render_priority = 0
 shader = ExtResource("2_1b1vq")
 shader_parameter/main_tex = ExtResource("5_mu7qq")
 shader_parameter/center = Vector3(0, 0, 0)
-shader_parameter/half_ext = 1.0
+shader_parameter/dir = Vector2(1, 0)
+shader_parameter/half_len = 1.0
+shader_parameter/half_wid = 1.0
 shader_parameter/half_height = 4.0
 shader_parameter/tint = Color(0.055, 0.046, 0.04, 1)
 shader_parameter/shape_lo = 0.12
@@ -66,7 +70,9 @@ render_priority = 1
 shader = ExtResource("2_1b1vq")
 shader_parameter/main_tex = ExtResource("5_mu7qq")
 shader_parameter/center = Vector3(0, 0, 0)
-shader_parameter/half_ext = 1.0
+shader_parameter/dir = Vector2(1, 0)
+shader_parameter/half_len = 1.0
+shader_parameter/half_wid = 1.0
 shader_parameter/half_height = 4.0
 shader_parameter/tint = Color(1.3, 0.3, 0.05, 1)
 shader_parameter/shape_lo = 0.12
@@ -91,7 +97,9 @@ render_priority = 2
 shader = ExtResource("2_1b1vq")
 shader_parameter/main_tex = ExtResource("5_mu7qq")
 shader_parameter/center = Vector3(0, 0, 0)
-shader_parameter/half_ext = 1.0
+shader_parameter/dir = Vector2(1, 0)
+shader_parameter/half_len = 1.0
+shader_parameter/half_wid = 1.0
 shader_parameter/half_height = 4.0
 shader_parameter/tint = Color(2.4, 0.75, 0.16, 1)
 shader_parameter/shape_lo = 0.12
@@ -365,10 +373,12 @@ alpha_curve = SubResource("CurveTexture_0vion")
 
 [sub_resource type="QuadMesh" id="QuadMesh_c2hwx"]
 
-[node name="火球爆炸" type="Node3D" unique_id=1790872849]
+[node name="火球爆炸" type="Node3D" unique_id=1484730083 node_paths=PackedStringArray("flash", "pads")]
 script = ExtResource("1_jjl1w")
+flash = NodePath("火光")
+pads = [NodePath("冲击环"), NodePath("焦痕暗"), NodePath("余烬"), NodePath("焦痕亮")]
 
-[node name="冲击环" type="MeshInstance3D" parent="." unique_id=930024467]
+[node name="冲击环" type="MeshInstance3D" parent="." unique_id=1327959682]
 top_level = true
 visible = false
 material_override = SubResource("ShaderMaterial_gnrpc")
@@ -381,7 +391,7 @@ scale_start = 0.8
 scale_end = 3.4
 hold = 0.15
 
-[node name="焦痕暗" type="MeshInstance3D" parent="." unique_id=773771802]
+[node name="焦痕暗" type="MeshInstance3D" parent="." unique_id=105100479]
 top_level = true
 visible = false
 material_override = SubResource("ShaderMaterial_cnw2g")
@@ -393,7 +403,7 @@ scale_start = 2.2
 scale_end = 2.2
 hold = 0.45
 
-[node name="余烬" type="MeshInstance3D" parent="." unique_id=661773142]
+[node name="余烬" type="MeshInstance3D" parent="." unique_id=1855901653]
 top_level = true
 visible = false
 material_override = SubResource("ShaderMaterial_28y5t")
@@ -406,7 +416,7 @@ scale_start = 1.6
 scale_end = 1.55
 hold = 0.1
 
-[node name="焦痕亮" type="MeshInstance3D" parent="." unique_id=1492910154]
+[node name="焦痕亮" type="MeshInstance3D" parent="." unique_id=1952523466]
 top_level = true
 visible = false
 material_override = SubResource("ShaderMaterial_ajuis")
@@ -418,7 +428,7 @@ scale_start = 1.9
 scale_end = 1.8
 hold = 0.05
 
-[node name="闪光" type="GPUParticles3D" parent="." unique_id=858041897]
+[node name="闪光" type="GPUParticles3D" parent="." unique_id=7270937]
 material_override = SubResource("ShaderMaterial_4d671")
 emitting = false
 amount = 1
@@ -431,7 +441,7 @@ local_coords = true
 process_material = SubResource("ParticleProcessMaterial_6itk7")
 draw_pass_1 = SubResource("QuadMesh_vnexu")
 
-[node name="火团" type="GPUParticles3D" parent="." unique_id=915754774]
+[node name="火团" type="GPUParticles3D" parent="." unique_id=1937154066]
 material_override = SubResource("ShaderMaterial_yml6m")
 emitting = false
 amount = 30
@@ -444,7 +454,7 @@ local_coords = true
 process_material = SubResource("ParticleProcessMaterial_24ext")
 draw_pass_1 = SubResource("QuadMesh_dth0c")
 
-[node name="火星亮" type="GPUParticles3D" parent="." unique_id=880362355]
+[node name="火星亮" type="GPUParticles3D" parent="." unique_id=858673017]
 material_override = SubResource("ShaderMaterial_wydcx")
 emitting = false
 amount = 44
@@ -457,7 +467,7 @@ local_coords = true
 process_material = SubResource("ParticleProcessMaterial_lit45")
 draw_pass_1 = SubResource("QuadMesh_7irhf")
 
-[node name="火星暗" type="GPUParticles3D" parent="." unique_id=1095823350]
+[node name="火星暗" type="GPUParticles3D" parent="." unique_id=1456310919]
 material_override = SubResource("ShaderMaterial_uwb5n")
 emitting = false
 amount = 30
@@ -470,7 +480,7 @@ local_coords = true
 process_material = SubResource("ParticleProcessMaterial_6g1we")
 draw_pass_1 = SubResource("QuadMesh_47fqu")
 
-[node name="烟" type="GPUParticles3D" parent="." unique_id=1094600823]
+[node name="烟" type="GPUParticles3D" parent="." unique_id=351104856]
 material_override = SubResource("ShaderMaterial_3vtwv")
 emitting = false
 amount = 16
@@ -483,7 +493,7 @@ local_coords = true
 process_material = SubResource("ParticleProcessMaterial_eqovr")
 draw_pass_1 = SubResource("QuadMesh_c2hwx")
 
-[node name="火光" type="OmniLight3D" parent="." unique_id=1931831419]
+[node name="火光" type="OmniLight3D" parent="." unique_id=304846161]
 visible = false
 light_color = Color(1, 0.52, 0.16, 1)
 light_energy = 10.0
