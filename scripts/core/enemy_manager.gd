@@ -156,10 +156,17 @@ func _build_pool() -> void:
 		_mats.append(mat)
 
 	# 阶段 2：挂跑步动画。
-	# 骨骼命名与节点结构和跑步.glb 完全一致（详见 run_anim.gd 的注释），
+	# 主角用的是待机 + 跑步过程两段；猪精用另一段跑步（跑步.glb），骨骼一致可直接复用。
+	# 骨骼命名与节点结构和跑步.glb 完全一致（详见 char_anim.gd 的注释），
 	# 所以轨道路径可直接复用，不需要做骨骼重定向。
 	# root 高度必须按猪精自己的骨架对齐，否则整群悬空。
-	_anim = RunAnim.load_inplace(RunAnim.rest_root_y_of(_nodes[0]))
+	var rest: Vector3 = CharAnim.rest_root_of(_nodes[0])
+	var anchor_y: float = CharAnim.first_root_y(CharAnim.ENEMY_RUN_PATH, CharAnim.ENEMY_RUN_NAME)
+	# 素材隐含的地速要按猪精骨架 + MODEL_SCALE 换算，否则腿速和实际位移对不上（滑步）
+	var base_speed: float = CharAnim.travel_speed(
+		CharAnim.ENEMY_RUN_PATH, CharAnim.ENEMY_RUN_NAME, anchor_y, rest.y, MODEL_SCALE)
+	_anim = CharAnim.load_inplace(
+		CharAnim.ENEMY_RUN_PATH, CharAnim.ENEMY_RUN_NAME, anchor_y, rest, true)
 	var lib := AnimationLibrary.new()
 	lib.add_animation("run", _anim)
 	for i in range(MAX_ENEMIES):
@@ -167,7 +174,7 @@ func _build_pool() -> void:
 		ap.name = "RunAnim"
 		_nodes[i].add_child(ap)
 		ap.add_animation_library("", lib)
-		ap.speed_scale = move_speed / RunAnim.BASE_SPEED
+		ap.speed_scale = move_speed / base_speed
 		_aps.append(ap)
 
 

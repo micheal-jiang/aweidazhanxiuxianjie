@@ -25,6 +25,20 @@ const DASH_INVULN: float = 0.4
 const INVULN_AFTER_HIT: float = 0.6
 const ARENA_R: float = 50.0
 
+# ---------------- 动作 ----------------
+## 动画库里两段动画的名字（由 _apply_anim() 建库时用同样的名字塞进去）
+## 站住 <-> 跑动 没有单独的起步/停止片段，全靠 AnimationPlayer 的交叉淡化过渡。
+const ANIM_IDLE: StringName = &"idle"
+const ANIM_RUN: StringName = &"run"
+## 站住与跑动之间交叉淡化的时长（秒）。这段就是"起步"和"停止"的全部：
+## play() 会把当前姿势和下一段首帧按这个时长混合，等于引擎替我们做过渡动画。
+const ANIM_BLEND: float = 0.18
+## 「跑步过程」自我循环的淡化时长。这一段不是干净的循环（首末帧手差 53°、脚差 28°，
+## 详见 char_anim.gd），硬循环每 0.93s 抽一下；改成播完再淡化重播，接缝被摊到 0.06s 里。
+const ANIM_LOOP_BLEND: float = 0.06
+## 小于这个水平速度（m/s）就算"站住了"。取 0.2 是为了不被浮点余量来回切状态。
+const MOVE_EPS: float = 0.2
+
 # ---------------- 第三人称相机 ----------------
 const CAM_DISTANCE: float = 4.20     # 相机在角色后方的距离（米）
 const CAM_HEIGHT: float = 1.45       # 轨道中心高度（胸口偏上）
@@ -50,8 +64,11 @@ var weapon = null
 var _head: Node3D = null
 var _model_root: Node3D = null
 var _anim_player: AnimationPlayer = null
-var _anim_length: float = 0.0
-var _was_moving: bool = false
+## 当前正在播的动画名（ANIM_IDLE / ANIM_RUN）。空 = 还没开播。
+var _anim_state: StringName = &""
+## 「跑步过程」这段素材自身隐含的地速（已换算到世界空间）。
+## speed_scale 用它把腿速对齐到真实移速，避免滑步。
+var _run_speed: float = 1.0
 var _dash_cast: ShapeCast3D = null
 var _yaw: float = 0.0
 var _pitch: float = 0.0
@@ -139,49 +156,75 @@ func _build_children() -> void:
 ## 模型：res://模型资源/人物/主角 (1).glb
 ## 内部结构（实测 dump）：主角 (1) > 根 > Skeleton3D > "martial artist 3d model"
 ##
-## ⚠️ 该 glb 不带 AnimationPlayer —— 也就是说模型本身没有动画，
-##    目前是静止站姿。要跑动/攻击动画得后续单独做（VAT 或骨骼动画）。
+## ⚠️ 该 glb 本身不带 AnimationPlayer（animations=0），没有任何动画。
+##    站姿和跑动都是**外挂**的独立 glb，见 _apply_anim()。
 func _build_model() -> void:
 	_model_root = get_node_or_null("ModelRoot") as Node3D
 	if _model_root == null:
 		push_warning("[Player] 场景里找不到 ModelRoot 节点 -> 没有可见角色")
 		return
 	_fit_model()
-	_apply_run_anim()
+	_apply_anim()
 
 
-## 接上跑步动画（res://模型资源/动作/跑步.glb）
+## 接上主角的两段动画：站住播待机，动起来播跑步。
 ##
-## 该动画和主角共用同一套骨骼命名（head.x / neck.x / shoulder.l ...），
+## 待机 res://模型资源/动作/静态姿势01.glb
+## 跑步 res://模型资源/动作/跑步过程.glb
+##
+## 两段都和主角共用同一套骨骼命名（head.x / neck.x / shoulder.l ...），
 ## 且节点结构一致（ModelRoot > 根 > Skeleton3D），所以轨道路径可直接复用。
-## 细节与「原地化」处理见 scripts/core/run_anim.gd。
+## 细节与「原地化」处理见 scripts/core/char_anim.gd。
 ##
-## ⚠️ 主角 glb 本身不带 AnimationPlayer（animations=0），这个动画是外挂的。
-func _apply_run_anim() -> void:
-	# root 高度必须按主角自己的骨架对齐，否则整个人悬空（详见 run_anim.gd 注释）
-	var anim: Animation = RunAnim.load_inplace(RunAnim.rest_root_y_of(_model_root))
+## 两段放在同一个 AnimationPlayer 的同一个库里 —— 交叉淡化才可能生效；
+## 分成多个 AnimationPlayer 会因为多条动画同时驱动同一批骨骼而互相打架。
+func _apply_anim() -> void:
+	# root 位置必须按主角自己的骨架对齐，否则整个人悬空 / 往前窜（详见 char_anim.gd 注释）
+	var rest: Vector3 = CharAnim.rest_root_of(_model_root)
+	# 锚点是各自动画首帧的 root.y：待机和跑步是两条独立素材，各对齐各的
+	var anchor_y: float = CharAnim.first_root_y(CharAnim.RUN_PATH, CharAnim.RUN_NAME)
+	var idle_anchor_y: float = CharAnim.first_root_y(CharAnim.IDLE_PATH, CharAnim.IDLE_NAME)
+	# 跑步的地速要先算 —— load_inplace 会把 X/Z 锁掉，之后就量不出来了
+	_run_speed = CharAnim.travel_speed(CharAnim.RUN_PATH, CharAnim.RUN_NAME,
+		anchor_y, rest.y, _model_root.scale.x)
+
 	_anim_player = AnimationPlayer.new()
-	_anim_player.name = "RunAnim"
+	_anim_player.name = "Anim"
 	_model_root.add_child(_anim_player)
 	var lib := AnimationLibrary.new()
-	lib.add_animation("run", anim)
+	lib.add_animation(ANIM_IDLE, CharAnim.load_inplace(
+		CharAnim.IDLE_PATH, CharAnim.IDLE_NAME, idle_anchor_y, rest, true))
+	lib.add_animation(ANIM_RUN, CharAnim.load_inplace(
+		CharAnim.RUN_PATH, CharAnim.RUN_NAME, anchor_y, rest, false))
 	_anim_player.add_animation_library("", lib)
-	_anim_player.play("run")
-	_anim_length = anim.length
+	# 跑步段是 LOOP_NONE（它不是干净循环），靠这个信号淡化重播
+	_anim_player.animation_finished.connect(_on_anim_finished)
+	_anim_state = ANIM_IDLE
+	_anim_player.play(ANIM_IDLE)
 
 
-## 播放速度跟着实际水平速度走，避免滑步。
-func _update_run_anim() -> void:
+## 只在「跑起来」「停下来」这两个时刻切状态，跑动过程中不重播。
+## 过渡完全交给 play(名字, ANIM_BLEND)：引擎把当前姿势和新动画首帧混合，
+## 于是「起步」「停止」不需要单独的动画片段。
+## 跑步的播放速度跟着实际水平速度走，避免滑步；待机固定 1 倍速。
+func _update_anim() -> void:
 	if _anim_player == null:
 		return
-	var sp := Vector2(velocity.x, velocity.z).length()
-	_anim_player.speed_scale = sp / RunAnim.BASE_SPEED
-	# 站住时把动画拨回起始帧：否则会定格在抬腿那一帧，看着像瘸了
-	var moving: bool = sp > 0.2
-	if moving != _was_moving:
-		_was_moving = moving
-		if not moving:
-			_anim_player.seek(0.0, true)
+	var sp: float = Vector2(velocity.x, velocity.z).length()
+	var moving: bool = sp > MOVE_EPS
+	var want: StringName = ANIM_RUN if moving else ANIM_IDLE
+	if want != _anim_state:
+		_anim_state = want
+		_anim_player.play(want, ANIM_BLEND)
+	# 播放速度只写这一个地方：跑步跟着实际水平速度走，待机固定 1 倍速
+	_anim_player.speed_scale = sp / _run_speed if _anim_state == ANIM_RUN else 1.0
+
+
+## 跑步段播完接着播自己。
+## 它首末帧不是同一副姿势（硬循环每 0.93s 抽一下），所以走淡化重播而不是 LOOP_LINEAR。
+func _on_anim_finished(_name: StringName) -> void:
+	if _anim_state == ANIM_RUN:
+		_anim_player.play(ANIM_RUN, ANIM_LOOP_BLEND)
 
 
 ## 自动缩放 + 落地对齐。想完全手动调就把 auto_fit_model 设成 false。
@@ -297,7 +340,7 @@ func _physics_process(delta: float) -> void:
 
 	_clamp_arena()
 	_update_fov(delta)
-	_update_run_anim()
+	_update_anim()
 
 
 func _move(delta: float) -> void:
