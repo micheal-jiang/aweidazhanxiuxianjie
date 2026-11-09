@@ -4,9 +4,12 @@ extends SceneTree
 ## 跑法：
 ##   godot --headless --path . --script tools/probe_vfx.gd
 
-## 贴地贴花必须用这个着色器：只有它会从深度缓冲还原地表位置，
-## 换成 风格化.gdshader 就又回到"自己算高度"，坡上会出现缺口。
-const PROJ_SHADER := "res://特效/着色器/贴地投影.gdshader"
+## 渲染层：地形固定在第 1 层，角色在第 2 层。贴花的 cull_mask 必须只含地形。
+const RenderLayers := preload("res://scripts/core/render_layers.gd")
+
+## 特效总管的元素族下标。下面所有接口都带这个参数（现在只有火一族）。
+const VFX := preload("res://特效/脚本/特效总管.gd")
+const FIRE: int = VFX.Element.FIRE
 
 var _scene: Node = null
 var _vfx: Node3D = null
@@ -35,7 +38,7 @@ func _process(delta: float) -> bool:
 
 	elif _stage == 1 and _t > 3.4:
 		_stage = 2
-		var b = _vfx._bursts[0]
+		var b = _vfx._bursts[FIRE][0]
 		print("\n约 2.9s 后爆炸 visible = %s（total_life=%.1f，应为 false）" % [
 			str(b.visible), b.total_life])
 		if b.visible:
@@ -44,13 +47,13 @@ func _process(delta: float) -> bool:
 		print("\n连发 9 次炸弹，检查池轮转：")
 		var seen: Array = []
 		for i in range(9):
-			_vfx.fireball_impact(Vector3(0.0, 3.0, float(i)), 1.0)
-			seen.append(int(_vfx._burst_cursor))
+			_vfx.burst_impact(FIRE, Vector3(0.0, 3.0, float(i)), 1.0)
+			seen.append(int(_vfx._burst_cursor[FIRE]))
 		print("  cursor 轨迹 = %s（burst_pool=%d）" % [str(seen), _vfx.burst_pool])
 		# 前面已经播过 1 次，cursor 从 1 起算，再加 9 次 -> (1+9) % burst_pool
 		var want: int = (1 + 9) % _vfx.burst_pool
-		if _vfx._burst_cursor != want:
-			_fails.append("9 次之后 cursor = %d，应为 %d" % [_vfx._burst_cursor, want])
+		if _vfx._burst_cursor[FIRE] != want:
+			_fails.append("9 次之后 cursor = %d，应为 %d" % [_vfx._burst_cursor[FIRE], want])
 		_report()
 		return true
 	return false
@@ -58,11 +61,11 @@ func _process(delta: float) -> bool:
 
 func _check_burst() -> void:
 	print("\n===== 爆炸 =====")
-	print("池内实例数 = %d" % _vfx._bursts.size())
-	if _vfx._bursts.size() != _vfx.burst_pool:
-		_fails.append("爆炸池 %d ≠ burst_pool %d" % [_vfx._bursts.size(), _vfx.burst_pool])
+	print("池内实例数 = %d" % _vfx._bursts[FIRE].size())
+	if _vfx._bursts[FIRE].size() != _vfx.burst_pool:
+		_fails.append("爆炸池 %d ≠ burst_pool %d" % [_vfx._bursts[FIRE].size(), _vfx.burst_pool])
 
-	var b = _vfx._bursts[0]
+	var b = _vfx._bursts[FIRE][0]
 	if b.visible:
 		_fails.append("爆炸还没播就可见了")
 
@@ -72,8 +75,8 @@ func _check_burst() -> void:
 	for c in b.get_children():
 		if c is GPUParticles3D:
 			print("  - %s  amount=%d  lifetime=%.2fs" % [c.name, c.amount, c.lifetime])
-		elif c is MeshInstance3D:
-			print("  - %s  (贴地贴花，深度投影)" % c.name)
+		elif c is Decal:
+			print("  - %s  (贴地贴花，Decal cull_mask=%d)" % [c.name, c.cull_mask])
 		else:
 			for g in c.get_children():
 				if g is GPUParticles3D:
@@ -97,46 +100,36 @@ func _check_burst() -> void:
 	if pads.size() < 1:
 		_fails.append("pads 数组是空的，地面不会留下任何痕迹")
 	for pad in pads:
-		var pm := pad.material_override as ShaderMaterial
-		if pm == null:
-			_fails.append("%s 的材质不是 ShaderMaterial，投影画不出来" % pad.name)
+		if not (pad is Decal):
+			_fails.append("%s 不是 Decal，贴花会印到站在里面的敌人身上" % pad.name)
 			continue
-		if pm.shader == null or pm.shader.resource_path != PROJ_SHADER:
-			_fails.append("%s 用的不是投影着色器，贴到起伏地形上就会有缺口" % pad.name)
-		print("  - %s  life=%.2fs  边长 %.2f→%.2f  透明度 %.2f→%.2f  绘制顺序=%d  top_level=%s  网格=%s" % [
+		print("  - %s  life=%.2fs  边长 %.2f→%.2f  透明度 %.2f→%.2f  cull_mask=%d  top_level=%s  子节点=%d" % [
 			pad.name, float(pad.get("life")), float(pad.get("scale_start")),
 			float(pad.get("scale_end")), float(pad.get("alpha_start")),
-			float(pad.get("alpha_end")), pm.render_priority, str(pad.top_level),
-			pad.mesh.get_class()])
-		# 贴花是 top_level：不吃根节点的缩放，盒子才不会被竖直方向拉长
+			float(pad.get("alpha_end")), pad.cull_mask, str(pad.top_level),
+			pad.get_child_count()])
+		# cull_mask 必须**只**含地形层。多含一层，那一层上的一切（敌人 / 玩家 / 飞剑）
+		# 都会被印上焦痕 —— 这正是当初换掉投影着色器的唯一理由。
+		if pad.cull_mask != RenderLayers.TERRAIN:
+			_fails.append("%s 的 cull_mask=%d，应为 %d（只投地形层）" % [
+				pad.name, pad.cull_mask, RenderLayers.TERRAIN])
+		# 贴花是 top_level：不吃根节点的缩放，AABB 才不会被爆炸半径拉歪
 		if not pad.top_level:
-			_fails.append("%s 不是 top_level，盒子会跟着爆炸半径被拉长" % pad.name)
-		if not (pad.mesh is BoxMesh):
-			_fails.append("%s 的网格不是盒子，没有能罩住投影范围的壳" % pad.name)
+			_fails.append("%s 不是 top_level，AABB 会跟着爆炸半径被拉歪" % pad.name)
+		if pad.texture_albedo == null:
+			_fails.append("%s 没有 albedo 贴图，投出来是一片纯色方块" % pad.name)
 
-	# 四块贴花投的是同一片地，深度排不出谁在上 —— 绘制顺序必须是人定的、互不相同，
-	# 否则"全不透明的黑焦痕"随时可能被排到后面，把上面几层一起盖掉
-	var orders: Array = []
-	var by_name := {}
-	for pad in pads:
-		var pr: int = (pad.material_override as ShaderMaterial).render_priority
-		orders.append(pr)
-		by_name[pad.name] = pr
-	print("绘制顺序 = %s（大到小：冲击环应最高，焦痕暗应最低）" % str(orders))
-	if _uniq(orders).size() != orders.size():
-		_fails.append("贴花绘制顺序有重复：%s，先后不确定，黑焦痕会随机盖掉上面几层" % str(orders))
-	if by_name.has("焦痕暗") and by_name.has("冲击环"):
-		if by_name["焦痕暗"] != orders.min():
-			_fails.append("焦痕暗的绘制顺序不是最低，会把别的层盖掉")
-		if by_name["冲击环"] != orders.max():
-			_fails.append("冲击环的绘制顺序不是最高，会被焦痕盖住")
+	# Decal 没有 render_priority —— 叠在同一片地上的几块，先后由引擎按距离相机的远近排，
+	# 相机一动顺序就可能翻。这条已经不可能靠配置钉死，所以不再断言，
+	# 只在渲图里人眼确认"暗焦痕有没有把亮的那几层压掉"。
+	print("贴花层序：Decal 无 render_priority，顺序由引擎按相机距离决定（不再断言）")
 	if absf(float(b.total_life) - longest) > 0.01:
 		_fails.append("total_life %.2f ≠ 最长寿命 %.2f" % [b.total_life, longest])
 
 	var terrain: Node = _scene.get_node("TerraBrush")
 	# 和游戏里一致：火球是在贴近地面的高度命中的，不是悬在五米高空炸
 	var at := Vector3(1.0, float(terrain.getHeightAtPosition(1.0, 2.0, true)) + 0.3, 2.0)
-	_vfx.fireball_impact(at, 2.4)
+	_vfx.burst_impact(FIRE, at, 2.4)
 
 	var emitting := 0
 	for p in parts:
@@ -153,35 +146,32 @@ func _check_burst() -> void:
 	if b.global_position.distance_to(at) > 0.01:
 		_fails.append("爆炸位置没对上")
 
-	# 投影参数必须真的落在爆炸点上、边长对得上，否则投歪或者投小
+	# 尺寸 / 位置 / 透明度必须真的落在爆炸点上，否则投歪或者投小
 	for pad in pads:
 		var blast: float = 2.4
-		var pm := pad.material_override as ShaderMaterial
-		var want_half: float = float(pad.get("base_size")) * blast * float(pad.get("scale_start")) * 0.5
-		var half_len: float = float(pm.get_shader_parameter("half_len"))
-		var half_wid: float = float(pm.get_shader_parameter("half_wid"))
-		var pdir: Vector2 = pm.get_shader_parameter("dir")
-		var c: Vector3 = pm.get_shader_parameter("center")
-		var tint: Color = pm.get_shader_parameter("tint")
-		print("%s：半边长 %.2f/%.2f m（应 %.2f）  dir=%s  盒子 %.1f×%.1f×%.1f  center=%s（应 %s）  透明度 %.2f" % [
-			pad.name, half_len, half_wid, want_half, str(pdir),
-			pad.scale.x, pad.scale.y, pad.scale.z, str(c), str(at), tint.a])
-		if absf(half_len - want_half) > 0.01 or absf(half_wid - want_half) > 0.01:
-			_fails.append("%s 半边长 %.2f/%.2f ≠ 期望 %.2f（贴花是 top_level，拿不到根节点的 scale）" % [
-				pad.name, half_len, half_wid, want_half])
-		if pdir.distance_to(Vector2(1.0, 0.0)) > 0.001:
-			_fails.append("%s 的投影朝向 %s 不是 +X，方贴花会跟着歪" % [pad.name, str(pdir)])
-		if absf(pad.scale.x - want_half * 2.0) > 0.02:
-			_fails.append("%s 盒子水平尺寸 %.2f ≠ 投影范围 %.2f" % [
-				pad.name, pad.scale.x, want_half * 2.0])
-		# 盒子得罩住脚下的地形：地表在爆炸点上下浮动不会超过 ±4m
-		if absf(pad.scale.y - 8.0) > 0.01:
-			_fails.append("%s 盒子高度 %.1f ≠ 8，可能罩不住起伏" % [pad.name, pad.scale.y])
-		if c.distance_to(at) > 0.01:
-			_fails.append("%s 的投影中心没对上爆炸点：%s ≠ %s" % [pad.name, str(c), str(at)])
-		if absf(tint.a - float(pad.get("alpha_start"))) > 0.01:
+		# size 由 贴地贴花._apply() 写成 base_size * 半径 * 当前缩放，是**边长**不是半边
+		var want: float = float(pad.get("base_size")) * blast * float(pad.get("scale_start"))
+		var c: Vector3 = pad.global_position
+		print("%s：AABB %.2f×%.2f×%.2f（水平应 %.2f）  中心=%s  透明度 %.2f  颜色=(%.2f,%.2f,%.2f)" % [
+			pad.name, pad.size.x, pad.size.y, pad.size.z, want, str(c), pad.modulate.a,
+			pad.modulate.r, pad.modulate.g, pad.modulate.b])
+		if absf(pad.size.x - want) > 0.02:
+			_fails.append("%s 边长 %.2f ≠ 期望 %.2f（爆炸半径没传进去）" % [pad.name, pad.size.x, want])
+		if absf(pad.size.x - pad.size.z) > 0.02:
+			_fails.append("%s 的 AABB 不是正方形 %.2f×%.2f，投出来会歪" % [
+				pad.name, pad.size.x, pad.size.z])
+		# AABB 得罩住脚下的地形：地表在爆炸点上下浮动不会超过 ±2m
+		if pad.size.y < 3.0:
+			_fails.append("%s 的 AABB 只有 %.1f m 高，罩不住起伏" % [pad.name, pad.size.y])
+		# 中心 xz 必须对上爆炸点，y 必须是**地面高度**而不是爆炸点高度 ——
+		# 贴花是从 AABB 里往上投的，中心压高一米，边缘就投不到地。
+		var ground_y: float = float(terrain.getHeightAtPosition(at.x, at.z, true))
+		if absf(c.x - at.x) > 0.01 or absf(c.z - at.z) > 0.01 or absf(c.y - ground_y) > 0.01:
+			_fails.append("%s 的中心 %s 没落在 (%.2f, %.3f, %.2f) 这块地面上" % [
+				pad.name, str(c), at.x, ground_y, at.z])
+		if absf(pad.modulate.a - float(pad.get("alpha_start"))) > 0.01:
 			_fails.append("%s 播放后透明度 %.2f ≠ alpha_start %.2f" % [
-				pad.name, tint.a, float(pad.get("alpha_start"))])
+				pad.name, pad.modulate.a, float(pad.get("alpha_start"))])
 
 	# 火光必须在开场打亮，否则命中那一下完全没有环境反应。
 	# 它也是场景里显式填进 flash 字段的，不靠 $火光 这个节点名。
@@ -194,21 +184,33 @@ func _check_burst() -> void:
 		if lamp.light_energy <= 0.0 or not lamp.visible:
 			_fails.append("命中瞬间火光没亮")
 
-	# 投影中心是着色器 uniform（以前是节点坐标，天然互不影响）。
-	# 材质没做成 resource_local_to_scene 的话，池子里 16 个爆炸会共用同一份，
-	# 第二发的 center 会把第一发拽到自己那儿 —— 两处焦痕重合在一处。
+	# 贴花是节点、位置在节点上，池子里 16 个爆炸天然互不影响。
+	# 这里要验的是"每块贴花跟着自己那颗爆炸走" —— 曾经用材质 uniform 存坐标时，
+	# 共用一份材质会让两处焦痕重合到一处，所以这条断言一直留着当回归网。
 	var a0 := Vector3(10.0, 1.0, 10.0)
 	var a1 := Vector3(-10.0, 1.0, -10.0)
-	_vfx._bursts[0].play(a0, 1.0)
-	_vfx._bursts[1].play(a1, 1.0)
-	var c0: Vector3 = (_vfx._bursts[0].get_node("焦痕暗").material_override as ShaderMaterial).get_shader_parameter("center")
-	var c1: Vector3 = (_vfx._bursts[1].get_node("焦痕暗").material_override as ShaderMaterial).get_shader_parameter("center")
-	print("\n材质隔离：实例0 center=%s（应 %s）  实例1 center=%s（应 %s）" % [
-		str(c0), str(a0), str(c1), str(a1)])
-	if c0.distance_to(a0) > 0.01:
-		_fails.append("实例 0 的投影中心被实例 1 带走了：%s" % str(c0))
-	if c1.distance_to(a1) > 0.01:
-		_fails.append("实例 1 的投影中心不对：%s" % str(c1))
+	_vfx._bursts[FIRE][0].play(a0, 1.0)
+	_vfx._bursts[FIRE][1].play(a1, 1.0)
+	var b0 = _vfx._bursts[FIRE][0]
+	var b1 = _vfx._bursts[FIRE][1]
+	# 贴花的中心 y 是**地面高度**（爆发特效.play 里压平的），不是爆炸点高度
+	var g0: float = float(terrain.getHeightAtPosition(a0.x, a0.z, true))
+	var g1: float = float(terrain.getHeightAtPosition(a1.x, a1.z, true))
+	var leaked: int = 0
+	for pad in b0.pads:
+		var c: Vector3 = pad.global_position
+		if absf(c.x - a0.x) > 0.01 or absf(c.z - a0.z) > 0.01 or absf(c.y - g0) > 0.01:
+			_fails.append("实例 0 的 %s 被实例 1 带走了：%s（应 (%.1f, %.3f, %.1f)）" % [
+				pad.name, str(c), a0.x, g0, a0.z])
+			leaked += 1
+	for pad in b1.pads:
+		var c: Vector3 = pad.global_position
+		if absf(c.x - a1.x) > 0.01 or absf(c.z - a1.z) > 0.01 or absf(c.y - g1) > 0.01:
+			_fails.append("实例 1 的 %s 位置不对：%s（应 (%.1f, %.3f, %.1f)）" % [
+				pad.name, str(c), a1.x, g1, a1.z])
+			leaked += 1
+	print("\n池内隔离：实例0 贴花 4 块落在 (%.0f,%.3f,%.0f)，实例1 落在 (%.0f,%.3f,%.0f)，串位 %d 块" % [
+		a0.x, g0, a0.z, a1.x, g1, a1.z, leaked])
 
 
 func _collect_particles(n: Node, out: Array) -> void:
@@ -221,13 +223,13 @@ func _collect_particles(n: Node, out: Array) -> void:
 
 func _check_orb_scene() -> void:
 	print("\n===== 火球本体（场景结构）=====")
-	for c in _vfx._orbs[0].get_children():
+	for c in _vfx._orbs[FIRE][0].get_children():
 		print("  - %s  (%s)" % [c.name, c.get_class()])
 
 	# 出场：半径 0.22 -> 整个场景缩到 0.22
 	var at := Vector3(2.0, 4.0, -3.0)
-	var idx: int = _vfx.fireball_spawn(at, 0.22)
-	var o = _vfx._orbs[idx]
+	var idx: int = _vfx.orb_spawn(FIRE, at, 0.22, Vector3.FORWARD)
+	var o = _vfx._orbs[FIRE][idx]
 	print("\nspawn -> 槽位 %d  子节点 %d  位置 = %s  缩放 = %.3f" % [
 		idx, o.get_child_count(), str(o.global_position), o.scale.x])
 	if not o.visible:
@@ -298,12 +300,12 @@ func _check_orb_scene() -> void:
 
 	# 挪位置
 	var moved := Vector3(5.0, 1.0, 6.0)
-	_vfx.fireball_move(idx, moved)
+	_vfx.orb_move(FIRE, idx, moved)
 	if o.global_position.distance_to(moved) > 0.001:
-		_fails.append("fireball_move 没把球挪过去")
+		_fails.append("orb_move 没把球挪过去")
 
 	# 回收
-	_vfx.fireball_release(idx)
+	_vfx.orb_release(FIRE, idx)
 	if o.visible:
 		_fails.append("release 之后火球还可见")
 	var still := 0
@@ -314,7 +316,6 @@ func _check_orb_scene() -> void:
 		_fails.append("release 之后还有 %d 层在发射" % still)
 
 
-## 飞剑和剑气痕迹现在都在特效层。武器侧只应剩飞行数据 + 一个整数槽位号。
 func _check_sword_scar() -> void:
 	print("\n===== 飞剑本体（特效槽位）=====")
 	var w = _scene.get_node("WeaponSystem")
@@ -380,44 +381,58 @@ func _check_sword_scar() -> void:
 	var length: float = 12.0
 	_vfx.scar_mark(from, sdir, length)
 	var bar = _vfx._scars[0]
-	var bm: ShaderMaterial = bar.material_override
-	if bm == null or bm.shader == null or bm.shader.resource_path != PROJ_SHADER:
-		_fails.append("剑痕用的不是投影着色器，坡上会断成几截")
-	else:
-		var c: Vector3 = bm.get_shader_parameter("center")
-		var bd: Vector2 = bm.get_shader_parameter("dir")
-		var hl: float = bm.get_shader_parameter("half_len")
-		var hw: float = bm.get_shader_parameter("half_wid")
-		var want_c: Vector3 = from + sdir * (length * 0.5)
-		print("痕迹 中心=%s（应 %s）  dir=%s  半长 %.2f（应 %.2f）  半宽 %.3f  盒子 %.1f×%.1f×%.1f  可见=%s" % [
-			str(c), str(want_c), str(bd), hl, length * 0.5, hw,
-			bar.scale.x, bar.scale.y, bar.scale.z, str(bar.visible)])
-		if not bar.visible:
-			_fails.append("scar_mark 之后痕迹不可见")
-		if c.distance_to(want_c) > 0.01:
-			_fails.append("痕迹中心 %s ≠ %s" % [str(c), str(want_c)])
-		if bd.distance_to(Vector2(0.0, -1.0)) > 0.001:
-			_fails.append("痕迹朝向 %s 不对" % str(bd))
-		if absf(hl - length * 0.5) > 0.01:
-			_fails.append("痕迹半长 %.2f ≠ %.2f" % [hl, length * 0.5])
-		# 盒子局部 Z = 长度方向，必须真的罩住整条带子
-		if absf(bar.scale.z - length) > 0.05:
-			_fails.append("痕迹盒子长度 %.2f ≠ %.2f" % [bar.scale.z, length])
-		if absf(bar.scale.y - 24.0) > 0.05:
-			_fails.append("痕迹盒子高度 %.2f ≠ 24" % bar.scale.y)
+	if not (bar is Decal):
+		_fails.append("剑痕不是 Decal，敌人会被犁出一条金线")
+		return
+	var terrain: Node = _scene.get_node("TerraBrush")
+	var want_mid: Vector3 = from + sdir * (length * 0.5)
+	# 沿路径采地形：盒子必须罩住整段起伏，只压中点的话坡上会缺半截
+	var lo: float = INF
+	var hi: float = -INF
+	for i in range(5):
+		var q: Vector3 = from + sdir * (length * float(i) / 4.0)
+		var gy: float = float(terrain.getHeightAtPosition(q.x, q.z, true))
+		lo = minf(lo, gy)
+		hi = maxf(hi, gy)
+	var ax: Vector3 = bar.global_basis.x.normalized()
+	var p: Vector3 = bar.global_position
+	print("痕迹 中心=%s（应 xz=(%.1f,%.1f)）  长轴=%s  尺寸 长%.1f 高%.1f 宽%.2f（应 长%.1f 宽%.2f）  可见=%s" % [
+		str(p), want_mid.x, want_mid.z, str(ax),
+		bar.size.x, bar.size.y, bar.size.z, length, float(bar.get("width")), str(bar.visible)])
+	if not bar.visible:
+		_fails.append("scar_mark 之后痕迹不可见")
+	if absf(p.x - want_mid.x) > 0.01 or absf(p.z - want_mid.z) > 0.01:
+		_fails.append("痕迹中心 xz %s 没落在路径中点 (%.1f, %.1f)" % [str(p), want_mid.x, want_mid.z])
+	# 贴图 U 轴走局部 +X，所以 +X 必须对准剑气方向，否则痕迹横着犁
+	if ax.distance_to(sdir) > 0.01:
+		_fails.append("痕迹长轴 %s ≠ 剑气方向 %s" % [str(ax), str(sdir)])
+	if absf(bar.size.x - length) > 0.05:
+		_fails.append("痕迹长度 %.2f ≠ %.2f" % [bar.size.x, length])
+	if absf(bar.size.z - float(bar.get("width"))) > 0.01:
+		_fails.append("痕迹宽度 %.2f ≠ width %.2f" % [bar.size.z, float(bar.get("width"))])
+	# 盒子得真的罩住这段地形（上下都要盖过实测高度）
+	if p.y - bar.size.y * 0.5 > lo + 0.01 or p.y + bar.size.y * 0.5 < hi - 0.01:
+		_fails.append("痕迹盒子 [%.2f, %.2f] 没罩住地形 [%.2f, %.2f]" % [
+			p.y - bar.size.y * 0.5, p.y + bar.size.y * 0.5, lo, hi])
+	# 盒子上下边缘的淡出必须关掉，否则跨起伏的那一头会淡没
+	if bar.upper_fade > 0.001 or bar.lower_fade > 0.001:
+		_fails.append("痕迹盒子的上下淡出没关（%.2f / %.2f），跨起伏会缺一截" % [
+			bar.upper_fade, bar.lower_fade])
+	if bar.cull_mask != RenderLayers.TERRAIN:
+		_fails.append("痕迹 cull_mask=%d，应为 %d（只投地形层）" % [bar.cull_mask, RenderLayers.TERRAIN])
 
 
 func _check_orb_alloc() -> void:
 	print("\n===== 火球槽位分配 =====")
 	print("orb_capacity() = %d，orb_pool = %d，空闲 = %d" % [
-		_vfx.orb_capacity(), _vfx.orb_pool, _vfx._orb_free.size()])
-	if _vfx.orb_capacity() != _vfx.orb_pool:
-		_fails.append("orb_capacity %d ≠ orb_pool %d" % [_vfx.orb_capacity(), _vfx.orb_pool])
+		_vfx.orb_capacity(FIRE), _vfx.orb_pool, _vfx._orb_free[FIRE].size()])
+	if _vfx.orb_capacity(FIRE) != _vfx.orb_pool:
+		_fails.append("orb_capacity %d ≠ orb_pool %d" % [_vfx.orb_capacity(FIRE), _vfx.orb_pool])
 
 	# 一次性占满池子，槽位不能重复
 	var taken: Array = []
-	for i in range(_vfx.orb_capacity()):
-		taken.append(_vfx.fireball_spawn(Vector3(float(i), 0.0, 0.0), 0.3))
+	for i in range(_vfx.orb_capacity(FIRE)):
+		taken.append(_vfx.orb_spawn(FIRE, Vector3(float(i), 0.0, 0.0), 0.3, Vector3.FORWARD))
 	print("占满 %d 个 -> 槽位 %s" % [taken.size(), str(taken)])
 	var uniq: Array = taken.duplicate()
 	uniq.sort()
@@ -427,37 +442,29 @@ func _check_orb_alloc() -> void:
 			dup = true
 	if dup:
 		_fails.append("槽位发出去了重复的号：%s" % str(taken))
-	if _vfx._orb_free.size() != 0:
-		_fails.append("占满后空闲栈还剩 %d，应为 0" % _vfx._orb_free.size())
+	if _vfx._orb_free[FIRE].size() != 0:
+		_fails.append("占满后空闲栈还剩 %d，应为 0" % _vfx._orb_free[FIRE].size())
 
 	# 全部还回去
 	for idx in taken:
-		_vfx.fireball_release(idx)
-	print("全部释放后空闲 = %d" % _vfx._orb_free.size())
-	if _vfx._orb_free.size() != _vfx.orb_capacity():
-		_fails.append("释放后空闲 %d ≠ %d" % [_vfx._orb_free.size(), _vfx.orb_capacity()])
+		_vfx.orb_release(FIRE, idx)
+	print("全部释放后空闲 = %d" % _vfx._orb_free[FIRE].size())
+	if _vfx._orb_free[FIRE].size() != _vfx.orb_capacity(FIRE):
+		_fails.append("释放后空闲 %d ≠ %d" % [_vfx._orb_free[FIRE].size(), _vfx.orb_capacity(FIRE)])
 
 	# 还回去的槽位必须能再借出来
-	var again: int = _vfx.fireball_spawn(Vector3.ZERO, 0.22)
-	_vfx.fireball_release(again)
-	if _vfx._orb_free.size() != _vfx.orb_capacity():
+	var again: int = _vfx.orb_spawn(FIRE, Vector3.ZERO, 0.22, Vector3.FORWARD)
+	_vfx.orb_release(FIRE, again)
+	if _vfx._orb_free[FIRE].size() != _vfx.orb_capacity(FIRE):
 		_fails.append("再借再还之后槽位丢了")
 
 
 func _check_weapon_link() -> void:
 	print("\n===== 武器 ↔ 特效 槽位对齐 =====")
 	var w = _scene.get_node("WeaponSystem")
-	print("武器槽位表 = %d，特效槽位 = %d" % [w._orb_pool.size(), _vfx.orb_capacity()])
-	if w._orb_pool.size() != _vfx.orb_capacity():
-		_fails.append("武器槽位 %d ≠ 特效槽位 %d" % [w._orb_pool.size(), _vfx.orb_capacity()])
-
-
-func _uniq(a: Array) -> Array:
-	var out: Array = []
-	for v in a:
-		if not out.has(v):
-			out.append(v)
-	return out
+	print("武器槽位表 = %d，特效槽位 = %d" % [w._orb_pool.size(), _vfx.orb_capacity(FIRE)])
+	if w._orb_pool.size() != _vfx.orb_capacity(FIRE):
+		_fails.append("武器槽位 %d ≠ 特效槽位 %d" % [w._orb_pool.size(), _vfx.orb_capacity(FIRE)])
 
 
 func _report() -> void:

@@ -1,40 +1,15 @@
 [gd_scene format=3]
 
-[ext_resource type="Shader" path="res://特效/着色器/贴地投影.gdshader" id="1_5b2eh"]
-[ext_resource type="Texture2D" path="res://特效/贴图/剑痕.png" id="2_1ex1l"]
-[ext_resource type="Script" path="res://特效/脚本/贴地条带.gd" id="3_7qnnn"]
+[ext_resource type="Texture2D" path="res://特效/贴图/剑痕_硬边.png" id="1_5b2eh"]
+[ext_resource type="Script" path="res://特效/脚本/贴地条带.gd" id="2_1ex1l"]
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_u21jn"]
-resource_local_to_scene = true
-render_priority = 0
-shader = ExtResource("1_5b2eh")
-shader_parameter/main_tex = ExtResource("2_1ex1l")
-shader_parameter/center = Vector3(0, 0, 0)
-shader_parameter/dir = Vector2(1, 0)
-shader_parameter/half_len = 1.0
-shader_parameter/half_wid = 1.0
-shader_parameter/half_height = 12.0
-shader_parameter/tint = Color(1.75, 1.05, 0.42, 1)
-shader_parameter/shape_lo = 0.06
-shader_parameter/shape_hi = 0.3
-shader_parameter/ragged = 0.0
-shader_parameter/ragged_scale = null
-shader_parameter/ragged_speed = null
-shader_parameter/band_a = 2.0
-shader_parameter/band_b = 2.0
-shader_parameter/cold_gain = 1.0
-shader_parameter/hot_gain = 1.0
-shader_parameter/hot_add = 0.0
-shader_parameter/style_tint = Color(1, 1, 1, 1)
-shader_parameter/edge_color = null
-shader_parameter/edge_px = 0.0
-
-[sub_resource type="BoxMesh" id="BoxMesh_woe4h"]
-
-[node name="剑痕" type="MeshInstance3D" unique_id=1860031452]
+[node name="剑痕" type="Decal"]
+cull_mask = 1
+texture_albedo = ExtResource("1_5b2eh")
+modulate = Color(1, 0.64, 0.24, 1)
 top_level = true
 visible = false
-material_override = SubResource("ShaderMaterial_u21jn")
-cast_shadow = 0
-mesh = SubResource("BoxMesh_woe4h")
-script = ExtResource("3_7qnnn")
+script = ExtResource("2_1ex1l")
+life = 1.4
+alpha_start = 0.75
+width = 0.45

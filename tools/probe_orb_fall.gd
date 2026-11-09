@@ -35,7 +35,7 @@ func _process(delta: float) -> bool:
 		return false
 
 	_t += delta
-	var radius: float = float(_prog.fireball_radius)
+	var radius: float = float(_prog.orb_radius)
 	var fall: float = float(_weapon.ORB_FALL_SPEED)
 
 	if _stage == 0 and _t > 0.6:

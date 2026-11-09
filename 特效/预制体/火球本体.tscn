@@ -1,6 +1,6 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://特效/脚本/火球本体特效.gd" id="1_fpngd"]
+[ext_resource type="Script" path="res://特效/脚本/弹体特效.gd" id="1_fpngd"]
 [ext_resource type="Shader" path="res://特效/着色器/火球内核.gdshader" id="2_uirmj"]
 [ext_resource type="Shader" path="res://特效/着色器/火焰壳.gdshader" id="3_1ukim"]
 [ext_resource type="Texture2D" path="res://特效/贴图/火焰流动.png" id="4_r7fw8"]

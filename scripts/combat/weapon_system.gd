@@ -1,11 +1,11 @@
 extends Node
 ## 主攻击（自动索敌）
 ##
-## 两套**互斥**的武器实现，由 Progression.fireball_level 决定走哪条：
+## 两套**互斥**的武器实现，由 Progression.orb_level 决定走哪条：
 ##   飞剑（0 层）：瞬时射线结算 + 装饰性弹道，40m 射程，瞬中
-##   火球（>0 层）：真投射物，**贴地滚动**（球底贴着地形起伏走），
-##                 逐帧球体碰撞，命中点范围爆炸，22m 射程
-## （是替换，不是兜底：拿了火球，飞剑那条永远不执行）
+##   弹体（>0 层）：真投射物，**贴地滚动**（球底贴着地形起伏走），
+##                 逐帧球体碰撞，命中点范围爆炸，22m 射程。当前元素是火
+## （是替换，不是兜底：拿了弹体卡，飞剑那条永远不执行）
 ##
 ## 飞剑链路：① 选离玩家最近的敌人 -> ② 从出剑点朝它身体中心算方向
 ##           -> ③ 射线 vs 球解析求交（按距离排序取前 N，支持穿透）
@@ -25,6 +25,8 @@ const HITSTOP_SEC: float = 0.05
 const HITSTOP_SCALE: float = 0.05
 const HITSTOP_CD: float = 0.5
 
+## 弹体走哪种元素不在这里定 —— 由拿到的卡决定，读 Progression.ORB_ELEMENT。
+
 # ---------------- 飞剑飞行参数 ----------------
 ## 剑长什么样（尺寸 / 颜色 / 自发光）全在 特效/预制体/飞剑.tscn，这里一个数都不留。
 const PROJECTILE_SPEED: float = 110.0    # m/s：40m 约 0.36s，与 2 发/s 射速只少量重叠
@@ -36,16 +38,16 @@ const MUZZLE_FORWARD: float = 0.40       # 沿瞄准方向前移
 const SWORD_SPREAD: float = 0.22         # 多剑横向间距（沿相机 right 轴）
 const SWORD_DELAY: float = 0.045         # 多剑逐把出鞘的时间偏移
 
-# ---------------- 火球（武器替换）----------------
-## 拿「火球」卡后飞剑彻底停用，改发火球。
-## 火球是**真投射物**：逐帧推进 + 球体碰撞，跟飞剑的"瞬时射线结算"是两套机制。
+# ---------------- 弹体（武器替换）----------------
+## 拿到火球卡后飞剑彻底停用，改发火球。
+## 弹体是**真投射物**：逐帧推进 + 球体碰撞，跟飞剑的"瞬时射线结算"是两套机制。
 ## 撞到第一个敌人就在原地炸开，爆炸范围内全部受伤，然后消失。
 ##
 ## 外形不在这里：火球长什么样、怎么烧，全在 特效/预制体/火球本体.tscn。
 ## 这里只从特效总管领一个槽位号（整数），每帧报个坐标。
-const ORB_SPREAD: float = 0.45           # 多发火球沿相机 right 轴的横向间距
+const ORB_SPREAD: float = 0.45           # 多发弹体沿相机 right 轴的横向间距
 ## 下坡时的下坠速度上限（m/s）。恒定速度，不是重力加速度 ——
-## 加速坠落会让火球看着像块石头，这里要的是"微微飘下去"。
+## 加速坠落会让弹体看着像块石头，这里要的是"微微飘下去"。
 ## 上坡不走这个速度，直接贴上去，否则会穿进山体。
 const ORB_FALL_SPEED: float = 5.0
 
@@ -70,7 +72,7 @@ var _hits: Array = []
 var _proj_pool: Array = []      # 空闲：Dictionary{pos,dir,remain,wait,fx}
 var _proj_active: Array = []    # 飞行中
 
-# ---------------- 火球对象池 ----------------
+# ---------------- 弹体对象池 ----------------
 ## 这里只存"飞行数据"。视觉是特效总管那边的槽位，用 fx 字段记着是哪一个。
 var _orb_pool: Array = []       # 空闲
 var _orb_active: Array = []     # 飞行中
@@ -90,7 +92,7 @@ func setup(player: Node3D, cam: Camera3D, mgr: Node3D, prog: Node, dmg: Node,
 
 
 func _process(delta: float) -> void:
-	# 弹道推进放在最前：即使武器还没拿到 mgr/cam，已在飞的剑/火球也要正常回收
+	# 弹道推进放在最前：即使武器还没拿到 mgr/cam，已在飞的剑/弹体也要正常回收
 	_update_projectiles(delta)
 	_update_orbs(delta)
 	if _mgr == null or _cam == null:
@@ -122,10 +124,10 @@ func _sword_count() -> int:
 
 
 ## 返回是否真的开火了。没有目标就返回 false —— 不消耗冷却。
-## ⚠️ 这里是**武器替换**，不是兜底：拿了火球，飞剑那条永远不执行。
+## ⚠️ 这里是**武器替换**，不是兜底：拿了弹体卡，飞剑那条永远不执行。
 func _fire() -> bool:
-	if int(_prog.fireball_level) > 0:
-		return _fire_fireball()
+	if int(_prog.orb_level) > 0:
+		return _fire_orb()
 	return _fire_sword()
 
 
@@ -165,21 +167,21 @@ func _fire_sword() -> bool:
 	return true
 
 
-## 火球：发射贴地滚动的投射物。命中在 _update_orbs 里逐帧检测，这里只负责出膛。
-func _fire_fireball() -> bool:
-	var rng: float = float(_prog.fireball_range)
+## 弹体：发射贴地滚动的投射物。命中在 _update_orbs 里逐帧检测，这里只负责出膛。
+func _fire_orb() -> bool:
+	var rng: float = float(_prog.orb_range)
 	var target: int = _mgr.nearest(_player.global_position, rng)
 	if target < 0:
 		return false
 
-	var radius: float = float(_prog.fireball_radius)
-	var speed: float = float(_prog.fireball_speed)
-	var dmg: float = _damage() * float(_prog.fireball_damage_mult)
-	var blast: float = float(_prog.fireball_blast)
+	var radius: float = float(_prog.orb_radius)
+	var speed: float = float(_prog.orb_speed)
+	var dmg: float = _damage() * float(_prog.orb_damage_mult)
+	var blast: float = float(_prog.orb_blast)
 	var count: int = maxi(1, _sword_count())
 	var right: Vector3 = _cam.global_basis.x.normalized()
 
-	# 方向只取水平分量：火球的高度由地形决定，见 _update_orbs
+	# 方向只取水平分量：弹体的高度由地形决定，见 _update_orbs
 	var base: Vector3 = _orb_origin(radius, Vector3.ZERO)
 	var lead: Vector3 = _lead_point(target, base, speed)
 	var dir: Vector3 = lead - base
@@ -193,8 +195,8 @@ func _fire_fireball() -> bool:
 	return true
 
 
-## 火球起点：贴地。球心 = 地形高度 + 球半径（球底正好贴住地面），
-## 再沿水平方向偏移，避免火球糊在玩家模型上。
+## 弹体起点：贴地。球心 = 地形高度 + 球半径（球底正好贴住地面），
+## 再沿水平方向偏移，避免弹体糊在玩家模型上。
 func _orb_origin(radius: float, offset: Vector3) -> Vector3:
 	var p: Vector3 = _player.global_position
 	var bx: float = p.x + offset.x
@@ -203,7 +205,7 @@ func _orb_origin(radius: float, offset: Vector3) -> Vector3:
 
 
 ## 提前量：敌人朝玩家直线走，按飞行时间推出它届时的位置。
-## 火球只走水平直线，所以飞行时间用水平距离算。
+## 弹体只走水平直线，所以飞行时间用水平距离算。
 ## 一次近似，不考虑中途变向 —— 敌人转向时会打偏，这正是慢速武器的代价。
 func _lead_point(target: int, origin: Vector3, speed: float) -> Vector3:
 	var p: Vector3 = _mgr.aim_position(target)
@@ -254,10 +256,10 @@ func _init_proj_pool() -> void:
 		})
 
 
-## 火球槽位表：只存飞行数据，外貌由特效总管按 fx 槽位号负责。
+## 弹体槽位表：只存飞行数据，外貌由特效总管按 fx 槽位号负责。
 ## 槽位数量直接问特效总管要，不在这里另写一个数字。
 func _init_orb_pool() -> void:
-	for i in range(int(_vfx.orb_capacity())):
+	for i in range(int(_vfx.orb_capacity(int(_prog.ORB_ELEMENT)))):
 		_orb_pool.append({
 			"fx": -1,
 			"pos": Vector3.ZERO,
@@ -363,7 +365,7 @@ func _update_projectiles(delta: float) -> void:
 		i += 1
 
 
-# ---------------- 火球运行时 ----------------
+# ---------------- 弹体运行时 ----------------
 
 func _launch_orb(start: Vector3, dir: Vector3, speed: float, rng: float,
 		dmg: float, radius: float, blast: float) -> void:
@@ -379,7 +381,7 @@ func _launch_orb(start: Vector3, dir: Vector3, speed: float, rng: float,
 	o["radius"] = radius
 	o["blast"] = blast
 	# 视觉从这一行开始接管：给个坐标和半径，剩下的不归这里管
-	o["fx"] = _vfx.fireball_spawn(start, radius)
+	o["fx"] = _vfx.orb_spawn(int(_prog.ORB_ELEMENT), start, radius, dir)
 	_orb_active.append(o)
 
 
@@ -394,7 +396,7 @@ func _acquire_orb() -> Dictionary:
 
 
 func _recycle_orb(o: Dictionary) -> void:
-	_vfx.fireball_release(int(o["fx"]))
+	_vfx.orb_release(int(_prog.ORB_ELEMENT), int(o["fx"]))
 	o["fx"] = -1
 	o["travel"] = 0.0
 	o["range"] = 0.0
@@ -415,7 +417,7 @@ func _update_orbs(delta: float) -> void:
 		var step: float = minf(float(o["speed"]) * delta, rng - travel)
 		var dir_v: Vector3 = o["dir"]
 		var pos: Vector3 = o["pos"] + dir_v * step
-		# 贴地跟随：地形抬升要立刻跟上去，否则火球会穿进山坡；
+		# 贴地跟随：地形抬升要立刻跟上去，否则弹体会穿进山坡；
 		# 地形下降时用恒定速度慢慢坠下去，不加重力加速度。
 		var gy: float = float(_mgr._ground_y(pos.x, pos.z)) + float(o["radius"])
 		if gy >= pos.y:
@@ -425,9 +427,9 @@ func _update_orbs(delta: float) -> void:
 		travel += step
 		o["pos"] = pos
 		o["travel"] = travel
-		_vfx.fireball_move(int(o["fx"]), pos)
+		_vfx.orb_move(int(_prog.ORB_ELEMENT), int(o["fx"]), pos)
 
-		# 判定球 = 火球半径 + 敌人半径。球越大越容易在飞行中擦到人，这是体积的实际收益
+		# 判定球 = 弹体半径 + 敌人半径。球越大越容易在飞行中擦到人，这是体积的实际收益
 		_mgr.sphere_overlaps(pos, float(o["radius"]) + float(_mgr.hit_radius), _blast_hits)
 		if not _blast_hits.is_empty():
 			_explode(o)
@@ -441,14 +443,14 @@ func _update_orbs(delta: float) -> void:
 		i += 1
 
 
-## 命中点炸开：爆炸范围内所有敌人吃同一份伤害，然后火球消失。
+## 命中点炸开：爆炸范围内所有敌人吃同一份伤害，然后弹体消失。
 ## 这是"体积大"的第二重收益 —— 球大，爆炸范围也大。
 func _explode(o: Dictionary) -> void:
 	var center: Vector3 = o["pos"]
 	var blast: float = float(o["blast"])
 	var dmg: float = float(o["damage"])
 	# 视觉先出去：爆炸半径就是视觉尺寸，两个用的是同一个数
-	_vfx.fireball_impact(center, blast)
+	_vfx.burst_impact(int(_prog.ORB_ELEMENT), center, blast)
 	# ⚠️ 每次新建：sphere_overlaps 会 clear 传入数组，而 hit() 可能连锁触发别的查询
 	var targets: Array = []
 	_mgr.sphere_overlaps(center, blast, targets)

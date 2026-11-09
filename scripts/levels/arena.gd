@@ -46,6 +46,9 @@ func _wire() -> void:
 	mgr.set_player(player)
 	mgr.set_terrain(terrain)
 
+	# 特效：贴花要靠地形知道"地面在哪一高度"，盒子不压在真实地面上就投不出痕迹
+	vfx.set_terrain(terrain)
+
 	# 伤害总闸：状态槽必须建在"敌人刷出来"之前，所以放在这里而不是更后面
 	popup.setup(player.camera)
 	damage_sys.setup(mgr, progression, player, popup)

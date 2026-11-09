@@ -1,10 +1,10 @@
 extends SceneTree
-## 冒烟：火球（武器替换）
+## 冒烟：弹体（武器替换，当前元素 = 火球）
 ##
 ## 验证六件事：
 ##   ① 拿卡前是飞剑：开火瞬间就掉血，伤害 = damage × 剑数
-##   ② 拿卡后火球生效：fireball_level > 0，且开火瞬间**不掉血**（球还在飞）
-##   ③ 火球飞到后掉血，伤害 = damage × fireball_damage_mult
+##   ② 拿卡后弹体生效：orb_level > 0，且开火瞬间**不掉血**（球还在飞）
+##   ③ 火球飞到后掉血，伤害 = damage × orb_damage_mult
 ##   ④ 范围伤害：并排的敌人被一颗球全部命中
 ##   ⑤ 预判有效：敌人在移动，火球仍然打得到（不预判必空）
 ##   ⑥ Lv5 的体积/爆炸/伤害曲线，以及 22m 射程外打不到
@@ -13,7 +13,7 @@ extends SceneTree
 ##    每一组靶子必须等满 0.5s 再开火。
 ##
 ## 跑法：
-##   godot --headless --path . --script tools/smoke_fireball.gd
+##   godot --headless --path . --script tools/smoke_orb.gd
 
 var _scene: Node = null
 var _mgr: Node = null
@@ -46,7 +46,7 @@ func _process(delta: float) -> bool:
 		_prog = _scene.get_node("Progression")
 		_player = _scene.get_node("Player")
 		_vfx = _scene.get_node("VFX")
-		_vfx_cursor0 = int(_vfx._burst_cursor)
+		_vfx_cursor0 = int(_vfx._burst_cursor[int(_prog.ORB_ELEMENT)])
 		_mgr.contact_damage = 0.0
 		_mgr.move_speed = 0.0            # 前几组靶子站定，距离可控
 		# 关掉所有 on_hit / on_kill 效果：燃烧和剑印会持续掉血，没法精确断言伤害
@@ -68,12 +68,12 @@ func _process(delta: float) -> bool:
 	# ---- ① 飞剑基准 ----
 	if _stage == 0 and _t > 0.6:
 		_stage = 1
-		print("\n===== 火球冒烟 =====")
-		print("拿卡前 fireball_level=%d  radius=%.2f  blast=%.2f  dmg×%.2f" % [
-			int(_prog.fireball_level), float(_prog.fireball_radius),
-			float(_prog.fireball_blast), float(_prog.fireball_damage_mult)])
-		if int(_prog.fireball_level) != 0:
-			_fails.append("没拿卡 fireball_level 就不是 0")
+		print("\n===== 弹体冒烟（火球）=====")
+		print("拿卡前 orb_level=%d  radius=%.2f  blast=%.2f  dmg×%.2f" % [
+			int(_prog.orb_level), float(_prog.orb_radius),
+			float(_prog.orb_blast), float(_prog.orb_damage_mult)])
+		if int(_prog.orb_level) != 0:
+			_fails.append("没拿卡 orb_level 就不是 0")
 		var p: Vector3 = _player.global_position
 		_a = int(_mgr.spawn(p + Vector3(0.0, 0.0, -7.0), HP))
 		print("靶子 %d 已刷出，等 0.6s 现形" % _a)
@@ -93,12 +93,12 @@ func _process(delta: float) -> bool:
 		_prog.take_perk("fireball")
 		_prog.crit_rate = 0.0        # recalc 会把暴击率重置回 5%
 		_prog.crit_mult = 1.0
-		print("\n拿卡后 fireball_level=%d  radius=%.2f  blast=%.2f  dmg×%.2f  speed=%.0f  range=%.0f" % [
-			int(_prog.fireball_level), float(_prog.fireball_radius),
-			float(_prog.fireball_blast), float(_prog.fireball_damage_mult),
-			float(_prog.fireball_speed), float(_prog.fireball_range)])
-		if int(_prog.fireball_level) != 1:
-			_fails.append("take_perk 后 fireball_level = %d，不是 1" % int(_prog.fireball_level))
+		print("\n拿卡后 orb_level=%d  radius=%.2f  blast=%.2f  dmg×%.2f  speed=%.0f  range=%.0f" % [
+			int(_prog.orb_level), float(_prog.orb_radius),
+			float(_prog.orb_blast), float(_prog.orb_damage_mult),
+			float(_prog.orb_speed), float(_prog.orb_range)])
+		if int(_prog.orb_level) != 1:
+			_fails.append("take_perk 后 orb_level = %d，不是 1" % int(_prog.orb_level))
 		_clear_all()
 		var p: Vector3 = _player.global_position
 		_b = int(_mgr.spawn(p + Vector3(0.0, 0.0, -7.0), HP))
@@ -116,9 +116,9 @@ func _process(delta: float) -> bool:
 		_stage = 5
 		var lost: float = HP - float(_mgr._hp[_b])
 		var base: float = float(_prog.damage)
-		var want: float = base * float(_prog.fireball_damage_mult)
+		var want: float = base * float(_prog.orb_damage_mult)
 		print("③ 火球飞到后掉血 %.1f（应 %.1f = %.1f × %.2f）" % [
-			lost, want, base, float(_prog.fireball_damage_mult)])
+			lost, want, base, float(_prog.orb_damage_mult)])
 		if absf(lost - want) > 0.01:
 			_fails.append("火球伤害 %.1f ≠ %.1f" % [lost, want])
 
@@ -138,7 +138,7 @@ func _process(delta: float) -> bool:
 	elif _stage == 6 and _t > 5.1:
 		_stage = 7
 		var hit_n := 0
-		var line := "④ 范围伤害（爆炸半径 %.2f）：" % float(_prog.fireball_blast)
+		var line := "④ 范围伤害（爆炸半径 %.2f）：" % float(_prog.orb_blast)
 		for i in _grp:
 			var lost: float = HP - float(_mgr._hp[int(i)])
 			if lost > 0.0:
@@ -178,15 +178,15 @@ func _process(delta: float) -> bool:
 		_prog.crit_rate = 0.0
 		_prog.crit_mult = 1.0
 		print("\n⑥ Lv5：radius=%.2f  blast=%.2f  dmg×%.2f" % [
-			float(_prog.fireball_radius), float(_prog.fireball_blast),
-			float(_prog.fireball_damage_mult)])
+			float(_prog.orb_radius), float(_prog.orb_blast),
+			float(_prog.orb_damage_mult)])
 		var p: Vector3 = _player.global_position
 		_far = int(_mgr.spawn(p + Vector3(0.0, 0.0, -30.0), HP))
 
 	elif _stage == 9 and _t > 8.3:
 		_stage = 10
 		var fired: bool = bool(_weapon._fire())
-		print("   30m 外开火返回 %s（射程 %.0f，应 false）" % [str(fired), float(_prog.fireball_range)])
+		print("   30m 外开火返回 %s（射程 %.0f，应 false）" % [str(fired), float(_prog.orb_range)])
 		if fired:
 			_fails.append("30m 外的靶子仍然触发开火，射程没生效")
 		var p: Vector3 = _player.global_position
@@ -203,16 +203,16 @@ func _process(delta: float) -> bool:
 	elif _stage == 11 and _t > 10.1:
 		_stage = 12
 		var lost: float = HP - float(_mgr._hp[_b])
-		var want: float = float(_prog.damage) * float(_prog.fireball_damage_mult)
+		var want: float = float(_prog.damage) * float(_prog.orb_damage_mult)
 		print("   Lv5 实际伤害 %.1f（应 %.1f）" % [lost, want])
 		if absf(lost - want) > 0.01:
 			_fails.append("Lv5 实际伤害 %.1f ≠ %.1f" % [lost, want])
 
-		# 火球命中必须触发爆炸特效：总管每次 play 都会推进 cursor
-		var played: int = int(_vfx._burst_cursor) - _vfx_cursor0
+		# 弹体命中必须触发爆炸特效：总管每次 play 都会推进 cursor
+		var played: int = int(_vfx._burst_cursor[int(_prog.ORB_ELEMENT)]) - _vfx_cursor0
 		print("   本轮共触发爆炸特效 %d 次（应 > 0）" % played)
 		if played <= 0:
-			_fails.append("火球命中了但一次爆炸特效都没播")
+			_fails.append("弹体命中了但一次爆炸特效都没播")
 		_report()
 		return true
 	return false

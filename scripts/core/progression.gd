@@ -31,16 +31,21 @@ const BASE_DASH_CD: float = 3.5
 const BASE_SKILL_CD: float = 12.0       # 神通「万剑归宗」冷却
 const BASE_AURA_LEVEL: int = 0
 
-# ---------------- 火球（武器替换，不是状态流派）----------------
-# 拿到「火球」卡后飞剑彻底停用：攻击变成慢速大球，撞到人原地炸开。
+# ---------------- 弹体（武器替换，不是状态流派）----------------
+# 拿到弹体卡后飞剑彻底停用：攻击变成慢速大球，撞到人原地炸开。
 # 这里只放卡牌决定的属性；速度/射程这种恒定参数也在这一层，方便以后加"射程+50%"类卡。
-const FIREBALL_SPEED: float = 16.0             # m/s。飞剑视觉是 110，火球慢约 7 倍
-const FIREBALL_RANGE: float = 22.0             # 射程 = 索敌范围；飞满约 1.4s
-const BASE_FIREBALL_RADIUS: float = 0.22       # Lv1 球体半径
-const FIREBALL_RADIUS_PER_LEVEL: float = 0.11  # 每层 +0.11，Lv5 = 0.66
-const FIREBALL_DAMAGE_PER_LEVEL: float = 0.25  # 每层 +25%，Lv5 = 2.0 倍
-const FIREBALL_BLAST_BASE: float = 2.0         # 命中爆炸的基础半径
-const FIREBALL_BLAST_PER_RADIUS: float = 1.8   # 球体每大 1m，爆炸半径 +1.8m
+const ORB_SPEED: float = 16.0             # m/s。飞剑视觉是 110，弹体慢约 7 倍
+const ORB_RANGE: float = 22.0             # 射程 = 索敌范围；飞满约 1.4s
+const BASE_ORB_RADIUS: float = 0.22       # Lv1 球体半径
+const ORB_RADIUS_PER_LEVEL: float = 0.11  # 每层 +0.11，Lv5 = 0.66
+const ORB_DAMAGE_PER_LEVEL: float = 0.25  # 每层 +25%，Lv5 = 2.0 倍
+const ORB_BLAST_BASE: float = 2.0         # 命中爆炸的基础半径
+const ORB_BLAST_PER_RADIUS: float = 1.8   # 球体每大 1m，爆炸半径 +1.8m
+
+## 弹体用哪种元素（特效总管的 Element）：决定球和爆炸长什么样。
+## 现在只有「火球」一张弹体卡，所以是常量；以后火球/冰弹并存时，这里要跟着卡走。
+const VFX := preload("res://特效/脚本/特效总管.gd")
+const ORB_ELEMENT: int = VFX.Element.FIRE
 
 
 const MAX_PERK_STACKS: int = 5
@@ -105,13 +110,13 @@ var dash_cd: float = BASE_DASH_CD
 var skill_cd: float = BASE_SKILL_CD
 var aura_level: int = BASE_AURA_LEVEL
 
-## 火球等级。0 = 没拿这张卡，主攻击仍是飞剑。>0 时飞剑整条路径不执行。
-var fireball_level: int = 0
-var fireball_radius: float = BASE_FIREBALL_RADIUS
-var fireball_blast: float = FIREBALL_BLAST_BASE
-var fireball_damage_mult: float = 1.0
-var fireball_speed: float = FIREBALL_SPEED
-var fireball_range: float = FIREBALL_RANGE
+## 弹体等级。0 = 没拿这张卡，主攻击仍是飞剑。>0 时飞剑整条路径不执行。
+var orb_level: int = 0
+var orb_radius: float = BASE_ORB_RADIUS
+var orb_blast: float = ORB_BLAST_BASE
+var orb_damage_mult: float = 1.0
+var orb_speed: float = ORB_SPEED
+var orb_range: float = ORB_RANGE
 
 var hp: float = BASE_MAX_HP
 
@@ -219,15 +224,15 @@ func recalc() -> void:
 	skill_cd = maxf(2.0, BASE_SKILL_CD * (1.0 - 0.08 * float(perk_stacks("skill_cd"))))
 	aura_level = BASE_AURA_LEVEL + perk_stacks("aura")
 
-	# 火球：0 层时下面的值没有意义（没人读），但公式不写 if 分支。
+	# 弹体：0 层时下面的值没有意义（没人读），但公式不写 if 分支。
 	# step 是相对 Lv1 的档位偏移，Lv1 = 0，Lv5 = 4。
-	fireball_level = perk_stacks("fireball")
-	var fb_step: float = float(maxi(fireball_level - 1, 0))
-	fireball_radius = BASE_FIREBALL_RADIUS + FIREBALL_RADIUS_PER_LEVEL * fb_step
-	fireball_blast = FIREBALL_BLAST_BASE + fireball_radius * FIREBALL_BLAST_PER_RADIUS
-	fireball_damage_mult = 1.0 + FIREBALL_DAMAGE_PER_LEVEL * fb_step
-	fireball_speed = FIREBALL_SPEED
-	fireball_range = FIREBALL_RANGE
+	orb_level = perk_stacks("fireball")
+	var orb_step: float = float(maxi(orb_level - 1, 0))
+	orb_radius = BASE_ORB_RADIUS + ORB_RADIUS_PER_LEVEL * orb_step
+	orb_blast = ORB_BLAST_BASE + orb_radius * ORB_BLAST_PER_RADIUS
+	orb_damage_mult = 1.0 + ORB_DAMAGE_PER_LEVEL * orb_step
+	orb_speed = ORB_SPEED
+	orb_range = ORB_RANGE
 
 
 ## 回复生命。已死就不再生效 —— 否则死亡结算出来以后还能被治疗效果拉回来。

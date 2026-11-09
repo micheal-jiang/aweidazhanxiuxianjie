@@ -25,9 +25,3 @@ extends Resource
 ## 每跳伤害 = damage_per_sec × tick_interval × 当前层数。0 = 不造成伤害
 @export_range(0.0, 200.0, 0.5) var damage_per_sec: float = 0.0
 @export_range(0.05, 5.0, 0.05) var tick_interval: float = 0.5
-
-@export_group("视觉")
-## 带该状态的敌人用这个颜色自发光，用来在战场上一眼看出谁身上挂着什么
-@export var color: Color = Color(1, 1, 1, 1)
-## 自发光强度，0 = 不染色
-@export_range(0.0, 8.0, 0.1) var emission_energy: float = 0.0

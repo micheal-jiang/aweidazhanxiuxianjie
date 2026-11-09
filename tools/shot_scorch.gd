@@ -5,12 +5,14 @@ extends SceneTree
 ##   2. 贴花在起伏处有没有缺失
 ##
 ## ⚠️ 必须主视口：TerraBrush 在离屏 SubViewport 里会渲成一片白。
-## 跑法：godot --path . --script tools/shot_scorch.gd [-- 相机距离 输出路径 炸点x 炸点z]
+## 跑法：godot --path . --script tools/shot_scorch.gd [-- 相机距离 输出路径 炸点x 炸点z 相机高度 元素]
+## 元素：0 = 火（火球爆炸）。省略就是火。
 ## 产物：tools/_shot_scorch.png（2×2 时间序列）+ tools/_shot_scorch_N.png
 ## 相机拉远能顺便检查远处地形 LOD 变粗以后，贴花会不会又被啃掉。
 ## 默认落点 (6, 0) 附近几乎全是平地 —— 想看"跟着起伏走"要换到 (3, 3) 这种坡上。
 
 const ARENA := "res://scenes/levels/arena.tscn"
+const VFX := preload("res://特效/脚本/特效总管.gd")
 const OUT := "res://tools/_shot_scorch.png"
 const TIMES := [0.30, 0.90, 1.80, 2.70]
 const BLAST: float = 2.2
@@ -23,6 +25,7 @@ var _next: int = 0
 var _fired: bool = false
 var _shots: Array = []
 var _out: String = OUT
+var _elem: int = VFX.Element.FIRE
 var _at: Vector3 = Vector3.ZERO
 var _cam_dist: float = 7.5
 ## 相机高度 / 距离。0.42 约 23°，0.9 约 42° —— 太斜的话近处地形的隆起会把贴花下半截挡住，
@@ -41,8 +44,8 @@ func _process(delta: float) -> bool:
 	_t += delta
 	if not _fired and _t > 0.15:
 		_fired = true
-		_arena.get_node("VFX").fireball_impact(_at, BLAST)
-		print("开火：%s" % str(_at))
+		_arena.get_node("VFX").burst_impact(_elem, _at, BLAST)
+		print("开火：%s（元素 %d）" % [str(_at), _elem])
 
 	if _next < TIMES.size() and _t > 0.15 + float(TIMES[_next]):
 		var img: Image = root.get_texture().get_image()
@@ -82,6 +85,8 @@ func _build() -> void:
 		gz = float(user[3])
 	if user.size() > 4:
 		_cam_h = float(user[4])
+	if user.size() > 5:
+		_elem = int(user[5])
 	_at = Vector3(gx, float(terrain.getHeightAtPosition(gx, gz, true)) + 0.35, gz)
 
 	var cam := Camera3D.new()

@@ -11,5 +11,3 @@ max_stacks = 5
 speed_mult = 1.0
 damage_per_sec = 0.0
 tick_interval = 0.5
-color = Color(0.72, 0.45, 1, 1)
-emission_energy = 0.55

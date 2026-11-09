@@ -1,8 +1,9 @@
 extends SceneTree
-## 只看不玩：把火球本体渲成一张图，用来看着色器和拖尾到底长什么样。
+## 只看不玩：把一颗弹体本体渲成一张图，用来看着色器和拖尾到底长什么样。
 ## 跑法（必须带渲染器，不能 --headless）：
-##   godot --path . --script tools/shot_orb.gd
-## 产物：tools/_shot_orb.png
+##   godot --path . --script tools/shot_orb.gd [-- 场景路径 输出路径]
+## 默认渲火球（特效/预制体/火球本体.tscn -> tools/_shot_orb.png）；
+## 想看别的弹体就传：-- res://特效/预制体/<名字>.tscn res://tools/_shot_xxx.png
 ##
 ## 默认是 A/B 对比模式：上边用 tscn 里的内核配色，下边用 DARK_CORE 覆盖，
 ## 同一帧、同一镜头、同一速度，只有内核颜色不同 —— 用来判断"暗芯"到底有没有用。
@@ -16,6 +17,8 @@ const LANE_Y := 0.60        # 两条泳道的间距（一半）
 const DARK_CORE := Color(0.06, 0.018, 0.004, 1.0)
 const AB_MODE := false       # false 就只渲一颗（用 tscn 里的原配色）
 
+var _scene: String = SCENE
+var _out: String = OUT
 var _vp: SubViewport = null
 var _orbs: Array = []
 var _frame: int = 0
@@ -36,12 +39,12 @@ func _process(delta: float) -> bool:
 
 	if _frame > WARMUP:
 		var img: Image = _vp.get_texture().get_image()
-		var err := img.save_png(OUT)
+		var err := img.save_png(_out)
 		if err != OK:
 			push_error("存图失败 %d" % err)
 			quit(1)
 			return true
-		print("已存 %s  (%dx%d)" % [OUT, img.get_width(), img.get_height()])
+		print("已存 %s  (%dx%d)" % [_out, img.get_width(), img.get_height()])
 		quit(0)
 		return true
 	return false
@@ -54,6 +57,12 @@ func _lane_y(i: int) -> float:
 
 
 func _build() -> void:
+	var user: PackedStringArray = OS.get_cmdline_user_args()
+	if user.size() > 0:
+		_scene = user[0]
+	if user.size() > 1:
+		_out = user[1]
+
 	_vp = SubViewport.new()
 	_vp.size = Vector2i(720, 480)
 	_vp.own_world_3d = true
@@ -102,11 +111,12 @@ func _add_ground() -> void:
 
 
 func _spawn_orb() -> void:
-	var orb: Node3D = load(SCENE).instantiate()
+	var orb: Node3D = load(_scene).instantiate()
 	_vp.add_child(orb)
 	var i: int = _orbs.size()
 	_orbs.append(orb)
-	orb.play(Vector3(_x, _lane_y(i), 0.0), 0.66)
+	# 弹体沿 +X 飞，所以朝向就是 +X —— 尖头弹体方向给错会横着飞
+	orb.play(Vector3(_x, _lane_y(i), 0.0), 0.66, Vector3.RIGHT)
 
 	# 第二颗：复制一份内核材质再改颜色，否则两颗共用同一个 ShaderMaterial
 	if AB_MODE and i == 1:

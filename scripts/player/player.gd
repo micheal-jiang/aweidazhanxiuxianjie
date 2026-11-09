@@ -5,6 +5,7 @@ extends CharacterBody3D
 ##    固定为走路速度（BASE_MOVE_SPEED）的一半。
 
 const CROUCH_SPEED: float = 1.25
+const RenderLayers := preload("res://scripts/core/render_layers.gd")
 const BASE_FOV: float = 75.0
 const SPRINT_FOV_BONUS: float = 6.0
 const DASH_FOV_BONUS: float = 6.0
@@ -65,7 +66,19 @@ var _mgr: Node3D = null
 var _prog: Node = null
 
 
+## 递归设渲染层。glb 模型的 mesh 都挂在子节点上，只设根节点不管用 ——
+## 漏一个部件，那块就会在爆炸后被贴花染色。
+func _set_render_layer(n: Node, mask: int) -> void:
+	if n is VisualInstance3D:
+		(n as VisualInstance3D).layers = mask
+	for c in n.get_children():
+		_set_render_layer(c, mask)
+
+
 func _ready() -> void:
+	# 渲染层：贴地贴花只投地形那一层，玩家必须挪出去，
+	# 否则站在爆炸痕迹里会被染上痕迹的颜色（物理碰撞层是另一回事，见下面的 collision_layer）
+	_set_render_layer(self, RenderLayers.CHARACTER)
 	Input.set_use_accumulated_input(false)
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	up_direction = Vector3.UP

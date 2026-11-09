@@ -109,6 +109,8 @@ func _build() -> void:
 
 	_burst = load("res://特效/预制体/火球爆炸.tscn").instantiate()
 	_vp.add_child(_burst)
+	# 贴片要靠地形知道地面高度（假地形有同名接口，和 TerraBrush 一致）
+	_burst.set_terrain(_terrain)
 	_burst.visible = false
 
 

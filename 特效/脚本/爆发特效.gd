@@ -5,18 +5,19 @@ extends Node3D
 ## total_life 到点后自动隐藏，等待特效总管回收复用 —— 不销毁节点，避免运行中反复实例化。
 ##
 ## ⚠️ 这一层只负责"把子节点播起来 + 让火光衰减"，不认识任何游戏概念。
-##    要换一套特效（冰爆、雷击、血雾），照这个场景搭一个 .tscn、把 flash 和 pads
+##    要换一套特效（雷击、血雾），照这个场景搭一个 .tscn、把 flash 和 pads
 ##    在检查器里指过去就行，**本脚本一行都不用改**。
 
 signal finished
 
 ## 火光：命中那一瞬间照亮周围。
-## **留空 = 这层特效没有火光**（冰爆可能就不想要），不是"取不到就找别的"。
+## **留空 = 这层特效没有火光**，不是"取不到就找别的"。
 @export var flash: OmniLight3D = null
 ## 贴地贴花（冲击环 / 焦痕 / 余烬）。留空 = 这个特效不在地上留痕迹。
-## 它们自己把贴图投影到脚下真实渲染的地面上（见 贴地贴片.gd / 贴地投影.gdshader），
-## 且都是 top_level，不吃根节点的缩放。
-@export var pads: Array[MeshInstance3D] = []
+## 用 Decal 而不是自己的投影着色器 —— Decal 的 cull_mask 能指定"只投到地形那一层"，
+## 站在贴花里的敌人不会被染色，不用再猜"这个像素是不是地面"。
+## 它们都是 top_level，不吃根节点的缩放，尺寸由各自的 play() 自己算。
+@export var pads: Array[Decal] = []
 
 ## 从 play() 到自动隐藏的总时长（秒）。由场景里活得最久的那一层算出来，
 ## 不手填 —— 手填的数字在改完粒子寿命之后必然忘记同步，尾巴就会被提前掐掉。
@@ -27,6 +28,13 @@ var total_life: float = 0.0
 var _life: float = 0.0
 var _flash_t: float = 0.0
 var _flash_peak: float = 0.0
+## 地形（TerraBrush）。Decal 是从自己的 AABB 往下投的，盒子必须压在真实地面上
+## 才投得出痕迹 —— 所以要知道爆炸点脚下的地面高度是多少。
+var _terrain: Node = null
+
+
+func set_terrain(t: Node) -> void:
+	_terrain = t
 
 
 func _ready() -> void:
@@ -48,6 +56,9 @@ func _measure_life() -> float:
 
 ## 在 at 处炸开。size 是整体缩放（火球爆炸按爆炸半径传进来）。
 func play(at: Vector3, size: float) -> void:
+	if _terrain == null:
+		push_error("[爆发] %s 没有注入地形 —— 贴片不知道该把痕迹压到哪一层地面上" % name)
+		return
 	global_position = at
 	var s: float = maxf(size, 0.01)
 	scale = Vector3.ONE * s
@@ -58,9 +69,12 @@ func play(at: Vector3, size: float) -> void:
 		_flash_t = flash_decay
 		flash.visible = true
 		flash.light_energy = _flash_peak
-	# 贴片是 top_level，吃不到根节点的缩放，尺寸得自己传
+	# 贴片是 top_level，吃不到根节点的缩放，尺寸得自己传。
+	# 中心点的 y 必须换成**地面高度**：at 是弹体的命中点，在敌人头部，
+	# 和地面差一米多。投影的竖直基准一错，"离地多高算地面"这条判据就整个失效。
+	var on_ground: Vector3 = Vector3(at.x, float(_terrain.getHeightAtPosition(at.x, at.z, true)), at.z)
 	for pad in pads:
-		pad.play(at, s)
+		pad.play(on_ground, s)
 	_play_all(self)
 	set_process(true)
 

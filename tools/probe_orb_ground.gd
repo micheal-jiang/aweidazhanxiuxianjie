@@ -35,13 +35,13 @@ func _process(delta: float) -> bool:
 		return false
 
 	_t += delta
-	var radius: float = float(_prog.fireball_radius)
+	var radius: float = float(_prog.orb_radius)
 
 	if _stage == 0 and _t > 0.6:
 		_stage = 1
 		print("\n===== 火球贴地飞行 =====")
 		print("半径 %.2f  速度 %.0f m/s  射程 %.0f m" % [
-			radius, float(_prog.fireball_speed), float(_prog.fireball_range)])
+			radius, float(_prog.orb_speed), float(_prog.orb_range)])
 		var p: Vector3 = _player.global_position
 		_tgt = int(_mgr.spawn(p + Vector3(0.0, 0.0, -18.0), 900.0))
 
@@ -74,7 +74,7 @@ func _process(delta: float) -> bool:
 		_stage = 7
 		_weapon._fire()
 		print("\n===== 超过射程自动消失 =====")
-		print("开火后立刻清场，火球应飞满 %.0fm 自行回收" % float(_prog.fireball_range))
+		print("开火后立刻清场，火球应飞满 %.0fm 自行回收" % float(_prog.orb_range))
 		_clear_all()
 		print("清场后在场弹道数 = %d" % _weapon._orb_active.size())
 

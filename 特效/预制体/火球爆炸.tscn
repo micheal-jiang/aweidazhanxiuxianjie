@@ -1,122 +1,13 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://特效/脚本/爆发特效.gd" id="1_jjl1w"]
-[ext_resource type="Shader" path="res://特效/着色器/贴地投影.gdshader" id="2_1b1vq"]
-[ext_resource type="Texture2D" path="res://特效/贴图/冲击环.png" id="3_2si1s"]
-[ext_resource type="Script" path="res://特效/脚本/贴地贴片.gd" id="4_u7wd8"]
-[ext_resource type="Texture2D" path="res://特效/贴图/爆裂.png" id="5_mu7qq"]
+[ext_resource type="Texture2D" path="res://特效/贴图/冲击环_硬边.png" id="3_2si1s"]
+[ext_resource type="Script" path="res://特效/脚本/贴地贴花.gd" id="4_u7wd8"]
+[ext_resource type="Texture2D" path="res://特效/贴图/爆裂_硬边.png" id="5_mu7qq"]
 [ext_resource type="Shader" path="res://特效/着色器/风格化.gdshader" id="6_urw1u"]
 [ext_resource type="Texture2D" path="res://特效/贴图/闪光.png" id="7_3e14q"]
 [ext_resource type="Texture2D" path="res://特效/贴图/火焰团.png" id="8_iy2jx"]
 [ext_resource type="Texture2D" path="res://特效/贴图/火星.png" id="9_3cevi"]
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_gnrpc"]
-resource_local_to_scene = true
-render_priority = 3
-shader = ExtResource("2_1b1vq")
-shader_parameter/main_tex = ExtResource("3_2si1s")
-shader_parameter/center = Vector3(0, 0, 0)
-shader_parameter/dir = Vector2(1, 0)
-shader_parameter/half_len = 1.0
-shader_parameter/half_wid = 1.0
-shader_parameter/half_height = 4.0
-shader_parameter/tint = Color(1.9, 0.75, 0.25, 1)
-shader_parameter/shape_lo = 0.12
-shader_parameter/shape_hi = 0.25
-shader_parameter/ragged = 0.05
-shader_parameter/ragged_scale = 12.0
-shader_parameter/ragged_speed = 0.8
-shader_parameter/band_a = 0.34
-shader_parameter/band_b = 0.8
-shader_parameter/cold_gain = 0.45
-shader_parameter/hot_gain = 1.1
-shader_parameter/hot_add = 0.75
-shader_parameter/style_tint = Color(1, 1, 1, 1)
-shader_parameter/edge_color = Color(0.07, 0.032, 0.018, 1)
-shader_parameter/edge_px = 0.022
-
-[sub_resource type="BoxMesh" id="BoxMesh_vu4tg"]
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_cnw2g"]
-resource_local_to_scene = true
-render_priority = 0
-shader = ExtResource("2_1b1vq")
-shader_parameter/main_tex = ExtResource("5_mu7qq")
-shader_parameter/center = Vector3(0, 0, 0)
-shader_parameter/dir = Vector2(1, 0)
-shader_parameter/half_len = 1.0
-shader_parameter/half_wid = 1.0
-shader_parameter/half_height = 4.0
-shader_parameter/tint = Color(0.055, 0.046, 0.04, 1)
-shader_parameter/shape_lo = 0.12
-shader_parameter/shape_hi = 0.25
-shader_parameter/ragged = 0.05
-shader_parameter/ragged_scale = 12.0
-shader_parameter/ragged_speed = 0.8
-shader_parameter/band_a = 0.34
-shader_parameter/band_b = 0.8
-shader_parameter/cold_gain = 0.75
-shader_parameter/hot_gain = 1.0
-shader_parameter/hot_add = 0.0
-shader_parameter/style_tint = Color(1, 1, 1, 1)
-shader_parameter/edge_color = Color(0.07, 0.032, 0.018, 1)
-shader_parameter/edge_px = 0.0
-
-[sub_resource type="BoxMesh" id="BoxMesh_e1635"]
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_28y5t"]
-resource_local_to_scene = true
-render_priority = 1
-shader = ExtResource("2_1b1vq")
-shader_parameter/main_tex = ExtResource("5_mu7qq")
-shader_parameter/center = Vector3(0, 0, 0)
-shader_parameter/dir = Vector2(1, 0)
-shader_parameter/half_len = 1.0
-shader_parameter/half_wid = 1.0
-shader_parameter/half_height = 4.0
-shader_parameter/tint = Color(1.3, 0.3, 0.05, 1)
-shader_parameter/shape_lo = 0.12
-shader_parameter/shape_hi = 0.25
-shader_parameter/ragged = 0.05
-shader_parameter/ragged_scale = 12.0
-shader_parameter/ragged_speed = 0.8
-shader_parameter/band_a = 0.34
-shader_parameter/band_b = 0.8
-shader_parameter/cold_gain = 0.45
-shader_parameter/hot_gain = 1.1
-shader_parameter/hot_add = 0.75
-shader_parameter/style_tint = Color(1, 1, 1, 1)
-shader_parameter/edge_color = Color(0.07, 0.032, 0.018, 1)
-shader_parameter/edge_px = 0.01
-
-[sub_resource type="BoxMesh" id="BoxMesh_1qxsh"]
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_ajuis"]
-resource_local_to_scene = true
-render_priority = 2
-shader = ExtResource("2_1b1vq")
-shader_parameter/main_tex = ExtResource("5_mu7qq")
-shader_parameter/center = Vector3(0, 0, 0)
-shader_parameter/dir = Vector2(1, 0)
-shader_parameter/half_len = 1.0
-shader_parameter/half_wid = 1.0
-shader_parameter/half_height = 4.0
-shader_parameter/tint = Color(2.4, 0.75, 0.16, 1)
-shader_parameter/shape_lo = 0.12
-shader_parameter/shape_hi = 0.25
-shader_parameter/ragged = 0.05
-shader_parameter/ragged_scale = 12.0
-shader_parameter/ragged_speed = 0.8
-shader_parameter/band_a = 0.34
-shader_parameter/band_b = 0.8
-shader_parameter/cold_gain = 0.45
-shader_parameter/hot_gain = 1.1
-shader_parameter/hot_add = 0.75
-shader_parameter/style_tint = Color(1, 1, 1, 1)
-shader_parameter/edge_color = Color(0.07, 0.032, 0.018, 1)
-shader_parameter/edge_px = 0.012
-
-[sub_resource type="BoxMesh" id="BoxMesh_a0hyd"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_4d671"]
 resource_local_to_scene = true
@@ -378,12 +269,13 @@ script = ExtResource("1_jjl1w")
 flash = NodePath("火光")
 pads = [NodePath("冲击环"), NodePath("焦痕暗"), NodePath("余烬"), NodePath("焦痕亮")]
 
-[node name="冲击环" type="MeshInstance3D" parent="." unique_id=1327959682]
+[node name="冲击环" type="Decal" parent="." unique_id=1327959682]
+
+cull_mask = 1
+texture_albedo = ExtResource("3_2si1s")
+modulate = Color(1, 0.45, 0.13, 1)
 top_level = true
 visible = false
-material_override = SubResource("ShaderMaterial_gnrpc")
-cast_shadow = 0
-mesh = SubResource("BoxMesh_vu4tg")
 script = ExtResource("4_u7wd8")
 life = 0.45
 alpha_start = 0.6
@@ -391,24 +283,26 @@ scale_start = 0.8
 scale_end = 3.4
 hold = 0.15
 
-[node name="焦痕暗" type="MeshInstance3D" parent="." unique_id=105100479]
+[node name="焦痕暗" type="Decal" parent="." unique_id=105100479]
+
+cull_mask = 1
+texture_albedo = ExtResource("5_mu7qq")
+modulate = Color(0.055, 0.046, 0.04, 1)
 top_level = true
 visible = false
-material_override = SubResource("ShaderMaterial_cnw2g")
-cast_shadow = 0
-mesh = SubResource("BoxMesh_e1635")
 script = ExtResource("4_u7wd8")
 life = 2.8
 scale_start = 2.2
 scale_end = 2.2
 hold = 0.45
 
-[node name="余烬" type="MeshInstance3D" parent="." unique_id=1855901653]
+[node name="余烬" type="Decal" parent="." unique_id=1855901653]
+
+cull_mask = 1
+texture_albedo = ExtResource("5_mu7qq")
+modulate = Color(0.9, 0.26, 0.06, 1)
 top_level = true
 visible = false
-material_override = SubResource("ShaderMaterial_28y5t")
-cast_shadow = 0
-mesh = SubResource("BoxMesh_1qxsh")
 script = ExtResource("4_u7wd8")
 life = 1.5
 alpha_start = 0.85
@@ -416,12 +310,13 @@ scale_start = 1.6
 scale_end = 1.55
 hold = 0.1
 
-[node name="焦痕亮" type="MeshInstance3D" parent="." unique_id=1952523466]
+[node name="焦痕亮" type="Decal" parent="." unique_id=1952523466]
+
+cull_mask = 1
+texture_albedo = ExtResource("5_mu7qq")
+modulate = Color(1, 0.55, 0.12, 1)
 top_level = true
 visible = false
-material_override = SubResource("ShaderMaterial_ajuis")
-cast_shadow = 0
-mesh = SubResource("BoxMesh_a0hyd")
 script = ExtResource("4_u7wd8")
 life = 0.6
 scale_start = 1.9

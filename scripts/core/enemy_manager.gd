@@ -35,6 +35,7 @@ const AIM_HEAD_OFFSET: float = 0.64   # 0.76 + 0.64 ≈ 1.40m = 头部
 const MODEL_SCALE: float = 1.575      # 用户反馈「太小」-> 放大 1.5 倍
 const BOB_UP: float = 0.06            # 跑动颠簸只向上，避免脚底穿地
 const FLASH_EMISSION: float = 4.0     # 受击闪白的自发光强度
+const RenderLayers := preload("res://scripts/core/render_layers.gd")
 
 @export var move_speed: float = 2.25     # 原 4.5，现为 1/2
 @export var contact_damage: float = 6.0
@@ -132,6 +133,8 @@ func _build_pool() -> void:
 		n.name = "Enemy%d" % i
 		n.visible = false
 		add_child(n)
+		# 贴花只投地形层。敌人必须站在别的层，否则爆炸后会整只被染上痕迹的颜色
+		_set_render_layer(n, RenderLayers.CHARACTER)
 
 		var mi: MeshInstance3D = _find_mesh_instance(n)
 		var base: Material = mi.get_surface_override_material(0)
@@ -166,6 +169,15 @@ func _build_pool() -> void:
 		ap.add_animation_library("", lib)
 		ap.speed_scale = move_speed / RunAnim.BASE_SPEED
 		_aps.append(ap)
+
+
+## 递归设渲染层。glb 实例的 mesh 都挂在子节点上，只设根节点不管用 ——
+## 漏一个部件，那块就会在爆炸后被贴花染色。
+func _set_render_layer(n: Node, mask: int) -> void:
+	if n is VisualInstance3D:
+		(n as VisualInstance3D).layers = mask
+	for c in n.get_children():
+		_set_render_layer(c, mask)
 
 
 func _find_mesh_instance(n: Node) -> MeshInstance3D:
@@ -567,18 +579,8 @@ func _update_render() -> void:
 
 		var mat: StandardMaterial3D = _mats[i]
 		if mat != null:
-			# 受击闪白优先；没有闪白时用状态颜色自发光（燃烧=橙、标记=紫），
-			# 这样战场上一眼能看出谁身上挂着什么状态。
-			var em_color := Color(1.0, 1.0, 1.0)
-			var em_energy: float = _flash[i] * FLASH_EMISSION
-			for slot in range(_slot_count):
-				var k: int = slot * MAX_ENEMIES + i
-				if _st_time[k] <= 0.0:
-					continue
-				var def: Resource = _status_defs[slot]
-				var e: float = float(def.emission_energy)
-				if e > em_energy:
-					em_energy = e
-					em_color = def.color
-			mat.emission = em_color
-			mat.emission_energy_multiplier = em_energy
+			# 只有受击闪白。状态（燃烧 / 剑印 / 迟滞）不再染色 ——
+			# 按状态给自发光会让敌人一挂状态就整只变色，看起来像身上糊了张贴图。
+			# 状态本身照旧生效（减速、持续伤害），只是不再有颜色提示。
+			mat.emission = Color(1.0, 1.0, 1.0)
+			mat.emission_energy_multiplier = _flash[i] * FLASH_EMISSION

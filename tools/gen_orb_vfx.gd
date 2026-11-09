@@ -8,7 +8,7 @@ extends SceneTree
 const TEX := "res://特效/贴图/"
 const CORE_SHADER := "res://特效/着色器/火球内核.gdshader"
 const SHELL_SHADER := "res://特效/着色器/火焰壳.gdshader"
-const SCRIPT := "res://特效/脚本/火球本体特效.gd"
+const SCRIPT := "res://特效/脚本/弹体特效.gd"
 const OUT := "res://特效/预制体/火球本体.tscn"
 const TRAIL_DIR := "res://特效/第三方/GPUTrail3D/"
 const TRAIL_SCRIPT := TRAIL_DIR + "GPUTrail3D.gd"
