@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/items/item_def.gd" id="1_pcn3l"]
+[ext_resource type="Script" path="res://scripts/core/card_effect.gd" id="2_jyuwy"]
+
+[resource]
+script = ExtResource("1_pcn3l")
+id = &"holy_book"
+display_name = "圣经"
+desc = "把治疗量转成范围伤害。"
+rarity = "legendary"
+enabled = false

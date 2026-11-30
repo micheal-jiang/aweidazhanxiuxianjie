@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/items/item_def.gd" id="1_nj827"]
+[ext_resource type="Script" path="res://scripts/core/card_effect.gd" id="2_vijh7"]
+
+[resource]
+script = ExtResource("1_nj827")
+id = &"shattered_knowledge"
+display_name = "碎识"
+desc = "经验碎片化成穿透伤害弹。"
+rarity = "epic"
+enabled = false

@@ -1,0 +1,10 @@
+[gd_scene format=3 uid="uid://c4o3481plhlyx"]
+
+[ext_resource type="Script" uid="uid://bppc1y7pai427" path="res://scripts/player/player.gd" id="1_8afob"]
+[ext_resource type="PackedScene" uid="uid://xv51llbvd13e" path="res://模型资源/人物/分开的女人_头发人物骨骼.glb" id="2_zhujue"]
+
+[node name="player" type="CharacterBody3D" unique_id=1310252]
+script = ExtResource("1_8afob")
+
+[node name="ModelRoot" parent="." unique_id=844580235 instance=ExtResource("2_zhujue")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)

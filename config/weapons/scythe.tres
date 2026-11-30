@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="WeaponDef" format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/weapons/melee_weapon.tscn" id="1_3tnjd"]
+[ext_resource type="Script" path="res://scripts/core/weapon_def.gd" id="2_ya58a"]
+
+[resource]
+script = ExtResource("2_ya58a")
+id = &"scythe"
+display_name = "收割镰"
+desc = "360 度环绕横扫，贴脸时一片全清。"
+behavior_scene = ExtResource("1_3tnjd")
+damage = 11.0
+cooldown = 0.85
+max_range = 8.0
+pierce = 99
+spread_deg = 360.0
+element = "neutral"

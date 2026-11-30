@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/items/item_def.gd" id="1_c26wu"]
+[ext_resource type="Script" path="res://scripts/core/card_effect.gd" id="2_fkb26"]
+
+[resource]
+script = ExtResource("1_c26wu")
+id = &"credit_card_red"
+display_name = "红契"
+desc = "每开一个箱子，伤害永久提高一点。"
+enabled = false

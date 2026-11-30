@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/items/item_def.gd" id="1_f6uyb"]
+[ext_resource type="Script" path="res://scripts/core/card_effect.gd" id="2_rum2r"]
+
+[sub_resource type="Resource" id="Resource_oqg77"]
+script = ExtResource("2_rum2r")
+key = &"projectile_count"
+value = 1.0
+
+[resource]
+script = ExtResource("1_f6uyb")
+id = &"backpack"
+display_name = "百宝囊"
+desc = "所有武器每次多打一发。"
+rarity = "rare"
+stats = Array[ExtResource("2_rum2r")]([SubResource("Resource_oqg77")])

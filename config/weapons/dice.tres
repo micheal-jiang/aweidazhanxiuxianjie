@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="WeaponDef" format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/weapons/projectile_weapon.tscn" id="1_g81f0"]
+[ext_resource type="Script" path="res://scripts/core/weapon_def.gd" id="2_r67s5"]
+
+[resource]
+script = ExtResource("2_r67s5")
+id = &"dice"
+display_name = "易数骰"
+desc = "每次造成 1~6 的随机伤害，掷出大点数时暴击率永久提升。"
+behavior_scene = ExtResource("1_g81f0")
+damage = 3.5
+cooldown = 0.7
+crit_bonus = 0.1
+speed = 20.0
+max_range = 16.0
+element = "neutral"

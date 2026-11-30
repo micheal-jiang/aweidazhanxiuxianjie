@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/items/item_def.gd" id="1_6lsx4"]
+[ext_resource type="Script" path="res://scripts/core/card_effect.gd" id="2_nlrms"]
+
+[sub_resource type="Resource" id="Resource_yn6hw"]
+script = ExtResource("2_nlrms")
+key = &"dmg_close"
+value = 0.2
+
+[resource]
+script = ExtResource("1_6lsx4")
+id = &"brass_knuckles"
+display_name = "近身拳套"
+desc = "四米内伤害更高。"
+stats = Array[ExtResource("2_nlrms")]([SubResource("Resource_yn6hw")])

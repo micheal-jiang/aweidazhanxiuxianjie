@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="CardDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/card_effect.gd" id="1_4mx52"]
+[ext_resource type="Script" path="res://scripts/core/card_def.gd" id="2_cqbi0"]
+
+[sub_resource type="Resource" id="Resource_xbd13"]
+script = ExtResource("1_4mx52")
+key = &"size"
+op = "mul"
+value = 1.1
+
+[resource]
+script = ExtResource("2_cqbi0")
+id = &"tome_size"
+title = "巨灵诀"
+desc = "所有攻击的体积与作用范围变大。"
+max_level = 8
+effects = Array[ExtResource("1_4mx52")]([SubResource("Resource_xbd13")])

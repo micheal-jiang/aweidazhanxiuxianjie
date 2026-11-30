@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/items/item_def.gd" id="1_i8n0g"]
+[ext_resource type="Script" path="res://scripts/core/card_effect.gd" id="2_d7275"]
+
+[resource]
+script = ExtResource("1_i8n0g")
+id = &"sucky_magnet"
+display_name = "引灵磁"
+desc = "周期性吸取全屏经验。"
+rarity = "legendary"
+max_stacks = 10
+enabled = false

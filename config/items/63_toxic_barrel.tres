@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/items/item_proc.gd" id="1_1iff8"]
+[ext_resource type="Script" path="res://scripts/items/item_def.gd" id="2_f73wh"]
+[ext_resource type="Script" path="res://scripts/core/card_effect.gd" id="3_wxvt0"]
+
+[sub_resource type="Resource" id="Resource_x63tj"]
+script = ExtResource("1_1iff8")
+trigger = "hurt"
+chance_mode = "always"
+chance_base = 0.2
+chance_k = 0.5
+radius = 3.0
+apply_status = &"poison"
+status_stacks = 5
+cooldown = 0.25
+
+[resource]
+script = ExtResource("2_f73wh")
+id = &"toxic_barrel"
+display_name = "毒桶"
+desc = "受击时在身周放出毒圈。"
+rarity = "epic"
+behavior = SubResource("Resource_x63tj")

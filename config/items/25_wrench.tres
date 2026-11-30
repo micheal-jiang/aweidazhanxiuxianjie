@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/items/item_def.gd" id="1_am466"]
+[ext_resource type="Script" path="res://scripts/core/card_effect.gd" id="2_er3au"]
+
+[resource]
+script = ExtResource("1_am466")
+id = &"wrench"
+display_name = "扳手"
+desc = "充能神龛更快、奖励更好。"
+enabled = false

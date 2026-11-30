@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://dvadmxe6s3ryx"]
 
 [ext_resource type="Script" uid="uid://bppc1y7pai427" path="res://scripts/player/player.gd" id="1_8afob"]
-[ext_resource type="PackedScene" path="res://模型资源/人物/人物18.glb" id="2_zhujue"]
+[ext_resource type="PackedScene" path="res://模型资源/人物/人物182.glb" id="2_zhujue"]
 
 [node name="player" type="CharacterBody3D" unique_id=1310252]
 script = ExtResource("1_8afob")

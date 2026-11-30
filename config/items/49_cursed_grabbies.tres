@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/items/item_def.gd" id="1_aqlxj"]
+[ext_resource type="Script" path="res://scripts/core/card_effect.gd" id="2_pneoo"]
+
+[sub_resource type="Resource" id="Resource_135ak"]
+script = ExtResource("2_pneoo")
+key = &"difficulty"
+value = 0.1
+
+[sub_resource type="Resource" id="Resource_vqrm5"]
+script = ExtResource("2_pneoo")
+key = &"max_hp"
+op = "mul"
+value = 0.8
+
+[resource]
+script = ExtResource("1_aqlxj")
+id = &"cursed_grabbies"
+display_name = "凶爪"
+desc = "难度上升，生命上限下降。"
+rarity = "epic"
+stats = Array[ExtResource("2_pneoo")]([SubResource("Resource_135ak"), SubResource("Resource_vqrm5")])

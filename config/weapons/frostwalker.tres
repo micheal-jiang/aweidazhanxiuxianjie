@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="WeaponDef" format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/weapons/aura_weapon.tscn" id="1_uei5a"]
+[ext_resource type="Script" path="res://scripts/core/weapon_def.gd" id="2_gvrgs"]
+
+[resource]
+script = ExtResource("2_gvrgs")
+id = &"frostwalker"
+display_name = "寒冰环"
+desc = "冻结并伤害身周敌人，冰系控制的核心。"
+behavior_scene = ExtResource("1_uei5a")
+damage = 9.0
+cooldown = 0.5
+max_range = 20.0
+element = "ice"

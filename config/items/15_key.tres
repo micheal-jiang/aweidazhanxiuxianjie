@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/items/item_def.gd" id="1_3ue14"]
+[ext_resource type="Script" path="res://scripts/core/card_effect.gd" id="2_x4ue0"]
+
+[resource]
+script = ExtResource("1_3ue14")
+id = &"key"
+display_name = "钥匙"
+desc = "开箱时有机会不花钱。"
+max_stacks = 20
+enabled = false

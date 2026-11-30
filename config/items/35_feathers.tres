@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/items/item_def.gd" id="1_b631j"]
+[ext_resource type="Script" path="res://scripts/core/card_effect.gd" id="2_3s8o6"]
+
+[sub_resource type="Resource" id="Resource_6lhx0"]
+script = ExtResource("2_3s8o6")
+key = &"jump_height"
+value = 0.15
+
+[sub_resource type="Resource" id="Resource_mq7l3"]
+script = ExtResource("2_3s8o6")
+key = &"extra_jumps"
+value = 1.0
+
+[resource]
+script = ExtResource("1_b631j")
+id = &"feathers"
+display_name = "羽衣"
+desc = "跳得更高，多一段跳。"
+rarity = "rare"
+max_stacks = 3
+stats = Array[ExtResource("2_3s8o6")]([SubResource("Resource_6lhx0"), SubResource("Resource_mq7l3")])

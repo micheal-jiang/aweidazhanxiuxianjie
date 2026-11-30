@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/items/item_def.gd" id="1_oljn5"]
+[ext_resource type="Script" path="res://scripts/core/card_effect.gd" id="2_lwaa6"]
+
+[sub_resource type="Resource" id="Resource_elolw"]
+script = ExtResource("2_lwaa6")
+key = &"gold_gain"
+op = "mul"
+value = 1.15
+
+[resource]
+script = ExtResource("1_oljn5")
+id = &"golden_glove"
+display_name = "金手指"
+desc = "所有金币收益提高。"
+stats = Array[ExtResource("2_lwaa6")]([SubResource("Resource_elolw")])

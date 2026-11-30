@@ -1,0 +1,403 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://场景/天宫/sky_mesh_00.res" id="1_5yg0p"]
+[ext_resource type="ArrayMesh" path="res://场景/天宫/sky_mesh_01.res" id="2_2c7o5"]
+[ext_resource type="Texture2D" path="res://场景/天宫/天宫_tripo_rgb_96778492-f57e-434e-916b-f14d057e09fe.jpg" id="3_tjikk"]
+[ext_resource type="Texture2D" path="res://场景/天宫/天宫_orm-16.jpg" id="4_3d2jk"]
+[ext_resource type="ArrayMesh" path="res://场景/天宫/sky_mesh_02.res" id="5_qujsa"]
+[ext_resource type="ArrayMesh" path="res://场景/天宫/sky_mesh_03.res" id="6_2pypk"]
+[ext_resource type="Texture2D" path="res://场景/天宫/天宫_tripo_rgb_f839f548-20e8-45be-9947-29fdc7b64842.jpg" id="7_wpnfn"]
+[ext_resource type="Texture2D" path="res://场景/天宫/天宫_orm-15.jpg" id="8_v5rao"]
+[ext_resource type="ArrayMesh" path="res://场景/天宫/sky_mesh_04.res" id="9_lrjfw"]
+[ext_resource type="Texture2D" path="res://场景/天宫/天宫_tripo_rgb_20354f7d-6529-4210-b0e8-0a65f3a1205f.jpg" id="10_0i262"]
+[ext_resource type="Texture2D" path="res://场景/天宫/天宫_orm-12.jpg" id="11_panhd"]
+[ext_resource type="ArrayMesh" path="res://场景/天宫/sky_mesh_05.res" id="12_2fuce"]
+[ext_resource type="Texture2D" path="res://场景/天宫/天宫_tripo_rgb_08c811d3-02f7-4ea0-98f0-3caaff3fe09a.jpg" id="13_kmcbj"]
+[ext_resource type="Texture2D" path="res://场景/天宫/天宫_orm-8.jpg" id="14_qblnt"]
+[ext_resource type="ArrayMesh" path="res://场景/天宫/sky_mesh_06.res" id="15_hxhyx"]
+[ext_resource type="Texture2D" path="res://场景/天宫/天宫_stone-2.jpg" id="16_r5pw0"]
+[ext_resource type="Texture2D" path="res://场景/天宫/天宫_normal.jpg" id="17_kqr3n"]
+[ext_resource type="ArrayMesh" path="res://场景/天宫/sky_mesh_07.res" id="18_ik4c5"]
+[ext_resource type="Texture2D" path="res://场景/天宫/天宫_tripo_rgb_f62cfca0-332a-4d13-8123-4f70c1de7b79.jpg" id="19_ra2bh"]
+[ext_resource type="Texture2D" path="res://场景/天宫/天宫_orm-10.jpg" id="20_aowqf"]
+[ext_resource type="ArrayMesh" path="res://场景/天宫/sky_mesh_08.res" id="21_fo6xg"]
+[ext_resource type="Texture2D" path="res://场景/天宫/天宫_stone-3.jpg" id="22_jmweu"]
+[ext_resource type="ArrayMesh" path="res://场景/天宫/sky_mesh_09.res" id="23_s0lm5"]
+[ext_resource type="Texture2D" path="res://场景/天宫/天宫_tripo_rgb_18dadccf-143d-40a7-836a-72d5a8667922.jpg" id="24_bdu5v"]
+[ext_resource type="Texture2D" path="res://场景/天宫/天宫_orm-14.jpg" id="25_j1lu8"]
+[ext_resource type="ArrayMesh" path="res://场景/天宫/sky_mesh_10.res" id="26_p1irx"]
+[ext_resource type="ArrayMesh" path="res://场景/天宫/sky_mesh_11.res" id="27_u1nhy"]
+[ext_resource type="ArrayMesh" path="res://场景/天宫/sky_mesh_12.res" id="28_1xrke"]
+[ext_resource type="ArrayMesh" path="res://场景/天宫/sky_mesh_13.res" id="29_jufgm"]
+[ext_resource type="Texture2D" path="res://场景/天宫/天宫_tripo_rgb_d9ca6855-6504-4863-9235-d4d90578b776.jpg" id="30_r020e"]
+[ext_resource type="Texture2D" path="res://场景/天宫/天宫_orm-13.jpg" id="31_ivu2y"]
+[ext_resource type="ArrayMesh" path="res://场景/天宫/sky_mesh_14.res" id="32_ganeb"]
+[ext_resource type="ArrayMesh" path="res://场景/天宫/sky_mesh_15.res" id="33_563li"]
+[ext_resource type="ArrayMesh" path="res://场景/天宫/sky_mesh_16.res" id="34_g4cnw"]
+[ext_resource type="Texture2D" path="res://场景/天宫/天宫_tripo_rgb_b05f7265-8a5f-48d8-855d-c39fb7456154.jpg" id="35_aj8px"]
+[ext_resource type="Texture2D" path="res://场景/天宫/天宫_orm-9.jpg" id="36_q6lkm"]
+[ext_resource type="ArrayMesh" path="res://场景/天宫/sky_mesh_17.res" id="37_c6vrf"]
+[ext_resource type="Texture2D" path="res://场景/天宫/天宫_tripo_rgb_1dabd855-6af6-47ef-af48-605361103a4c.jpg" id="38_sbd7b"]
+[ext_resource type="Texture2D" path="res://场景/天宫/天宫_orm-17.jpg" id="39_3blac"]
+[ext_resource type="ArrayMesh" path="res://场景/天宫/sky_mesh_18.res" id="40_amx4l"]
+[ext_resource type="ArrayMesh" path="res://场景/天宫/sky_mesh_19.res" id="41_se31d"]
+[ext_resource type="ArrayMesh" path="res://场景/天宫/sky_mesh_20.res" id="42_8l6jl"]
+[ext_resource type="ArrayMesh" path="res://场景/天宫/sky_mesh_21.res" id="43_y84xe"]
+[ext_resource type="ArrayMesh" path="res://场景/天宫/sky_mesh_22.res" id="44_ep250"]
+[ext_resource type="ArrayMesh" path="res://场景/天宫/sky_mesh_23.res" id="45_6j8c5"]
+[ext_resource type="ArrayMesh" path="res://场景/天宫/sky_mesh_24.res" id="46_exsvi"]
+[ext_resource type="ArrayMesh" path="res://场景/天宫/sky_mesh_25.res" id="47_ey3v5"]
+[ext_resource type="ArrayMesh" path="res://场景/天宫/sky_mesh_26.res" id="48_r3nx2"]
+[ext_resource type="Texture2D" path="res://场景/天宫/天宫_tripo_rgb_904c8203-cff8-4bf8-bbdd-d3004d7a1c11.jpg" id="49_3b8dh"]
+[ext_resource type="Texture2D" path="res://场景/天宫/天宫_orm-11.jpg" id="50_f2o82"]
+[ext_resource type="ArrayMesh" path="res://场景/天宫/sky_mesh_27.res" id="51_3vapj"]
+[ext_resource type="ArrayMesh" path="res://场景/天宫/sky_mesh_28.res" id="52_t8deo"]
+[ext_resource type="ArrayMesh" path="res://场景/天宫/sky_mesh_29.res" id="53_ipjee"]
+[ext_resource type="ArrayMesh" path="res://场景/天宫/sky_mesh_30.res" id="54_nxqfu"]
+[ext_resource type="ArrayMesh" path="res://场景/天宫/sky_mesh_31.res" id="55_wtwx5"]
+[ext_resource type="ArrayMesh" path="res://场景/天宫/sky_mesh_32.res" id="56_0ma3y"]
+[ext_resource type="ArrayMesh" path="res://场景/天宫/sky_mesh_33.res" id="57_xm3gs"]
+[ext_resource type="ArrayMesh" path="res://场景/天宫/sky_mesh_34.res" id="58_u0m2y"]
+[ext_resource type="ArrayMesh" path="res://场景/天宫/sky_mesh_35.res" id="59_c2e27"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_mxcd4"]
+resource_name = "Warm cloud banks"
+cull_mode = 2
+albedo_color = Color(0.9822071, 0.9452769, 0.87034494, 1)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_pkj72"]
+resource_name = "Gold inlay"
+cull_mode = 2
+albedo_color = Color(0.9731482, 0.8209799, 0.47312066, 1)
+metallic = 0.22
+roughness = 0.45
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_yg3su"]
+resource_name = "Material_tripo_7266d8ea_fe12_4929_ad70_82213a6b89c9"
+cull_mode = 2
+albedo_texture = ExtResource("3_tjikk")
+metallic = 1.0
+metallic_texture = ExtResource("4_3d2jk")
+metallic_texture_channel = 2
+roughness_texture = ExtResource("4_3d2jk")
+roughness_texture_channel = 1
+metadata/_gltf_primary_texture_coord = 0
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_va1sh"]
+resource_name = "Material_tripo_6c3c2de9_b01e_46d4_b40f_e1630dabe186"
+cull_mode = 2
+albedo_texture = ExtResource("7_wpnfn")
+metallic = 1.0
+metallic_texture = ExtResource("8_v5rao")
+metallic_texture_channel = 2
+roughness_texture = ExtResource("8_v5rao")
+roughness_texture_channel = 1
+metadata/_gltf_primary_texture_coord = 0
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_v0tnx"]
+resource_name = "Material_tripo_08b9bea9_b28f_4a25_a549_5900b824aef6"
+cull_mode = 2
+albedo_texture = ExtResource("10_0i262")
+metallic = 1.0
+metallic_texture = ExtResource("11_panhd")
+metallic_texture_channel = 2
+roughness_texture = ExtResource("11_panhd")
+roughness_texture_channel = 1
+metadata/_gltf_primary_texture_coord = 0
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ucf3q"]
+resource_name = "Material_b04b4e96_4daa_4fbb_ad2d_55d7a5db066c"
+cull_mode = 2
+albedo_texture = ExtResource("13_kmcbj")
+metallic = 1.0
+metallic_texture = ExtResource("14_qblnt")
+metallic_texture_channel = 2
+roughness_texture = ExtResource("14_qblnt")
+roughness_texture_channel = 1
+metadata/_gltf_primary_texture_coord = 0
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_6ufd2"]
+resource_name = "Ivory limestone"
+cull_mode = 2
+albedo_texture = ExtResource("16_r5pw0")
+roughness = 0.65
+normal_enabled = true
+normal_scale = 0.25
+normal_texture = ExtResource("17_kqr3n")
+metadata/_gltf_primary_texture_coord = 0
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ati3s"]
+resource_name = "Material_edf58489_d4f0_4354_9185_cace460e0077"
+cull_mode = 2
+albedo_texture = ExtResource("19_ra2bh")
+metallic = 1.0
+metallic_texture = ExtResource("20_aowqf")
+metallic_texture_channel = 2
+roughness_texture = ExtResource("20_aowqf")
+roughness_texture_channel = 1
+metadata/_gltf_primary_texture_coord = 0
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_yd1ph"]
+resource_name = "Limestone tile 3"
+cull_mode = 2
+albedo_texture = ExtResource("22_jmweu")
+roughness = 0.65
+normal_enabled = true
+normal_scale = 0.25
+normal_texture = ExtResource("17_kqr3n")
+metadata/_gltf_primary_texture_coord = 0
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ff5ue"]
+resource_name = "Material_tripo_460b0bec_54d9_4dc8_adb7_2d2987266d8a"
+cull_mode = 2
+albedo_texture = ExtResource("24_bdu5v")
+metallic = 1.0
+metallic_texture = ExtResource("25_j1lu8")
+metallic_texture_channel = 2
+roughness_texture = ExtResource("25_j1lu8")
+roughness_texture_channel = 1
+metadata/_gltf_primary_texture_coord = 0
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_3yly2"]
+resource_name = "Sun glow"
+cull_mode = 2
+albedo_color = Color(1, 0.85430586, 0.5370987, 1)
+roughness = 0.5
+emission_enabled = true
+emission = Color(1, 0.8962439, 0.60124344, 1)
+emission_energy_multiplier = 4.0
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_o3ns8"]
+resource_name = "Material_tripo_27900a9b_9d4a_4d0e_97df_49b4c84c555e"
+cull_mode = 2
+albedo_texture = ExtResource("30_r020e")
+metallic = 1.0
+metallic_texture = ExtResource("31_ivu2y")
+metallic_texture_channel = 2
+roughness_texture = ExtResource("31_ivu2y")
+roughness_texture_channel = 1
+metadata/_gltf_primary_texture_coord = 0
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_mwd8n"]
+resource_name = "Material_b27b09ee_65d9_4e93_8829_a2e117ad1e07"
+cull_mode = 2
+albedo_texture = ExtResource("35_aj8px")
+metallic = 1.0
+metallic_texture = ExtResource("36_q6lkm")
+metallic_texture_channel = 2
+roughness_texture = ExtResource("36_q6lkm")
+roughness_texture_channel = 1
+metadata/_gltf_primary_texture_coord = 0
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_mqrda"]
+resource_name = "Material_tripo_88c9811b_cbdc_4500_82ab_9f94688bd53b"
+cull_mode = 2
+albedo_texture = ExtResource("38_sbd7b")
+metallic = 1.0
+metallic_texture = ExtResource("39_3blac")
+metallic_texture_channel = 2
+roughness_texture = ExtResource("39_3blac")
+roughness_texture_channel = 1
+metadata/_gltf_primary_texture_coord = 0
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_14ne1"]
+resource_name = "Lantern emissive core"
+cull_mode = 2
+albedo_color = Color(1, 0.86504203, 0.46135613, 1)
+roughness = 0.5
+emission_enabled = true
+emission = Color(1, 0.7977378, 0.38109186, 1)
+emission_energy_multiplier = 4.0
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_knrph"]
+resource_name = "Material_fd8dcd33_a2bd_479b_a2aa_1506abf42a87"
+cull_mode = 2
+albedo_texture = ExtResource("49_3b8dh")
+metallic = 1.0
+metallic_texture = ExtResource("50_f2o82")
+metallic_texture_channel = 2
+roughness_texture = ExtResource("50_f2o82")
+roughness_texture_channel = 1
+metadata/_gltf_primary_texture_coord = 0
+
+[node name="DesertMerged" type="Node3D" unique_id=2108649362]
+
+[node name="Billowing_cloud_bank" type="MeshInstance3D" parent="." unique_id=136172445]
+material_override = SubResource("StandardMaterial3D_mxcd4")
+cast_shadow = 0
+mesh = ExtResource("1_5yg0p")
+
+[node name="Border_meander" type="MeshInstance3D" parent="." unique_id=75869318]
+material_override = SubResource("StandardMaterial3D_pkj72")
+cast_shadow = 0
+mesh = ExtResource("2_2c7o5")
+
+[node name="Central_dragon_incense_burner" type="MeshInstance3D" parent="." unique_id=895130025]
+material_override = SubResource("StandardMaterial3D_yg3su")
+cast_shadow = 0
+mesh = ExtResource("5_qujsa")
+
+[node name="Ceremonial_gold_circle" type="MeshInstance3D" parent="." unique_id=1594468164]
+material_override = SubResource("StandardMaterial3D_pkj72")
+cast_shadow = 0
+mesh = ExtResource("6_2pypk")
+
+[node name="Ceremonial_hanging_banner" type="MeshInstance3D" parent="." unique_id=313148083]
+material_override = SubResource("StandardMaterial3D_va1sh")
+cast_shadow = 0
+mesh = ExtResource("9_lrjfw")
+
+[node name="Cloud_arch_bridge" type="MeshInstance3D" parent="." unique_id=1698840623]
+material_override = SubResource("StandardMaterial3D_v0tnx")
+cast_shadow = 0
+mesh = ExtResource("12_2fuce")
+
+[node name="Cloud_pavilion" type="MeshInstance3D" parent="." unique_id=342754287]
+material_override = SubResource("StandardMaterial3D_ucf3q")
+cast_shadow = 0
+mesh = ExtResource("15_hxhyx")
+
+[node name="Courtyard_foundation" type="MeshInstance3D" parent="." unique_id=2064035698]
+material_override = SubResource("StandardMaterial3D_6ufd2")
+cast_shadow = 0
+mesh = ExtResource("18_ik4c5")
+
+[node name="Courtyard_lantern" type="MeshInstance3D" parent="." unique_id=902533139]
+material_override = SubResource("StandardMaterial3D_ati3s")
+cast_shadow = 0
+mesh = ExtResource("21_fo6xg")
+
+[node name="Courtyard_paving" type="MeshInstance3D" parent="." unique_id=1684017843]
+material_override = SubResource("StandardMaterial3D_yd1ph")
+cast_shadow = 0
+mesh = ExtResource("23_s0lm5")
+
+[node name="Courtyard_side_railing" type="MeshInstance3D" parent="." unique_id=1984506158]
+material_override = SubResource("StandardMaterial3D_ff5ue")
+cast_shadow = 0
+mesh = ExtResource("26_p1irx")
+
+[node name="Distant_setting_sun" type="MeshInstance3D" parent="." unique_id=1691553674]
+material_override = SubResource("StandardMaterial3D_3yly2")
+cast_shadow = 0
+mesh = ExtResource("27_u1nhy")
+
+[node name="Etched_ceremonial_circle" type="MeshInstance3D" parent="." unique_id=728654501]
+material_override = SubResource("StandardMaterial3D_pkj72")
+cast_shadow = 0
+mesh = ExtResource("28_1xrke")
+
+[node name="Front_balustrade" type="MeshInstance3D" parent="." unique_id=1138146553]
+material_override = SubResource("StandardMaterial3D_ff5ue")
+cast_shadow = 0
+mesh = ExtResource("29_jufgm")
+
+[node name="Garden_rock" type="MeshInstance3D" parent="." unique_id=1132813775]
+material_override = SubResource("StandardMaterial3D_o3ns8")
+cast_shadow = 0
+mesh = ExtResource("32_ganeb")
+
+[node name="Gold_arabesque" type="MeshInstance3D" parent="." unique_id=1466196880]
+material_override = SubResource("StandardMaterial3D_pkj72")
+cast_shadow = 0
+mesh = ExtResource("33_563li")
+
+[node name="Gold_courtyard_border" type="MeshInstance3D" parent="." unique_id=1936777504]
+material_override = SubResource("StandardMaterial3D_pkj72")
+cast_shadow = 0
+mesh = ExtResource("34_g4cnw")
+
+[node name="Golden_courtyard_pine" type="MeshInstance3D" parent="." unique_id=249577112]
+material_override = SubResource("StandardMaterial3D_mwd8n")
+cast_shadow = 0
+mesh = ExtResource("37_c6vrf")
+
+[node name="Great_celestial_palace" type="MeshInstance3D" parent="." unique_id=1311855968]
+material_override = SubResource("StandardMaterial3D_mqrda")
+cast_shadow = 0
+mesh = ExtResource("40_amx4l")
+
+[node name="Incense_circular_plinth" type="MeshInstance3D" parent="." unique_id=1189430055]
+material_override = SubResource("StandardMaterial3D_6ufd2")
+cast_shadow = 0
+mesh = ExtResource("41_se31d")
+
+[node name="Island_golden_tree" type="MeshInstance3D" parent="." unique_id=346429607]
+material_override = SubResource("StandardMaterial3D_mwd8n")
+cast_shadow = 0
+mesh = ExtResource("42_8l6jl")
+
+[node name="Island_landing" type="MeshInstance3D" parent="." unique_id=88154201]
+material_override = SubResource("StandardMaterial3D_6ufd2")
+cast_shadow = 0
+mesh = ExtResource("43_y84xe")
+
+[node name="Lantern_warm_glow_core" type="MeshInstance3D" parent="." unique_id=1713849296]
+material_override = SubResource("StandardMaterial3D_14ne1")
+cast_shadow = 0
+mesh = ExtResource("44_ep250")
+
+[node name="Main_suspended_rock" type="MeshInstance3D" parent="." unique_id=2047248153]
+material_override = SubResource("StandardMaterial3D_o3ns8")
+cast_shadow = 0
+mesh = ExtResource("45_6j8c5")
+
+[node name="Near_left_pavilion" type="MeshInstance3D" parent="." unique_id=591501548]
+material_override = SubResource("StandardMaterial3D_ucf3q")
+cast_shadow = 0
+mesh = ExtResource("46_exsvi")
+
+[node name="Near_right_pavilion" type="MeshInstance3D" parent="." unique_id=1716356008]
+material_override = SubResource("StandardMaterial3D_ucf3q")
+cast_shadow = 0
+mesh = ExtResource("47_ey3v5")
+
+[node name="Pavilion_island" type="MeshInstance3D" parent="." unique_id=538412282]
+material_override = SubResource("StandardMaterial3D_o3ns8")
+cast_shadow = 0
+mesh = ExtResource("48_r3nx2")
+
+[node name="Processional_staircase" type="MeshInstance3D" parent="." unique_id=1335699408]
+material_override = SubResource("StandardMaterial3D_knrph")
+cast_shadow = 0
+mesh = ExtResource("51_3vapj")
+
+[node name="Radial_gold_seal" type="MeshInstance3D" parent="." unique_id=515803789]
+material_override = SubResource("StandardMaterial3D_pkj72")
+cast_shadow = 0
+mesh = ExtResource("52_t8deo")
+
+[node name="Sanctuary_railing" type="MeshInstance3D" parent="." unique_id=1389594983]
+material_override = SubResource("StandardMaterial3D_ff5ue")
+cast_shadow = 0
+mesh = ExtResource("53_ipjee")
+
+[node name="Sanctuary_suspended_crags" type="MeshInstance3D" parent="." unique_id=1632454534]
+material_override = SubResource("StandardMaterial3D_o3ns8")
+cast_shadow = 0
+mesh = ExtResource("54_nxqfu")
+
+[node name="Sanctuary_terrace" type="MeshInstance3D" parent="." unique_id=891324049]
+material_override = SubResource("StandardMaterial3D_6ufd2")
+cast_shadow = 0
+mesh = ExtResource("55_wtwx5")
+
+[node name="Seal_angular_motif" type="MeshInstance3D" parent="." unique_id=92613001]
+material_override = SubResource("StandardMaterial3D_pkj72")
+cast_shadow = 0
+mesh = ExtResource("56_0ma3y")
+
+[node name="Stair_landing_connection" type="MeshInstance3D" parent="." unique_id=1601396543]
+material_override = SubResource("StandardMaterial3D_6ufd2")
+cast_shadow = 0
+mesh = ExtResource("57_xm3gs")
+
+[node name="Stair_lantern" type="MeshInstance3D" parent="." unique_id=984828541]
+material_override = SubResource("StandardMaterial3D_ati3s")
+cast_shadow = 0
+mesh = ExtResource("58_u0m2y")
+
+[node name="Stair_side_shrine" type="MeshInstance3D" parent="." unique_id=17497085]
+material_override = SubResource("StandardMaterial3D_ucf3q")
+cast_shadow = 0
+mesh = ExtResource("59_c2e27")

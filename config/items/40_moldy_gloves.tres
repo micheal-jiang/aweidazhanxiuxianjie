@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/items/item_proc.gd" id="1_4xser"]
+[ext_resource type="Script" path="res://scripts/items/item_def.gd" id="2_htykm"]
+[ext_resource type="Script" path="res://scripts/core/card_effect.gd" id="3_20rnx"]
+
+[sub_resource type="Resource" id="Resource_ly7fx"]
+script = ExtResource("1_4xser")
+chance_mode = "always"
+chance_base = 0.2
+chance_k = 0.5
+damage_ratio = 1.5
+radius = 3.0
+apply_status = &"poison"
+status_stacks = 10
+cooldown = 9.5
+
+[resource]
+script = ExtResource("2_htykm")
+id = &"moldy_gloves"
+display_name = "霉手袋"
+desc = "定期在命中处引爆毒云。"
+rarity = "rare"
+behavior = SubResource("Resource_ly7fx")

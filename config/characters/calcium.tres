@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="CharacterDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/card_effect.gd" id="1_co0dc"]
+[ext_resource type="Script" path="res://scripts/core/character_def.gd" id="2_53qg1"]
+
+[sub_resource type="Resource" id="Resource_wj21r"]
+script = ExtResource("1_co0dc")
+key = &"move_speed"
+value = 0.015
+
+[resource]
+script = ExtResource("2_53qg1")
+id = &"calcium"
+display_name = "骨修"
+desc = "越跑越快。移速随等级成长。"
+start_weapon = &"bone"
+per_level = Array[ExtResource("1_co0dc")]([SubResource("Resource_wj21r")])

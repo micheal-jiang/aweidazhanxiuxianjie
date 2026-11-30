@@ -14,6 +14,13 @@ const IDLE_SPEED: float = 0.5
 const BEHIND_PROB: float = 0.33
 const SPAWNS_PER_FRAME: int = 7
 const ELITE_HP_MULT: float = 2.5
+## 开局那只精英摆在正前方多远处。要比 SPAWN_MIN_DIST 近得多 —— 它得在玩家视野里
+## 一眼看清"这不是小怪"，而不是像普通怪一样从 20 多米外慢慢走过来。
+## 地形是坡地，13m 外正好掉在坡下一大截（实测低 6.6m），屏幕上看只剩个小点。
+const OPENING_ELITE_DIST: float = 9.0
+## 还要往侧面偏一点。正前方 = 正中央 = 被玩家自己的背影整个挡住（实测屏幕 x 都是 944）。
+## 18° 在 9m 处约偏开 2.8m，够露在玩家侧后方，又还在视野正中偏侧的位置。
+const OPENING_ELITE_YAW_DEG: float = 18.0
 
 @export var total_cap: int = 90
 @export var visible_cap: int = 40
@@ -22,7 +29,7 @@ const ELITE_HP_MULT: float = 2.5
 @export var wave_interval: float = 6.0
 @export var wave_min: int = 8
 @export var wave_max: int = 12
-@export var arena_radius: float = 50.0
+@export var arena_radius: float = 240.0
 @export var enemy_hp: float = 20.0
 
 var _player: Node3D = null
@@ -37,10 +44,31 @@ var _visible: int = 0
 func setup(player: Node3D, mgr: Node3D) -> void:
 	_player = player
 	_mgr = mgr
+	_spawn_opening_elite()
 
 
-func visible_now() -> int:
-	return _visible
+## 开局就放一只精英在正前方。放在 setup 里而不是 _physics_process 里，
+## 是因为这一只属于「进场画面」的一部分 —— 不能等第一帧调度才出现，
+## 也不能被任何"暂停刷怪"的操作漏掉。
+func _spawn_opening_elite() -> void:
+	var fwd := -_player.global_basis.z
+	fwd.y = 0.0
+	if fwd.length_squared() < 0.001:
+		fwd = Vector3.FORWARD
+	var dir: Vector3 = fwd.normalized().rotated(Vector3.UP, deg_to_rad(OPENING_ELITE_YAW_DEG))
+	var pos: Vector3 = _player.global_position + dir * OPENING_ELITE_DIST
+	var v := MapBounds.clamp_xz(pos.x, pos.z)
+	_mgr.spawn_elite(Vector3(v.x, 0.0, v.y), enemy_hp * hp_mult * ELITE_HP_MULT)
+
+
+## 进门后重置波次节拍。不清的话上一关残留的 _pending 会在新关第一帧倒出来，
+## 玩家刚回满血就被一波灌满屏。
+func reset_waves() -> void:
+	_wave_t = 2.0
+	_pending = 0
+	_vis_t = 0.0
+	_visible = 0
+	_idle = 0.0
 
 
 func _physics_process(delta: float) -> void:
@@ -96,26 +124,28 @@ func _spawn_one() -> void:
 	fwd = fwd.normalized()
 	var dir := fwd.rotated(Vector3.UP, yaw)
 
-	var lim := arena_radius - 2.0
+	# 边界判断改用 MapBounds（以地图中心为圆心）
 	var pos := Vector3.ZERO
 	var d_max := SPAWN_MAX_DIST
 	var ok := false
 	for _attempt in range(4):
 		var d := randf_range(SPAWN_MIN_DIST, d_max)
 		pos = _player.global_position + dir * d
-		if Vector2(pos.x, pos.z).length() <= lim:
+		if MapBounds.inside(pos.x, pos.z):
 			ok = true
 			break
 		d_max = maxf(SPAWN_MIN_DIST, d * 0.7)
 	if not ok:
-		var v := Vector2(pos.x, pos.z).limit_length(lim)
+		var v := MapBounds.clamp_xz(pos.x, pos.z)
 		pos.x = v.x
 		pos.z = v.y
 
 	var hp := enemy_hp * hp_mult
-	if randf() < _elite_ratio():
-		hp *= ELITE_HP_MULT
-	_mgr.spawn(Vector3(pos.x, 0.55, pos.z), hp)
+	# 精英：真正的精英池（大象精），不再是"血更厚的猪"。上限由波次表的 elite_cap 压着。
+	if _mgr.elite_alive_count() < elite_cap and randf() < _elite_ratio():
+		_mgr.spawn_elite(Vector3(pos.x, 0.0, pos.z), hp * ELITE_HP_MULT)
+	else:
+		_mgr.spawn(Vector3(pos.x, 0.0, pos.z), hp)
 
 
 ## 精英出现概率：由 GameDirector 下发的 elite_cap / total_cap 推导。

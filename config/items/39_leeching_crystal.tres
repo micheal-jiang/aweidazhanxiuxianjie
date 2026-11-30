@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/items/item_def.gd" id="1_aral8"]
+[ext_resource type="Script" path="res://scripts/core/card_effect.gd" id="2_sduix"]
+
+[sub_resource type="Resource" id="Resource_0ayeo"]
+script = ExtResource("2_sduix")
+key = &"max_hp"
+value = 50.0
+
+[resource]
+script = ExtResource("1_aral8")
+id = &"leeching_crystal"
+display_name = "吸灵晶"
+desc = "生命上限大幅提高。"
+rarity = "rare"
+stats = Array[ExtResource("2_sduix")]([SubResource("Resource_0ayeo")])

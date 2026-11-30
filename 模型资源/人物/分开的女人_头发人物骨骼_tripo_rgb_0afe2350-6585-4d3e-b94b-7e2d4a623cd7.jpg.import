@@ -1,0 +1,44 @@
+[remap]
+
+importer="texture"
+type="CompressedTexture2D"
+uid="uid://dqu5nqjhlgjp5"
+path.s3tc="res://.godot/imported/分开的女人_头发人物骨骼_tripo_rgb_0afe2350-6585-4d3e-b94b-7e2d4a623cd7.jpg-efe3e36dcc07b12c18c03ccbfa3e7d51.s3tc.ctex"
+metadata={
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
+}
+generator_parameters={
+"md5": "76035a53048508970a94fc665d2223fe"
+}
+
+[deps]
+
+source_file="res://模型资源/人物/分开的女人_头发人物骨骼_tripo_rgb_0afe2350-6585-4d3e-b94b-7e2d4a623cd7.jpg"
+dest_files=["res://.godot/imported/分开的女人_头发人物骨骼_tripo_rgb_0afe2350-6585-4d3e-b94b-7e2d4a623cd7.jpg-efe3e36dcc07b12c18c03ccbfa3e7d51.s3tc.ctex"]
+
+[params]
+
+compress/mode=2
+compress/high_quality=false
+compress/lossy_quality=0.7
+compress/uastc_level=0
+compress/rdo_quality_loss=0.0
+compress/hdr_compression=1
+compress/normal_map=0
+compress/channel_pack=0
+mipmaps/generate=true
+mipmaps/limit=-1
+roughness/mode=0
+roughness/src_normal=""
+process/channel_remap/red=0
+process/channel_remap/green=1
+process/channel_remap/blue=2
+process/channel_remap/alpha=3
+process/fix_alpha_border=true
+process/premult_alpha=false
+process/normal_map_invert_y=false
+process/hdr_as_srgb=false
+process/hdr_clamp_exposure=false
+process/size_limit=0
+detect_3d/compress_to=0

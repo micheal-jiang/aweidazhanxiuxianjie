@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/items/item_def.gd" id="1_2bpwb"]
+[ext_resource type="Script" path="res://scripts/core/card_effect.gd" id="2_6of25"]
+
+[resource]
+script = ExtResource("1_2bpwb")
+id = &"wizards_hat"
+display_name = "道冠"
+desc = "提高所有宝典的等级上限。"
+rarity = "legendary"
+max_stacks = 9
+enabled = false

@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/items/item_proc.gd" id="1_131hp"]
+[ext_resource type="Script" path="res://scripts/items/item_def.gd" id="2_t1s6e"]
+[ext_resource type="Script" path="res://scripts/core/card_effect.gd" id="3_5mkes"]
+
+[sub_resource type="Resource" id="Resource_lq6yb"]
+script = ExtResource("1_131hp")
+chance_mode = "always"
+chance_base = 0.2
+chance_k = 0.5
+damage_ratio = 0.5
+apply_status = &"poison"
+status_stacks = 4
+
+[resource]
+script = ExtResource("2_t1s6e")
+id = &"snek"
+display_name = "蛇魔"
+desc = "每次命中叠加剧毒。"
+rarity = "legendary"
+behavior = SubResource("Resource_lq6yb")

@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/items/item_def.gd" id="1_utxpm"]
+[ext_resource type="Script" path="res://scripts/core/card_effect.gd" id="2_lwq5w"]
+
+[sub_resource type="Resource" id="Resource_dht28"]
+script = ExtResource("2_lwq5w")
+key = &"dmg_vs_full"
+value = 0.2
+
+[resource]
+script = ExtResource("1_utxpm")
+id = &"tactical_glasses"
+display_name = "战术镜"
+desc = "对满血敌人额外造成伤害，一刀一个开局最赚。"
+stats = Array[ExtResource("2_lwq5w")]([SubResource("Resource_dht28")])

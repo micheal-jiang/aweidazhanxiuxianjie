@@ -1,0 +1,29 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/core/portal.gd" id="1_0hsqo"]
+[ext_resource type="PackedScene" path="res://模型资源/地图元素-传送门之类/传送门.glb" id="2_model"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_fwv1f"]
+transparency = 1
+cull_mode = 2
+shading_mode = 0
+albedo_color = Color(0.25, 0.8, 1, 0.18)
+
+[sub_resource type="QuadMesh" id="QuadMesh_nviht"]
+size = Vector2(3.6, 4.0)
+
+[node name="Portal" type="Node3D"]
+script = ExtResource("1_0hsqo")
+
+[node name="Model" parent="." instance=ExtResource("2_model")]
+transform = Transform3D(4.3, 0, 0, 0, 4.3, 0, 0, 0, 4.3, 0, 0, 0)
+
+[node name="Face" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.15, 0)
+material_override = SubResource("StandardMaterial3D_fwv1f")
+mesh = SubResource("QuadMesh_nviht")
+
+[node name="Glow" type="OmniLight3D" parent="."]
+light_color = Color(0.4, 0.9, 1, 1)
+light_energy = 4.0
+omni_range = 9.0

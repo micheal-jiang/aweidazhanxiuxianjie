@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="CharacterDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/card_effect.gd" id="1_4fr0o"]
+[ext_resource type="Script" path="res://scripts/core/character_def.gd" id="2_arxlj"]
+
+[sub_resource type="Resource" id="Resource_opbvf"]
+script = ExtResource("1_4fr0o")
+key = &"crit_damage"
+value = 0.005
+
+[resource]
+script = ExtResource("2_arxlj")
+id = &"bush"
+display_name = "灌木"
+desc = "一枪入魂。暴击伤害随等级成长。"
+start_weapon = &"sniper"
+per_level = Array[ExtResource("1_4fr0o")]([SubResource("Resource_opbvf")])

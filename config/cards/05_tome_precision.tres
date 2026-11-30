@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="CardDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/card_effect.gd" id="1_45m6g"]
+[ext_resource type="Script" path="res://scripts/core/card_def.gd" id="2_x1y8j"]
+
+[sub_resource type="Resource" id="Resource_t03k1"]
+script = ExtResource("1_45m6g")
+key = &"crit_chance"
+value = 0.07
+
+[resource]
+script = ExtResource("2_x1y8j")
+id = &"tome_precision"
+title = "破锋诀"
+desc = "击中要害的概率提高。超过满值会转成超级暴击。"
+max_level = 8
+effects = Array[ExtResource("1_45m6g")]([SubResource("Resource_t03k1")])

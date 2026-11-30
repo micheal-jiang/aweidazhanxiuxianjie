@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/items/item_def.gd" id="1_014rh"]
+[ext_resource type="Script" path="res://scripts/core/card_effect.gd" id="2_qw2hn"]
+
+[resource]
+script = ExtResource("1_014rh")
+id = &"old_mask"
+display_name = "旧面具"
+desc = "精英出现得更频繁。"
+enabled = false

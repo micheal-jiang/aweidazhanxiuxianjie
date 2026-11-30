@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/items/item_def.gd" id="1_gglak"]
+[ext_resource type="Script" path="res://scripts/core/card_effect.gd" id="2_oah1h"]
+
+[resource]
+script = ExtResource("1_gglak")
+id = &"anvil"
+display_name = "玄铁砧"
+desc = "武器升级时多给一条属性。"
+rarity = "legendary"
+max_stacks = 1
+enabled = false

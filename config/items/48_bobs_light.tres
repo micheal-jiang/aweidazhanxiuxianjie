@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/items/item_periodic.gd" id="1_lvc14"]
+[ext_resource type="Script" path="res://scripts/items/item_def.gd" id="2_d4qps"]
+[ext_resource type="Script" path="res://scripts/core/card_effect.gd" id="3_uq1gx"]
+
+[sub_resource type="Resource" id="Resource_05yk8"]
+script = ExtResource("1_lvc14")
+interval = 42.0
+damage_ratio = 20.0
+radius = 6.0
+
+[resource]
+script = ExtResource("2_d4qps")
+id = &"bobs_light"
+display_name = "圣光"
+desc = "周期性光爆，清扫身周一切。"
+rarity = "epic"
+behavior = SubResource("Resource_05yk8")

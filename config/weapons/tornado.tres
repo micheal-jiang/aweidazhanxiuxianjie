@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="WeaponDef" format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/weapons/projectile_weapon.tscn" id="1_n4c86"]
+[ext_resource type="Script" path="res://scripts/core/weapon_def.gd" id="2_3dmua"]
+
+[resource]
+script = ExtResource("2_3dmua")
+id = &"tornado"
+display_name = "罡风卷"
+desc = "放出龙卷风，边推进边把敌人掀开。"
+behavior_scene = ExtResource("1_n4c86")
+damage = 8.0
+knockback = 3.0
+speed = 14.0
+max_range = 16.0
+blast_radius = 1.4
+element = "neutral"

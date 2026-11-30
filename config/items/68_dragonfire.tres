@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/items/item_proc.gd" id="1_8jx6w"]
+[ext_resource type="Script" path="res://scripts/items/item_def.gd" id="2_4j7h2"]
+[ext_resource type="Script" path="res://scripts/core/card_effect.gd" id="3_ywfi6"]
+
+[sub_resource type="Resource" id="Resource_5g67r"]
+script = ExtResource("1_8jx6w")
+chance_base = 0.15
+chance_k = 0.5
+damage_ratio = 0.85
+radius = 2.5
+
+[resource]
+script = ExtResource("2_4j7h2")
+id = &"dragonfire"
+display_name = "龙炎"
+desc = "命中几率召出龙息火场。"
+rarity = "legendary"
+behavior = SubResource("Resource_5g67r")

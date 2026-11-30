@@ -1,0 +1,258 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://场景/沙漠/desert-scene_tripo_rgb_50d1aad7-afd7-4fa1-bbde-1208b5a74548.jpg" id="1_mibhy"]
+[ext_resource type="ArrayMesh" path="res://场景/沙漠/mesh_00.res" id="2_nvf57"]
+[ext_resource type="Texture2D" path="res://场景/沙漠/desert-scene_tripo_rgb_42b5913e-617b-42be-8016-caca25b64d52.jpg" id="3_hf4vv"]
+[ext_resource type="ArrayMesh" path="res://场景/沙漠/mesh_01.res" id="4_oxwwj"]
+[ext_resource type="Texture2D" path="res://场景/沙漠/desert-scene_tripo_rgb_bb8d0c2f-e13d-4290-8ea0-4bc3cdb063f6.jpg" id="5_luqpy"]
+[ext_resource type="ArrayMesh" path="res://场景/沙漠/mesh_02.res" id="6_73orx"]
+[ext_resource type="Texture2D" path="res://场景/沙漠/desert-scene_tripo_rgb_c34f77ac-143f-4848-b00a-37427476a12a.jpg" id="7_4yb2v"]
+[ext_resource type="ArrayMesh" path="res://场景/沙漠/mesh_03.res" id="8_kgfuf"]
+[ext_resource type="Texture2D" path="res://场景/沙漠/desert-scene_tripo_rgb_87bb930e-ab47-46d8-a1dd-04bd97542b89.jpg" id="9_0hr0n"]
+[ext_resource type="ArrayMesh" path="res://场景/沙漠/mesh_04.res" id="10_is4x6"]
+[ext_resource type="Texture2D" path="res://场景/沙漠/desert-scene_tripo_rgb_d41759e1-c5c8-4de8-be7d-15817b09a0e3.jpg" id="11_cu01w"]
+[ext_resource type="ArrayMesh" path="res://场景/沙漠/mesh_05.res" id="12_a37n2"]
+[ext_resource type="Texture2D" path="res://场景/沙漠/desert-scene_tripo_rgb_151df87a-a468-4d4f-b028-a76fd54c0eea.jpg" id="13_qedb8"]
+[ext_resource type="ArrayMesh" path="res://场景/沙漠/mesh_06.res" id="14_fgfrn"]
+[ext_resource type="Texture2D" path="res://场景/沙漠/desert-scene_tripo_rgb_4789e3b1-17ae-41bf-8a6f-3de85c178d02.jpg" id="15_5kqip"]
+[ext_resource type="ArrayMesh" path="res://场景/沙漠/mesh_07.res" id="16_g8jc4"]
+[ext_resource type="Texture2D" path="res://场景/沙漠/desert-scene_tripo_rgb_98f23952-3a83-41e1-88d0-1bf788d97968.jpg" id="17_aer75"]
+[ext_resource type="ArrayMesh" path="res://场景/沙漠/mesh_08.res" id="18_dhouc"]
+[ext_resource type="Texture2D" path="res://场景/沙漠/desert-scene_tripo_rgb_827737f6-0af2-4575-b7ee-46187c8d8ff0.jpg" id="19_sk70f"]
+[ext_resource type="ArrayMesh" path="res://场景/沙漠/mesh_09.res" id="20_ms5xc"]
+[ext_resource type="ArrayMesh" path="res://场景/沙漠/mesh_10.res" id="21_eae60"]
+[ext_resource type="ArrayMesh" path="res://场景/沙漠/mesh_11.res" id="22_t7k3v"]
+[ext_resource type="ArrayMesh" path="res://场景/沙漠/mesh_12.res" id="23_okuml"]
+[ext_resource type="ArrayMesh" path="res://场景/沙漠/mesh_13.res" id="24_fcj3q"]
+[ext_resource type="ArrayMesh" path="res://场景/沙漠/mesh_14.res" id="25_7381c"]
+[ext_resource type="ArrayMesh" path="res://场景/沙漠/mesh_15.res" id="26_7bps6"]
+[ext_resource type="Texture2D" path="res://场景/沙漠/desert-scene_desert-sand-texture.png" id="27_u6ijj"]
+[ext_resource type="ArrayMesh" path="res://场景/沙漠/mesh_16.res" id="28_rq1ij"]
+[ext_resource type="ArrayMesh" path="res://场景/沙漠/mesh_17.res" id="29_l8weo"]
+[ext_resource type="ArrayMesh" path="res://场景/沙漠/mesh_18.res" id="30_hcuoa"]
+[ext_resource type="ArrayMesh" path="res://场景/沙漠/mesh_19.res" id="31_som5k"]
+[ext_resource type="ArrayMesh" path="res://场景/沙漠/mesh_20.res" id="32_aofeo"]
+[ext_resource type="ArrayMesh" path="res://场景/沙漠/mesh_21.res" id="33_dui4v"]
+[ext_resource type="ArrayMesh" path="res://场景/沙漠/mesh_22.res" id="34_7l301"]
+[ext_resource type="ArrayMesh" path="res://场景/沙漠/mesh_23.res" id="35_lxkof"]
+[ext_resource type="ArrayMesh" path="res://场景/沙漠/mesh_24.res" id="36_s2v7u"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_dipyx"]
+resource_name = "Material_tripo_node_e83f459c-db99-4411-8255-e1b4c60d7bd6"
+cull_mode = 2
+albedo_texture = ExtResource("1_mibhy")
+roughness = 0.9
+metadata/_gltf_primary_texture_coord = 0
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_hjsxk"]
+resource_name = "Material_tripo_node_0451dc1e-6665-4a97-862e-f1c82171f6ef"
+cull_mode = 2
+albedo_texture = ExtResource("3_hf4vv")
+roughness = 0.9
+metadata/_gltf_primary_texture_coord = 0
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_or0xo"]
+resource_name = "Material_tripo_node_fc41c04b-d39d-4fc1-8a2d-05b85fd72859"
+cull_mode = 2
+albedo_texture = ExtResource("5_luqpy")
+roughness = 0.9
+metadata/_gltf_primary_texture_coord = 0
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_xm4ml"]
+resource_name = "Material_tripo_node_65bad35b-c0c8-423d-bdcf-24f2b2c313d2"
+cull_mode = 2
+albedo_texture = ExtResource("7_4yb2v")
+roughness = 0.9
+metadata/_gltf_primary_texture_coord = 0
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_w40x3"]
+resource_name = "Material_tripo_node_ab141c69-41a4-4fb5-af29-5643b0cc3f86"
+cull_mode = 2
+albedo_texture = ExtResource("9_0hr0n")
+roughness = 0.9
+metadata/_gltf_primary_texture_coord = 0
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_whuwg"]
+resource_name = "Material_tripo_node_b33794bd-02db-4762-8ae7-7afc44e7c726"
+cull_mode = 2
+albedo_texture = ExtResource("11_cu01w")
+roughness = 0.9
+metadata/_gltf_primary_texture_coord = 0
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_gut78"]
+resource_name = "Material_tripo_node_00e8ea0a-1875-4026-b4e6-0ba605c10135"
+cull_mode = 2
+albedo_texture = ExtResource("13_qedb8")
+roughness = 0.9
+metadata/_gltf_primary_texture_coord = 0
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_fo2wx"]
+resource_name = "Material_tripo_node_fc5f489c-8d45-4644-8b27-5b3a483cdb2e"
+cull_mode = 2
+albedo_texture = ExtResource("15_5kqip")
+roughness = 0.9
+metadata/_gltf_primary_texture_coord = 0
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_g2o14"]
+resource_name = "Material_tripo_node_c8243529-09bb-48d7-9d64-3f0ace8a0af9"
+cull_mode = 2
+albedo_texture = ExtResource("17_aer75")
+roughness = 0.9
+metadata/_gltf_primary_texture_coord = 0
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_kmfvu"]
+resource_name = "Material_tripo_node_26898a49-905b-4dba-b2ad-b996b5c6f41f"
+cull_mode = 2
+albedo_texture = ExtResource("19_sk70f")
+roughness = 0.9
+metadata/_gltf_primary_texture_coord = 0
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_gbwgf"]
+resource_name = "Sandstone_0"
+cull_mode = 2
+albedo_color = Color(0.81363696, 0.44171134, 0.29003185, 1)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_2d0t7"]
+resource_name = "WeatheredGateStone"
+cull_mode = 2
+albedo_color = Color(0.6651851, 0.59261936, 0.50638646, 1)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_p1yta"]
+resource_name = "OchreSand_0"
+cull_mode = 2
+albedo_texture = ExtResource("27_u6ijj")
+metadata/_gltf_primary_texture_coord = 0
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_tv2m5"]
+resource_name = "DistantRidge_0"
+cull_mode = 2
+albedo_color = Color(0.5271128, 0.5563933, 0.6576277, 1)
+emission_enabled = true
+emission = Color(0.32272613, 0.27730417, 0.34064347, 1)
+
+[node name="DesertMerged" type="Node3D" unique_id=1533282073]
+
+[node name="DesertTerrain" type="MeshInstance3D" parent="." unique_id=365660322]
+material_override = SubResource("StandardMaterial3D_dipyx")
+cast_shadow = 0
+mesh = ExtResource("2_nvf57")
+
+[node name="RuinedGate" type="MeshInstance3D" parent="." unique_id=1787903429]
+material_override = SubResource("StandardMaterial3D_hjsxk")
+cast_shadow = 0
+mesh = ExtResource("4_oxwwj")
+
+[node name="Banner" type="MeshInstance3D" parent="." unique_id=1905794778]
+material_override = SubResource("StandardMaterial3D_or0xo")
+cast_shadow = 0
+mesh = ExtResource("6_73orx")
+
+[node name="StonePillar" type="MeshInstance3D" parent="." unique_id=845443160]
+material_override = SubResource("StandardMaterial3D_xm4ml")
+cast_shadow = 0
+mesh = ExtResource("8_kgfuf")
+
+[node name="TallCactus" type="MeshInstance3D" parent="." unique_id=418857903]
+material_override = SubResource("StandardMaterial3D_w40x3")
+cast_shadow = 0
+mesh = ExtResource("10_is4x6")
+
+[node name="SmallCactus" type="MeshInstance3D" parent="." unique_id=1621685664]
+material_override = SubResource("StandardMaterial3D_whuwg")
+cast_shadow = 0
+mesh = ExtResource("12_a37n2")
+
+[node name="BroadDeadTree" type="MeshInstance3D" parent="." unique_id=591338968]
+material_override = SubResource("StandardMaterial3D_gut78")
+cast_shadow = 0
+mesh = ExtResource("14_fgfrn")
+
+[node name="TallDeadTree" type="MeshInstance3D" parent="." unique_id=1591559783]
+material_override = SubResource("StandardMaterial3D_fo2wx")
+cast_shadow = 0
+mesh = ExtResource("16_g8jc4")
+
+[node name="DistantMountains" type="MeshInstance3D" parent="." unique_id=1258814475]
+material_override = SubResource("StandardMaterial3D_g2o14")
+cast_shadow = 0
+mesh = ExtResource("18_dhouc")
+
+[node name="RockCluster" type="MeshInstance3D" parent="." unique_id=56731772]
+material_override = SubResource("StandardMaterial3D_kmfvu")
+cast_shadow = 0
+mesh = ExtResource("20_ms5xc")
+
+[node name="ForegroundCliff" type="MeshInstance3D" parent="." unique_id=706466467]
+material_override = SubResource("StandardMaterial3D_gbwgf")
+cast_shadow = 0
+mesh = ExtResource("21_eae60")
+
+[node name="LeftDistantMesa" type="MeshInstance3D" parent="." unique_id=1255067583]
+material_override = SubResource("StandardMaterial3D_gbwgf")
+cast_shadow = 0
+mesh = ExtResource("22_t7k3v")
+
+[node name="Mesa" type="MeshInstance3D" parent="." unique_id=1027792852]
+material_override = SubResource("StandardMaterial3D_gbwgf")
+cast_shadow = 0
+mesh = ExtResource("23_okuml")
+
+[node name="ScatteredStone" type="MeshInstance3D" parent="." unique_id=1074689890]
+material_override = SubResource("StandardMaterial3D_gbwgf")
+cast_shadow = 0
+mesh = ExtResource("24_fcj3q")
+
+[node name="RiverBoulder" type="MeshInstance3D" parent="." unique_id=223921733]
+material_override = SubResource("StandardMaterial3D_gbwgf")
+cast_shadow = 0
+mesh = ExtResource("25_7381c")
+
+[node name="BrokenWall" type="MeshInstance3D" parent="." unique_id=43351556]
+material_override = SubResource("StandardMaterial3D_2d0t7")
+cast_shadow = 0
+mesh = ExtResource("26_7bps6")
+
+[node name="TerracedSandAndRiver" type="MeshInstance3D" parent="." unique_id=1217807901]
+material_override = SubResource("StandardMaterial3D_p1yta")
+cast_shadow = 0
+mesh = ExtResource("28_rq1ij")
+
+[node name="DistantDryShrub" type="MeshInstance3D" parent="." unique_id=2118697526]
+material_override = SubResource("StandardMaterial3D_fo2wx")
+cast_shadow = 0
+mesh = ExtResource("29_l8weo")
+
+[node name="MesaFluting" type="MeshInstance3D" parent="." unique_id=1538269940]
+material_override = SubResource("StandardMaterial3D_gbwgf")
+cast_shadow = 0
+mesh = ExtResource("30_hcuoa")
+
+[node name="CliffButtress" type="MeshInstance3D" parent="." unique_id=319755283]
+material_override = SubResource("StandardMaterial3D_gbwgf")
+cast_shadow = 0
+mesh = ExtResource("31_som5k")
+
+[node name="FineRockDebris" type="MeshInstance3D" parent="." unique_id=5511993]
+material_override = SubResource("StandardMaterial3D_gbwgf")
+cast_shadow = 0
+mesh = ExtResource("32_aofeo")
+
+[node name="ForegroundBoulder" type="MeshInstance3D" parent="." unique_id=660960901]
+material_override = SubResource("StandardMaterial3D_gbwgf")
+cast_shadow = 0
+mesh = ExtResource("33_dui4v")
+
+[node name="DuneBrush" type="MeshInstance3D" parent="." unique_id=759282583]
+material_override = SubResource("StandardMaterial3D_gut78")
+cast_shadow = 0
+mesh = ExtResource("34_7l301")
+
+[node name="JaggedRidge" type="MeshInstance3D" parent="." unique_id=2015567814]
+material_override = SubResource("StandardMaterial3D_tv2m5")
+cast_shadow = 0
+mesh = ExtResource("35_lxkof")
+
+[node name="ForePebble" type="MeshInstance3D" parent="." unique_id=1201540570]
+material_override = SubResource("StandardMaterial3D_gbwgf")
+cast_shadow = 0
+mesh = ExtResource("36_s2v7u")

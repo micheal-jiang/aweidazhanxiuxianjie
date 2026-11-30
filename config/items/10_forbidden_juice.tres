@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/items/item_def.gd" id="1_6wew5"]
+[ext_resource type="Script" path="res://scripts/core/card_effect.gd" id="2_nm1yr"]
+
+[sub_resource type="Resource" id="Resource_80xjj"]
+script = ExtResource("2_nm1yr")
+key = &"crit_chance"
+value = 0.1
+
+[resource]
+script = ExtResource("1_6wew5")
+id = &"forbidden_juice"
+display_name = "禁果露"
+desc = "击中要害的概率提高。"
+max_stacks = 8
+stats = Array[ExtResource("2_nm1yr")]([SubResource("Resource_80xjj")])

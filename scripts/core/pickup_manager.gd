@@ -17,17 +17,21 @@ const LIFETIME: float = 30.0            # 未拾取超时回收
 
 @export var exp_per_pickup: float = 2.0
 
-var _items: Array = []                  # 活跃灵石：{node, x, y, z, t, amount}
+var _items: Array = []                  # 活跃掉落：{node, x, y, z, t, amount, kind}
 var _free: Array = []                   # 空闲节点池
 var _mesh: Mesh
 var _mat: StandardMaterial3D
+var _mat_chest: StandardMaterial3D
 var _player: Node3D = null
 var _progression: Node = null
+## 宝箱被捡起时回调：func(rarity: String)。由 arena 注入（给一件随机道具）。
+var _chest_handler: Callable = Callable()
 
 
 func _ready() -> void:
 	_mesh = _make_mesh()
 	_mat = _make_material()
+	_mat_chest = _make_chest_material()
 	for i in range(POOL_WARM):
 		_free.append(_new_item_node())
 
@@ -35,6 +39,10 @@ func _ready() -> void:
 func setup(player: Node3D, prog: Node) -> void:
 	_player = player
 	_progression = prog
+
+
+func set_chest_handler(cb: Callable) -> void:
+	_chest_handler = cb
 
 
 func _make_mesh() -> Mesh:
@@ -67,6 +75,16 @@ func _make_material() -> StandardMaterial3D:
 	return m
 
 
+## 宝箱：金红色、更大、更亮，一眼能和灵石分开
+func _make_chest_material() -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.albedo_color = Color(1.0, 0.72, 0.18)
+	m.emission_enabled = true
+	m.emission = Color(1.0, 0.55, 0.10)
+	m.emission_energy_multiplier = 3.6
+	return m
+
+
 func _new_item_node() -> MeshInstance3D:
 	var mi := MeshInstance3D.new()
 	mi.mesh = _mesh
@@ -78,8 +96,22 @@ func _new_item_node() -> MeshInstance3D:
 
 
 func drop_exp(pos: Vector3, amount: float) -> void:
+	_spawn(pos, amount, "exp")
+
+
+## 精英死亡掉一个宝箱。捡起来给一件随机品质的道具。
+func drop_chest(pos: Vector3) -> void:
+	_spawn(pos, 0.0, "chest")
+
+
+## 掉金币。和灵石同样会被吸走，只是收集时进的是钱包不是经验。
+func drop_gold(pos: Vector3, amount: float) -> void:
+	_spawn(pos, amount, "gold")
+
+
+func _spawn(pos: Vector3, amount: float, kind: String) -> void:
 	if _free.is_empty():
-		# 池空则复用最旧的一个（保证玩家总能拿到经验）
+		# 池空则复用最旧的一个（保证玩家总能拿到东西）
 		if _items.is_empty():
 			return
 		var oldest: Dictionary = _items.pop_front()
@@ -87,6 +119,16 @@ func drop_exp(pos: Vector3, amount: float) -> void:
 	var node: MeshInstance3D = _free.pop_back()
 	node.visible = true
 	node.position = pos
+	match kind:
+		"chest":
+			node.material_override = _mat_chest
+			node.scale = Vector3.ONE * 2.2
+		"gold":
+			node.material_override = _mat_chest
+			node.scale = Vector3.ONE * 0.55
+		_:
+			node.material_override = _mat
+			node.scale = Vector3.ONE
 	_items.append({
 		"node": node,
 		"x": pos.x,
@@ -94,6 +136,7 @@ func drop_exp(pos: Vector3, amount: float) -> void:
 		"z": pos.z,
 		"t": 0.0,
 		"amount": amount,
+		"kind": kind,
 	})
 
 
@@ -134,8 +177,14 @@ func _physics_process(delta: float) -> void:
 
 
 func _collect(it: Dictionary) -> void:
-	if _progression != null and _progression.has_method("add_exp"):
-		_progression.add_exp(float(it["amount"]))
+	match String(it.get("kind", "exp")):
+		"chest":
+			if _chest_handler.is_valid():
+				_chest_handler.call(float(_progression.stat(&"luck")) if _progression != null else 0.0)
+		"gold":
+			_progression.add_gold(float(it["amount"]))
+		_:
+			_progression.add_exp(float(it["amount"]))
 	_recycle(it)
 
 
@@ -143,6 +192,7 @@ func _recycle(it: Dictionary) -> void:
 	var n: MeshInstance3D = it["node"]
 	n.visible = false
 	n.position = Vector3.ZERO
+	n.scale = Vector3.ONE
 	_free.append(n)
 
 

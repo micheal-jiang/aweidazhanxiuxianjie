@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="CharacterDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/card_effect.gd" id="1_t1del"]
+[ext_resource type="Script" path="res://scripts/core/character_def.gd" id="2_tpy60"]
+
+[sub_resource type="Resource" id="Resource_6i62c"]
+script = ExtResource("1_t1del")
+key = &"gold_gain"
+value = 0.01
+
+[resource]
+script = ExtResource("2_tpy60")
+id = &"robinette"
+display_name = "金算"
+desc = "算盘打得响。金币收益随等级成长。"
+start_weapon = &"bow"
+per_level = Array[ExtResource("1_t1del")]([SubResource("Resource_6i62c")])

@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/items/item_periodic.gd" id="1_b7wau"]
+[ext_resource type="Script" path="res://scripts/items/item_def.gd" id="2_iogp7"]
+[ext_resource type="Script" path="res://scripts/core/card_effect.gd" id="3_8gw0c"]
+
+[sub_resource type="Resource" id="Resource_adwcn"]
+script = ExtResource("1_b7wau")
+interval = 2.0
+damage_ratio = 2.0
+radius = 8.0
+max_targets = 7
+
+[resource]
+script = ExtResource("2_iogp7")
+id = &"energy_core"
+display_name = "灵核"
+desc = "自动向附近敌人倾泻能量弹。"
+rarity = "legendary"
+behavior = SubResource("Resource_adwcn")

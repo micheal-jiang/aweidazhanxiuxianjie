@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/items/item_proc.gd" id="1_8u87t"]
+[ext_resource type="Script" path="res://scripts/items/item_def.gd" id="2_hqqc1"]
+[ext_resource type="Script" path="res://scripts/core/card_effect.gd" id="3_b3w0c"]
+
+[sub_resource type="Resource" id="Resource_3e23h"]
+script = ExtResource("1_8u87t")
+chance_base = 0.2
+chance_k = 0.5
+damage_ratio = 0.4
+apply_status = &"ice"
+
+[resource]
+script = ExtResource("2_hqqc1")
+id = &"ice_cube"
+display_name = "冰魄"
+desc = "命中几率造成冰伤并冰封敌人。"
+rarity = "legendary"
+behavior = SubResource("Resource_3e23h")

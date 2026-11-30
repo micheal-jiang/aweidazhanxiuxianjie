@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="WeaponDef" format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/weapons/melee_weapon.tscn" id="1_vw367"]
+[ext_resource type="Script" path="res://scripts/core/weapon_def.gd" id="2_v4yoe"]
+
+[resource]
+script = ExtResource("2_v4yoe")
+id = &"sword"
+display_name = "飞剑"
+desc = "最基础的扇形挥砍，可同时命中多个敌人。"
+behavior_scene = ExtResource("1_vw367")
+damage = 11.0
+cooldown = 0.75
+max_range = 18.0
+pierce = 2
+spread_deg = 60.0
+element = "neutral"

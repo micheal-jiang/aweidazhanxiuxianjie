@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/items/item_def.gd" id="1_cytkn"]
+[ext_resource type="Script" path="res://scripts/core/card_effect.gd" id="2_8f12e"]
+
+[resource]
+script = ExtResource("1_cytkn")
+id = &"eagle_claw"
+display_name = "鹰爪"
+desc = "对空中敌人加伤，并可把地面敌人挑飞。"
+rarity = "epic"
+enabled = false

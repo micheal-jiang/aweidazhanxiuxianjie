@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/items/item_def.gd" id="1_2e8mp"]
+[ext_resource type="Script" path="res://scripts/core/card_effect.gd" id="2_nisow"]
+
+[sub_resource type="Resource" id="Resource_yaa0b"]
+script = ExtResource("2_nisow")
+key = &"lifesteal"
+value = 0.2
+
+[resource]
+script = ExtResource("1_2e8mp")
+id = &"chonkplate"
+display_name = "厚甲"
+desc = "允许溢出治疗，并给出吸血。"
+rarity = "legendary"
+stats = Array[ExtResource("2_nisow")]([SubResource("Resource_yaa0b")])

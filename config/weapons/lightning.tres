@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="WeaponDef" format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/weapons/projectile_weapon.tscn" id="1_eu0rv"]
+[ext_resource type="Script" path="res://scripts/core/weapon_def.gd" id="2_1vmtk"]
+
+[resource]
+script = ExtResource("2_1vmtk")
+id = &"lightning"
+display_name = "引雷杖"
+desc = "闪电在敌群中反复弹跳，人越多越强。"
+behavior_scene = ExtResource("1_eu0rv")
+damage = 7.0
+cooldown = 1.1
+speed = 30.0
+max_range = 20.0
+bounce = 3
+element = "lightning"

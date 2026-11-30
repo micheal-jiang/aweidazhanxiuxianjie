@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="WeaponDef" format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/weapons/projectile_weapon.tscn" id="1_xypny"]
+[ext_resource type="Script" path="res://scripts/core/weapon_def.gd" id="2_i48ko"]
+
+[resource]
+script = ExtResource("2_i48ko")
+id = &"rocket"
+display_name = "追魂弹"
+desc = "锁定目标一路追过去，冷却极短。"
+behavior_scene = ExtResource("1_xypny")
+damage = 11.0
+cooldown = 0.3
+crit_bonus = 0.05
+max_range = 24.0
+homing = 0.8

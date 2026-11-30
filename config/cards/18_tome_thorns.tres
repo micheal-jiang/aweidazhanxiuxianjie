@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="CardDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/card_effect.gd" id="1_7xspo"]
+[ext_resource type="Script" path="res://scripts/core/card_def.gd" id="2_mndor"]
+
+[sub_resource type="Resource" id="Resource_rr5sy"]
+script = ExtResource("1_7xspo")
+key = &"thorns"
+value = 15.0
+
+[resource]
+script = ExtResource("2_mndor")
+id = &"tome_thorns"
+title = "刺甲诀"
+desc = "被贴身时反弹伤害给对面。"
+rarity = "rare"
+max_level = 6
+effects = Array[ExtResource("1_7xspo")]([SubResource("Resource_rr5sy")])

@@ -53,6 +53,11 @@ enum Element { FIRE }
 ## 轮转复用 —— 超了就先抢最早的那条。
 @export var scar_pool: int = 8
 
+## 击杀碎片池。**割草游戏的满足感有一半在"敌人炸开"这一下**，
+## 敌人只是 visible = false 会像关灯一样安静。
+## 用一个共享的池子轮转播，不按元素分 —— 碎片只有"普通/精英"两种颜色。
+@export var death_pool: int = 28
+
 var _bursts: Array = []         # [元素] -> Array[Node]
 var _burst_cursor: Array = []   # [元素] -> int
 
@@ -64,6 +69,26 @@ var _sword_free: Array = []
 
 var _scars: Array = []
 var _scar_cursor: int = 0
+
+## 元素配色。**只染色，不换预制体** —— 六种行为类共用火球/爆炸那两套场景，
+## 冰、雷、毒靠改材质参数和粒子渐变区分。
+## 以后真做了分元素预制体，把 _family() 改成 [0,1,2,3,4] 即可，调用方一行都不用动。
+## core 会被喂给 albedo，超过 1.0 就是 HDR —— 配合 glow 后处理直接烧成白团。
+## 原来火是 2.2、冰 2.4，整屏都是过曝光斑。现在统一压到 1.0~1.15：
+## 只留一点点辉光轮廓，颜色靠色相区分而不是靠亮度。
+const ELEM_TINT: Array = [
+	{"core": Color(1.15, 0.55, 0.14), "edge": Color(0.95, 0.22, 0.03), "light": Color(1.0, 0.55, 0.20)},  # 火
+	{"core": Color(0.45, 1.05, 1.15), "edge": Color(0.10, 0.50, 1.00), "light": Color(0.40, 0.80, 1.00)}, # 冰
+	{"core": Color(1.10, 0.95, 0.35), "edge": Color(0.55, 0.40, 1.00), "light": Color(0.85, 0.75, 1.00)}, # 雷
+	{"core": Color(0.50, 1.10, 0.45), "edge": Color(0.10, 0.60, 0.20), "light": Color(0.40, 1.00, 0.40)}, # 毒
+	{"core": Color(1.05, 0.98, 0.92), "edge": Color(0.55, 0.55, 0.65), "light": Color(0.90, 0.90, 1.00)}, # 中性
+]
+var _ramps: Array = []
+
+var _deaths: Array = []
+var _death_cursor: int = 0
+var _mat_death_normal: StandardMaterial3D = null
+var _mat_death_elite: StandardMaterial3D = null
 
 
 func _ready() -> void:
@@ -86,6 +111,16 @@ func _ready() -> void:
 	for i in range(_swords.size()):
 		_sword_free.append(i)
 	_scars = _build_pool(scar_scene, scar_pool)
+	_build_death_pool()
+
+	# ⚠️ 必须给每个实例复制一份材质。
+	# 预制体里的 ShaderMaterial / ParticleProcessMaterial 默认是**共享资源**：
+	# 5 个弹体实例指向同一份材质，给其中一个改颜色就是给全部改颜色 ——
+	# 表现是「五种元素全是同一个颜色，而且是最后一个染的那个」。
+	for arr in [_orbs, _bursts]:
+		for fam in arr:
+			for node in fam:
+				_localize_materials(node)
 
 
 func _build_pool(scene: PackedScene, count: int) -> Array:
@@ -113,11 +148,20 @@ func set_terrain(t: Node) -> void:
 
 ## 在 pos 处按元素炸开。radius 是爆炸半径（米），视觉尺寸跟着它走。
 ## 贴地痕迹的位置就是爆炸点本身 —— 贴片读深度缓冲往脚下投影，不采样地形。
+## 元素 -> 池编号。目前只有火族一套预制体，全部映射到 0。
+## 染色的差异在 _tint() 里做，跟池子无关。
+func _family(_elem: int) -> int:
+	return 0
+
+
 func burst_impact(elem: int, pos: Vector3, radius: float) -> void:
-	var nodes: Array = _bursts[elem]
-	var idx: int = _burst_cursor[elem]
-	_burst_cursor[elem] = (idx + 1) % nodes.size()
-	nodes[idx].play(pos, radius)
+	var fam: int = _family(elem)
+	var nodes: Array = _bursts[fam]
+	var idx: int = _burst_cursor[fam]
+	_burst_cursor[fam] = (idx + 1) % nodes.size()
+	var node: Node3D = nodes[idx]
+	node.play(pos, radius)
+	_tint(node, elem)
 
 
 # ---------------- 弹体本体 ----------------
@@ -125,27 +169,28 @@ func burst_impact(elem: int, pos: Vector3, radius: float) -> void:
 ## 该元素的弹体槽位总数。武器系统照这个数建自己的槽位表 ——
 ## 一个弹体配一个视觉，数量只有这一处定义，避免两边各写一个数字然后偷偷对不上。
 func orb_capacity(elem: int) -> int:
-	return _orbs[elem].size()
+	return _orbs[_family(elem)].size()
 
 
 ## 要一个弹体视觉，返回槽位号。radius 决定整个特效的缩放，
 ## 所以升级把球变大时，外壳、拖尾、碎屑会一起长大。
 ## dir 是水平飞行方向 —— 火球是圆的，用不上这个参数，留着是给以后的尖头弹体。
 func orb_spawn(elem: int, pos: Vector3, radius: float, dir: Vector3) -> int:
-	var idx: int = _orb_free[elem].pop_back()
-	_orbs[elem][idx].play(pos, radius, dir)
+	var idx: int = _orb_free[_family(elem)].pop_back()
+	_orbs[_family(elem)][idx].play(pos, radius, dir)
+	_tint(_orbs[_family(elem)][idx], elem)
 	return idx
 
 
 ## 每帧把球挪到新的飞行位置。拖尾靠发射点自己移动产生，这里不用给方向。
 func orb_move(elem: int, idx: int, pos: Vector3) -> void:
-	_orbs[elem][idx].move_to(pos)
+	_orbs[_family(elem)][idx].move_to(pos)
 
 
 ## 回收槽位。停发射、隐藏、槽位还回池子。
 func orb_release(elem: int, idx: int) -> void:
-	_orbs[elem][idx].stop()
-	_orb_free[elem].append(idx)
+	_orbs[_family(elem)][idx].stop()
+	_orb_free[_family(elem)].append(idx)
 
 
 # ---------------- 飞剑本体 ----------------
@@ -170,6 +215,150 @@ func sword_move(idx: int, pos: Vector3) -> void:
 func sword_release(idx: int) -> void:
 	_swords[idx].stop()
 	_sword_free.append(idx)
+
+
+# ---------------- 元素染色 ----------------
+
+## 把一棵子树里的材质全部换成实例自己的副本。
+## 只处理会被染色碰到的那几类：material_override（绘制）、process_material（粒子）。
+func _localize_materials(node: Node) -> void:
+	for c in node.get_children():
+		if c is GeometryInstance3D:
+			var gi := c as GeometryInstance3D
+			if gi.material_override != null:
+				gi.material_override = gi.material_override.duplicate()
+		if c is GPUParticles3D:
+			var p := c as GPUParticles3D
+			if p.process_material != null:
+				p.process_material = p.process_material.duplicate()
+		_localize_materials(c)
+
+## 递归把颜色推到每一个能吃的节点上：
+##   OmniLight3D          -> 灯光颜色
+##   ShaderMaterial       -> core/edge/hot/cool 四个 uniform
+##   StandardMaterial3D   -> albedo
+##   ParticleProcessMaterial -> 换一条同色渐变（拖尾和火星的颜色全靠它）
+##
+## 材质是共享的（池里的实例复用），所以染色必须每次生成都刷新一遍，
+## 否则上一个元素的颜色会留在下一发上。
+func _tint(node: Node, elem: int) -> void:
+	if node == null:
+		return
+	var t: Dictionary = ELEM_TINT[clampi(elem, 0, ELEM_TINT.size() - 1)]
+	# core 原值在 2 上下，直接喂会被曝光烧成白；压到 1.2 以内才看得出色相
+	var core: Color = t["core"].lightened(0.0)
+	core = Color(core.r * 0.95, core.g * 0.95, core.b * 0.95, 1.0)
+	var edge: Color = t["edge"]
+
+	for c in node.get_children():
+		if c is OmniLight3D:
+			(c as OmniLight3D).light_color = t["light"]
+
+		if c is GPUParticles3D:
+			var pm := (c as GPUParticles3D).process_material
+			if pm is ParticleProcessMaterial and (pm as ParticleProcessMaterial).color_ramp != null:
+				(pm as ParticleProcessMaterial).color_ramp = _ramp_for(elem)
+
+		if c is GeometryInstance3D:
+			var mat: Material = (c as GeometryInstance3D).material_override
+			if mat is ShaderMaterial:
+				var sm := mat as ShaderMaterial
+				sm.set_shader_parameter("core_color", core)
+				sm.set_shader_parameter("edge_color", edge)
+				sm.set_shader_parameter("hot_color", core)
+				sm.set_shader_parameter("cool_color", edge)
+			elif mat is StandardMaterial3D:
+				(mat as StandardMaterial3D).albedo_color = core
+
+		_tint(c, elem)
+
+
+## 每个元素一条渐变：亮 -> 暗 -> 透明。预建一次，之后只换引用，不重新分配。
+func _ramp_for(elem: int) -> GradientTexture1D:
+	var i: int = clampi(elem, 0, ELEM_TINT.size() - 1)
+	if i < _ramps.size():
+		return _ramps[i]
+	while _ramps.size() <= i:
+		_ramps.append(null)
+	var t: Dictionary = ELEM_TINT[i]
+	var g := Gradient.new()
+	g.offsets = PackedFloat32Array([0.0, 0.45, 1.0])
+	g.colors = PackedColorArray([t["core"], t["edge"], Color(t["edge"].r, t["edge"].g, t["edge"].b, 0.0)])
+	var gt := GradientTexture1D.new()
+	gt.gradient = g
+	_ramps[i] = gt
+	return gt
+
+
+# ---------------- 击杀碎片 ----------------
+
+## 用 CPUParticles3D 而不是 GPUParticles3D：碎片只有十几个、每只活半秒，
+## GPU 那份开销全花在管理上不划算；CPU 版还能在代码里直接改颜色，不用做两套场景。
+##
+## 形状是细长的四边形（0.05 × 0.30），随机角度 —— 飞出去像手绘的短笔画，
+## 而不是一堆小方块。这是"手绘动漫风"最便宜的一处落地。
+func _build_death_pool() -> void:
+	_mat_death_normal = _death_material(Color(1.0, 0.32, 0.16), Color(0.55, 0.08, 0.06))
+	_mat_death_elite = _death_material(Color(1.0, 0.82, 0.28), Color(0.70, 0.42, 0.05))
+
+	var q := QuadMesh.new()
+	q.size = Vector2(0.11, 0.24)
+
+	for i in range(death_pool):
+		var p := CPUParticles3D.new()
+		p.name = "Death_%d" % i
+		p.emitting = false
+		p.one_shot = true
+		p.amount = 16
+		p.lifetime = 0.52
+		p.explosiveness = 1.0
+		p.mesh = q
+		p.material_override = _mat_death_normal
+		p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		p.direction = Vector3.UP
+		p.spread = 180.0
+		p.initial_velocity_min = 2.4
+		p.initial_velocity_max = 7.2
+		p.gravity = Vector3(0.0, -16.0, 0.0)
+		p.damping_min = 1.0
+		p.damping_max = 2.5
+		p.scale_amount_min = 0.85
+		p.scale_amount_max = 1.9
+		p.angle_min = -70.0
+		p.angle_max = 70.0
+		p.angular_velocity_min = -540.0
+		p.angular_velocity_max = 540.0
+		add_child(p)
+		_deaths.append(p)
+
+
+func _death_material(dark: Color, hot: Color) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.vertex_color_use_as_albedo = false
+	m.albedo_color = hot
+	m.emission_enabled = true
+	m.emission = dark
+	m.emission_energy_multiplier = 1.4
+	return m
+
+
+## 敌人炸开。elite 换金色、碎片多一点、飞得更远。
+## 轮转复用 —— 超了就直接抢最早那个，视觉上"新的盖住旧的"看不出问题。
+func death_burst(pos: Vector3, elite: bool) -> void:
+	if _deaths.is_empty():
+		return
+	var p: CPUParticles3D = _deaths[_death_cursor]
+	_death_cursor = (_death_cursor + 1) % _deaths.size()
+	p.global_position = pos
+	p.material_override = _mat_death_elite if elite else _mat_death_normal
+	p.amount = 28 if elite else 16
+	p.initial_velocity_max = 11.0 if elite else 7.2
+	p.scale_amount_max = 3.4 if elite else 2.4
+	p.restart()
+	p.emitting = true
 
 
 # ---------------- 贴地痕迹 ----------------

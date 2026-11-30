@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="CharacterDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/card_effect.gd" id="1_48iry"]
+[ext_resource type="Script" path="res://scripts/core/character_def.gd" id="2_i2aoc"]
+
+[sub_resource type="Resource" id="Resource_mnxev"]
+script = ExtResource("1_48iry")
+key = &"pickup_range"
+op = "mul"
+value = 1.02
+
+[resource]
+script = ExtResource("2_i2aoc")
+id = &"tony"
+display_name = "迅影"
+desc = "眼疾手快。拾取范围随等级大幅扩张。"
+start_weapon = &"dagger"
+per_level = Array[ExtResource("1_48iry")]([SubResource("Resource_mnxev")])

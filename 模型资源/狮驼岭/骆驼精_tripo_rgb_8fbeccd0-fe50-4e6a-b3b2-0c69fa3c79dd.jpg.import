@@ -1,0 +1,44 @@
+[remap]
+
+importer="texture"
+type="CompressedTexture2D"
+uid="uid://cethgt2f4nvrk"
+path.s3tc="res://.godot/imported/骆驼精_tripo_rgb_8fbeccd0-fe50-4e6a-b3b2-0c69fa3c79dd.jpg-ed0cfc52a66c936ad74ff984b9333ce7.s3tc.ctex"
+metadata={
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
+}
+generator_parameters={
+"md5": "b369c20d5f24834b298bb79bd17a8324"
+}
+
+[deps]
+
+source_file="res://模型资源/狮驼岭/骆驼精_tripo_rgb_8fbeccd0-fe50-4e6a-b3b2-0c69fa3c79dd.jpg"
+dest_files=["res://.godot/imported/骆驼精_tripo_rgb_8fbeccd0-fe50-4e6a-b3b2-0c69fa3c79dd.jpg-ed0cfc52a66c936ad74ff984b9333ce7.s3tc.ctex"]
+
+[params]
+
+compress/mode=2
+compress/high_quality=false
+compress/lossy_quality=0.7
+compress/uastc_level=0
+compress/rdo_quality_loss=0.0
+compress/hdr_compression=1
+compress/normal_map=0
+compress/channel_pack=0
+mipmaps/generate=true
+mipmaps/limit=-1
+roughness/mode=0
+roughness/src_normal=""
+process/channel_remap/red=0
+process/channel_remap/green=1
+process/channel_remap/blue=2
+process/channel_remap/alpha=3
+process/fix_alpha_border=true
+process/premult_alpha=false
+process/normal_map_invert_y=false
+process/hdr_as_srgb=false
+process/hdr_clamp_exposure=false
+process/size_limit=0
+detect_3d/compress_to=0

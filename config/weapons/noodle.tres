@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="WeaponDef" format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/weapons/beam_weapon.tscn" id="1_0vt7f"]
+[ext_resource type="Script" path="res://scripts/core/weapon_def.gd" id="2_gcu1f"]
+
+[resource]
+script = ExtResource("2_gcu1f")
+id = &"noodle"
+display_name = "牵星索"
+desc = "拴住最近的目标，连线路径上的敌人一起受伤。"
+behavior_scene = ExtResource("1_0vt7f")
+cooldown = 0.5
+max_range = 16.0
+element = "neutral"

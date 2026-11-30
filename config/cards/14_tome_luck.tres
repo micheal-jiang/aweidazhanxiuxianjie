@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="CardDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/card_effect.gd" id="1_2ih47"]
+[ext_resource type="Script" path="res://scripts/core/card_def.gd" id="2_0gfli"]
+
+[sub_resource type="Resource" id="Resource_grn2x"]
+script = ExtResource("1_2ih47")
+key = &"luck"
+value = 0.08
+
+[resource]
+script = ExtResource("2_0gfli")
+id = &"tome_luck"
+title = "天机诀"
+desc = "天机偏向你，奖励的品质整体上移。"
+rarity = "rare"
+max_level = 6
+effects = Array[ExtResource("1_2ih47")]([SubResource("Resource_grn2x")])

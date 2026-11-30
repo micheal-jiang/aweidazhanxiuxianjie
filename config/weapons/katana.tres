@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="WeaponDef" format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/weapons/melee_weapon.tscn" id="1_id86b"]
+[ext_resource type="Script" path="res://scripts/core/weapon_def.gd" id="2_44eqe"]
+
+[resource]
+script = ExtResource("2_44eqe")
+id = &"katana"
+display_name = "斩魄刀"
+desc = "自动锁定最近的目标高速斩击，单体刺客。"
+behavior_scene = ExtResource("1_id86b")
+damage = 11.0
+cooldown = 0.4
+max_range = 14.0
+spread_deg = 30.0
+element = "neutral"

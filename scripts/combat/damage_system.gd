@@ -1,236 +1,255 @@
 extends Node
-## 统一伤害入口 + 状态 / 效果驱动
+class_name DamageSystem
+## 全游戏**唯一**的伤害结算入口。
 ##
-## 【为什么所有伤害必须从这里过】
-## 伤害要能暴击、要能吃状态、要能触发 on_hit / on_kill 效果。
+## 【为什么必须只有一个】
+## 伤害要能吃暴击、吃护甲、触发吸血、发事件给道具。
 ## 一旦有人绕过这里直接调 EnemyManager.damage()，
-## "这条伤害能触发效果、那条不能"就会变成查不出来的双路逻辑。
+## 「这条伤害能触发道具、那条不能」就会变成查不出来的双路逻辑。
 ##
-## 【唯一的例外：持续伤害】
-## 燃烧按 tick 在 EnemyManager 内部结算，不走这里 ——
-## 否则「点燃 → 伤害 → 点燃」会无限递归。燃烧致死同样不触发 on_kill。
+## 【这里负责什么】
+##   暴击 / Overcrit / 秒杀判定 / 吸血 / 发事件
+## 【这里不负责什么】
+##   百分比增伤（在 StatSheet 里已经算进 damage_mult）
+##   持续伤害（在 EnemyManager 内部按 tick 结算，不走这里 —— 否则点燃会自己触发自己）
+##   道具效果（ItemSystem 订阅事件，自己的事自己干）
 ##
-## 【配置】
-## 状态定义在 res://config/statuses/*.tres，效果在 res://config/effects/*.tres。
-## 新增状态 / 效果 = 丢一个 .tres 进去，不改一行代码。
+## 链式深度上限：一件道具的命中触发打死人 → 再触发 → 再触发，必须有人踩刹车。
 
-const STATUS_DIR: String = "res://config/statuses"
-const EFFECT_DIR: String = "res://config/effects"
-## 链式触发深度上限：爆裂打死人 → 再爆 → 再爆，必须有人踩刹车
-const MAX_CHAIN_DEPTH: int = 3
+## 链式触发深度上限
+const MAX_CHAIN_DEPTH: int = 4
+## 秒杀对精英/Boss 无效，只削这个比例的当前血量
+const EXECUTE_BOSS_RATIO: float = 0.02
 
 var _mgr: Node = null
 var _prog: Node = null
 var _player: Node3D = null
-var _popup: Node = null              # DamagePopup：伤害飘字
-var _slot_of_id: Dictionary = {}     # StringName -> 槽位
-var _by_trigger: Dictionary = {}     # trigger -> Array[Resource]
-var _interval_effects: Array = []    # trigger=on_interval 的效果（光环类）
-var _interval_timer: Array = []
+var _popup: Node = null
+var _stats: StatSheet = null
+var _events: CombatEvents = null
 var _depth: int = 0
+var _slot_of_id: Dictionary = {}     # StringName -> 状态槽位
 
 
-## 必须在使用前调用一次（arena 里在刷怪之前）。
-## 这里把状态注册进 EnemyManager —— 状态槽必须建在敌人刷出来之前。
-func setup(mgr: Node, prog: Node, player: Node3D, popup: Node) -> void:
-	if mgr == null or prog == null or player == null or popup == null:
-		push_error("[Damage] setup() 必须同时传 EnemyManager / Progression / Player / DamagePopup")
+func setup(mgr: Node, prog: Node, player: Node3D, popup: Node, ev: CombatEvents) -> void:
+	if mgr == null or prog == null or player == null or popup == null or ev == null:
+		push_error("[Damage] setup() 必须同时传 EnemyManager / Progression / Player / DamagePopup / CombatEvents")
 		return
 	_mgr = mgr
 	_prog = prog
 	_player = player
 	_popup = popup
+	_events = ev
+	_stats = prog.stats
 	_slot_of_id.clear()
-	_by_trigger.clear()
-	_interval_effects.clear()
-	_interval_timer.clear()
-
-	for d in _load_dir(STATUS_DIR):
-		var sid := StringName(d.id)
-		if sid == &"":
-			push_error("[Damage] 状态配置缺 id: %s" % d.resource_path)
-			continue
-		_slot_of_id[sid] = _mgr.register_status(d)
-
-	for e in _load_dir(EFFECT_DIR):
-		var key: String = String(e.trigger)
-		if not _by_trigger.has(key):
-			_by_trigger[key] = []
-		_by_trigger[key].append(e)
-		if key == "on_interval":
-			_interval_effects.append(e)
-			# 计时器从完整间隔开始，避免进游戏第一帧就炸一圈
-			_interval_timer.append(float(e.interval))
-
-	print("[Damage] 状态 %d 种，效果 %d 条（其中周期型 %d 条）" % [
-		_slot_of_id.size(), _count_effects(), _interval_effects.size()])
+	_register_statuses()
 
 
-## 周期型效果（光环）：以玩家为中心，按 interval 触发
-func _process(delta: float) -> void:
-	if _interval_effects.is_empty():
-		return
-	for k in range(_interval_effects.size()):
-		_interval_timer[k] -= delta
-		if float(_interval_timer[k]) > 0.0:
-			continue
-		var e: Resource = _interval_effects[k]
-		_interval_timer[k] = maxf(0.05, float(e.interval))
-		_fire_interval(e)
-
-
-func _fire_interval(e: Resource) -> void:
-	var stacks: int = _perk_stacks(StringName(e.scale_by_perk))
-	if stacks <= 0:
-		return
-	if float(e.chance) < 1.0 and randf() >= float(e.chance):
-		return
-	var amount: float = float(_prog.damage) * float(e.damage_ratio) * float(stacks)
-	if amount <= 0.0:
-		return
-	_aoe_at(_player.global_position, float(e.aoe_radius), amount)
-
-
-func _count_effects() -> int:
-	var n := 0
-	for k in _by_trigger:
-		n += (_by_trigger[k] as Array).size()
-	return n
-
-
-## 全部直接伤害的唯一入口。返回是否击杀。
-func hit(i: int, amount: float) -> bool:
-	# 现形期免疫的敌人既不受伤也不吃状态
-	if not _mgr.is_valid(i):
-		return false
-	if amount <= 0.0:
-		return false
-	# 暴击只在这里判。百分比增伤已经在 Progression.recalc() 里算进 prog.damage，
-	# 所以这里只负责"暴击"这一层，不重复乘增伤。
-	var crit: bool = randf() < float(_prog.crit_rate)
-	var dmg: float = amount * (float(_prog.crit_mult) if crit else 1.0)
-	var pop_pos: Vector3 = _mgr.position_of(i)
-	var killed: bool = _mgr.damage(i, dmg, true)
-	_popup.show_damage(pop_pos, dmg, crit)
-	_run("on_hit", i, dmg, &"")
-	if killed:
-		_run("on_kill", i, dmg, &"")
-	return killed
-
-
-func _run(trigger: String, i: int, base_dmg: float, full_id: StringName) -> void:
-	if _depth >= MAX_CHAIN_DEPTH:
-		return
-	var list: Array = _by_trigger.get(trigger, [])
-	if list.is_empty():
-		return
-	_depth += 1
-	for e in list:
-		if float(e.chance) < 1.0 and randf() >= float(e.chance):
-			continue
-		var req := StringName(e.require_status)
-		if trigger == "on_status_full":
-			# 谁满了就只跑 require_status 等于它的那条
-			if req != full_id:
-				continue
-		elif req != &"":
-			var slot: int = _slot(req)
-			if slot < 0 or _mgr.status_stacks(i, slot) <= 0:
-				continue
-		_exec(e, i, base_dmg)
-	_depth -= 1
-
-
-func _exec(e: Resource, i: int, base_dmg: float) -> void:
-	# 词条联动：没点这张卡就整条效果不生效
-	var stacks: int = _perk_stacks(StringName(e.scale_by_perk))
-	if stacks <= 0:
-		return
-
-	var extra: float = 0.0
-
-	# ① 消费状态换伤害
-	var cs := StringName(e.consume_status)
-	if cs != &"":
-		var slot: int = _slot(cs)
-		if slot >= 0:
-			var n: int = _mgr.consume_status(i, slot)
-			extra += float(n) * base_dmg * float(e.consume_per_stack)
-
-	# ② 施加状态
-	var ast := StringName(e.apply_status)
-	if ast != &"":
-		_apply(ast, i, int(e.status_stacks), base_dmg)
-
-	# ③ 附加伤害
-	if float(e.damage_ratio) > 0.0 and base_dmg > 0.0:
-		extra += base_dmg * float(e.damage_ratio)
-
-	# ④ 治疗玩家
-	# ⚠️ 必须放在下面"extra <= 0 就 return"之前：纯治疗卡（饮血）没有任何伤害，
-	#    extra 恒为 0，放后面会被直接挡掉，治疗永远执行不到。
-	if float(e.heal_amount) > 0.0:
-		_prog.heal(float(e.heal_amount) * float(stacks))
-
-	if extra <= 0.0:
-		return
-	extra *= float(stacks)
-	if float(e.aoe_radius) > 0.0:
-		_aoe(i, float(e.aoe_radius), extra)
-	elif _mgr.is_valid(i):
-		hit(i, extra)
-
-
-## 以世界坐标为中心做 AoE
-func _aoe_at(center: Vector3, radius: float, amount: float) -> void:
-	# ⚠️ 每次新建数组：sphere_overlaps 会 clear 传入的数组，
-	#    而下面 hit() 可能再次触发 AoE（爆裂连锁），复用缓冲区会把正在遍历的列表清空。
-	var targets: Array = []
-	_mgr.sphere_overlaps(center, radius, targets)
-	for t in targets:
-		hit(int(t), amount)
-
-
-func _aoe(src: int, radius: float, amount: float) -> void:
-	_aoe_at(_mgr.position_of(src), radius, amount)
-
-
-## scale_by_perk 为空时返回 1（不做词条缩放）；否则返回该词条当前层数，0 层 = 效果不生效
-func _perk_stacks(sid: StringName) -> int:
-	if sid == &"":
-		return 1
-	return int(_prog.perk_stacks(String(sid)))
-
-
-func _apply(sid: StringName, i: int, stacks: int, base_dmg: float) -> void:
-	var slot: int = _slot(sid)
-	if slot < 0:
-		push_error("[Damage] 效果施加了未注册的状态: %s" % sid)
-		return
-	# 返回 true 表示"这一次刚好叠到满层"（已经满层再打不会重复触发）
-	if _mgr.apply_status(i, slot, stacks):
-		_run("on_status_full", i, base_dmg, sid)
-
-
-func _slot(sid: StringName) -> int:
-	return int(_slot_of_id.get(sid, -1))
-
-
-func _load_dir(path: String) -> Array:
-	var out: Array = []
-	var dir := DirAccess.open(path)
+## 状态槽必须建在敌人刷出来之前 —— 所以这一步在 setup 里，不在第一次使用时
+func _register_statuses() -> void:
+	var dir := DirAccess.open("res://config/statuses")
 	if dir == null:
-		push_error("[Damage] 配置目录不存在: %s" % path)
-		return out
+		push_error("[Damage] 状态目录不存在")
+		return
 	var names: Array = []
 	for f in dir.get_files():
 		if f.ends_with(".tres") or f.ends_with(".res"):
 			names.append(f)
 	names.sort()
 	for f in names:
-		var r: Resource = load(path + "/" + f)
-		if r == null:
-			push_error("[Damage] 配置加载失败: %s/%s" % [path, f])
+		var d: Resource = load("res://config/statuses/" + f)
+		if d == null:
+			push_error("[Damage] 状态加载失败: %s" % f)
 			continue
-		out.append(r)
-	return out
+		_slot_of_id[StringName(d.id)] = _mgr.register_status(d)
+	print("[Damage] 状态 %d 种" % _slot_of_id.size())
+
+
+# ================================================================
+#  命中
+# ================================================================
+
+## 一次直接伤害。返回是否击杀。
+##
+## source_id  谁打的（武器 id / 道具 id），道具按它区分「只给自己触发的效果」
+## aoe        是否范围伤害命中
+## crit_bonus 武器自带暴击加成，叠到角色暴击率上
+func hit(target: int, amount: float, source_id: StringName = &"",
+		aoe: bool = false, crit_bonus: float = 0.0) -> bool:
+	if not _mgr.is_valid(target):
+		return false
+	if amount <= 0.0:
+		return false
+	if _depth >= MAX_CHAIN_DEPTH:
+		return false
+
+	var ev := HitEvent.new(target, 0.0)
+	ev.source_id = source_id
+	ev.aoe = aoe
+	ev.pos = _mgr.position_of(target)
+	ev.elite = _mgr.is_elite(target)
+	ev.hp_ratio_before = _mgr.hp_ratio(target)
+
+	var dmg: float = _roll_crit(amount * _conditional(target), crit_bonus, ev)
+	ev.damage = dmg
+
+	# 秒杀：只对普通敌人，精英扣固定比例
+	var killed: bool = false
+	if _try_execute(target, ev):
+		ev.killed = true
+		killed = true
+	else:
+		_depth += 1
+		killed = _mgr.damage(target, dmg, true)
+		_depth -= 1
+		ev.killed = killed
+
+	_popup.show_damage(ev.pos, dmg, ev.crit, ev.killed)
+	_shake_hit(ev)
+
+	# 吸血：按本次实际伤害回血
+	var ls: float = _stats.value(&"lifesteal")
+	if ls > 0.0:
+		_prog.heal(dmg * ls)
+
+	if _events != null:
+		_events.hit_landed.emit(ev)
+		if ev.crit:
+			_events.crit_landed.emit(ev)
+		if killed:
+			_events.kill_happened.emit(ev)
+	return killed
+
+
+## 命中反馈分级：震动 + 顿帧。
+##
+## 普通命中**什么反馈都不给** —— 一秒十几下的时候，每下都抖每下都顿，
+## 玩十分钟就晕，而且真正重要的"击杀"会被稀释掉。
+## 三档的量级差 2~3 倍，"打死了"和"砍了一刀"必须一眼能分出来。
+func _shake_hit(ev: HitEvent) -> void:
+	if _player == null or not _player.has_method("shake"):
+		return
+	if ev.killed:
+		if ev.elite:
+			_player.shake(0.18)
+			_player.hitstop(0.085, 0.03)
+		else:
+			_player.shake(0.085)
+			_player.hitstop(0.050, 0.06)
+	elif ev.crit:
+		_player.shake(0.05)
+		_player.hitstop(0.030, 0.20)
+
+
+## 条件增伤。**只在这里算一次**，别处不许再乘。
+##
+## 拆成五个独立属性而不是一个大倍率，是为了能回答
+## 「这一下为什么这么高」——每个条件各自可查、可单独关掉。
+func _conditional(target: int) -> float:
+	var m: float = 1.0
+	if _mgr.is_elite(target):
+		m += _stats.value(&"dmg_vs_elite")
+
+	var hp: float = _mgr.hp_ratio(target)
+	if hp > 0.9:
+		m += _stats.value(&"dmg_vs_full")
+
+	var d: float = _mgr.position_of(target).distance_to(_player.global_position)
+	if d < 4.0:
+		m += _stats.value(&"dmg_close")
+
+	# 残血狂战：血越少越狠
+	m += (1.0 - hp) * _stats.value(&"dmg_missing_scale")
+
+	# 厚土环：生命上限换伤害
+	m += _stats.value(&"max_hp") / 100.0 * _stats.value(&"dmg_per_100hp")
+
+	# 飘带：滞空时加伤。判据就是"脚离地"，不做额外的空中状态机。
+	if not _player.is_on_floor():
+		m += _stats.value(&"dmg_airborne")
+	return m
+
+
+## 暴击 / Overcrit。写的是 ev.crit，返回最终伤害。
+##
+## Overcrit 照 Megabonk：超出 100% 的暴击率变成「再暴击一次」的概率，
+## 多出来的那一层把 crit_damage 再乘一遍（所以 2 倍暴击 + 一层 = 4 倍）。
+func _roll_crit(amount: float, crit_bonus: float, ev: HitEvent) -> float:
+	var chance: float = _stats.crit_chance() + crit_bonus
+	var mult: float = _stats.value(&"crit_damage")
+	var dmg: float = amount
+
+	if chance >= 1.0 or randf() < chance:
+		ev.crit = true
+		dmg *= mult
+
+	# 溢出层：每满一层必定多暴一次
+	var layers: int = _stats.overcrit_layers()
+	for i in range(layers):
+		dmg *= mult
+
+	# 不满一层的部分按概率
+	if randf() < _stats.overcrit_chance():
+		dmg *= mult
+
+	return dmg
+
+
+## 秒杀判定。返回 true 表示已经处理完（目标死了或已被扣血），外面不要再结算一次。
+func _try_execute(target: int, ev: HitEvent) -> bool:
+	var chance: float = _stats.value(&"execute_chance")
+	if chance <= 0.0:
+		return false
+	if randf() >= chance:
+		return false
+	if ev.elite:
+		# 精英不秒杀，改成扣固定比例最大生命
+		var max_hp: float = float(_mgr.hp_max_of(target))
+		_depth += 1
+		var k: bool = _mgr.damage(target, max_hp * EXECUTE_BOSS_RATIO, true)
+		_depth -= 1
+		ev.killed = k
+		return true
+	_depth += 1
+	var killed: bool = _mgr.damage(target, 999999.0, true)
+	_depth -= 1
+	ev.killed = killed
+	return true
+
+
+# ================================================================
+#  状态（敌人身上的东西，和道具不同层）
+# ================================================================
+
+## 施加状态。**返回值不是"成功"，是"这一次刚好叠到满层"** ——
+## 满层判定由 EnemyManager 做（它才知道 max_stacks），这里只转发。
+## 判断有没有上上去，请读 status_stacks()。
+func apply_status(target: int, status_id: StringName, stacks: int) -> bool:
+	var slot: int = int(_slot_of_id.get(status_id, -1))
+	if slot < 0:
+		push_error("[Damage] 未注册的状态: %s" % status_id)
+		return false
+	return _mgr.apply_status(target, slot, stacks)
+
+
+func clear_status(target: int, status_id: StringName) -> void:
+	var slot: int = int(_slot_of_id.get(status_id, -1))
+	if slot < 0:
+		return
+	_mgr.clear_status(target, slot)
+
+
+func status_stacks(target: int, status_id: StringName) -> int:
+	var slot: int = int(_slot_of_id.get(status_id, -1))
+	if slot < 0:
+		return 0
+	return _mgr.status_stacks(target, slot)
+
+
+func consume_status(target: int, status_id: StringName) -> int:
+	var slot: int = int(_slot_of_id.get(status_id, -1))
+	if slot < 0:
+		return 0
+	return _mgr.consume_status(target, slot)
+
+

@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/items/item_def.gd" id="1_g4jks"]
+[ext_resource type="Script" path="res://scripts/core/card_effect.gd" id="2_i2rg3"]
+
+[sub_resource type="Resource" id="Resource_phv0s"]
+script = ExtResource("2_i2rg3")
+key = &"difficulty"
+value = 0.07
+
+[resource]
+script = ExtResource("1_g4jks")
+id = &"skuleg"
+display_name = "魔骨"
+desc = "引来的敌人更强，收获也更多。"
+stats = Array[ExtResource("2_i2rg3")]([SubResource("Resource_phv0s")])

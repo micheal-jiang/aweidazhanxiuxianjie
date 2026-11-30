@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="CardDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/card_effect.gd" id="1_vm5fy"]
+[ext_resource type="Script" path="res://scripts/core/card_def.gd" id="2_fonbk"]
+
+[sub_resource type="Resource" id="Resource_mgytu"]
+script = ExtResource("1_vm5fy")
+key = &"move_speed"
+op = "mul"
+value = 1.15
+
+[resource]
+script = ExtResource("2_fonbk")
+id = &"tome_agility"
+title = "御风诀"
+desc = "身法轻了，走位和风筝都更从容。"
+max_level = 8
+effects = Array[ExtResource("1_vm5fy")]([SubResource("Resource_mgytu")])

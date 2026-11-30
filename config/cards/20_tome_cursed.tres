@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="CardDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/card_effect.gd" id="1_f4vyp"]
+[ext_resource type="Script" path="res://scripts/core/card_def.gd" id="2_88jx1"]
+
+[sub_resource type="Resource" id="Resource_drxpg"]
+script = ExtResource("1_f4vyp")
+key = &"difficulty"
+value = 0.035
+
+[resource]
+script = ExtResource("2_88jx1")
+id = &"tome_cursed"
+title = "渡劫诀"
+desc = "引雷劫加身：敌人更强，收获也更多。"
+rarity = "epic"
+max_level = 4
+effects = Array[ExtResource("1_f4vyp")]([SubResource("Resource_drxpg")])

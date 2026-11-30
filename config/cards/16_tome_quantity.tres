@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="CardDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/card_effect.gd" id="1_b7jnw"]
+[ext_resource type="Script" path="res://scripts/core/card_def.gd" id="2_vet1x"]
+
+[sub_resource type="Resource" id="Resource_esvto"]
+script = ExtResource("1_b7jnw")
+key = &"projectile_count"
+value = 1.0
+
+[resource]
+script = ExtResource("2_vet1x")
+id = &"tome_quantity"
+title = "万剑诀"
+desc = "每次出手多一发。对所有武器都生效。"
+rarity = "rare"
+max_level = 6
+effects = Array[ExtResource("1_b7jnw")]([SubResource("Resource_esvto")])

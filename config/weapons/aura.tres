@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="WeaponDef" format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/weapons/aura_weapon.tscn" id="1_87f8m"]
+[ext_resource type="Script" path="res://scripts/core/weapon_def.gd" id="2_ig80w"]
+
+[resource]
+script = ExtResource("2_ig80w")
+id = &"aura"
+display_name = "灵压环"
+desc = "以自身为中心持续碾压，站进人堆就是绞肉机。"
+behavior_scene = ExtResource("1_87f8m")
+damage = 6.0
+cooldown = 0.5
+max_range = 20.0
+radius = 3.2
+element = "neutral"

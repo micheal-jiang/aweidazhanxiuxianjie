@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="WeaponDef" format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/weapons/deploy_weapon.tscn" id="1_usjn3"]
+[ext_resource type="Script" path="res://scripts/core/weapon_def.gd" id="2_i7eyc"]
+
+[resource]
+script = ExtResource("2_i7eyc")
+id = &"axe"
+display_name = "断岳斧"
+desc = "掷出巨斧，落地砸一片并原地滞留。"
+behavior_scene = ExtResource("1_usjn3")
+damage = 6.0
+cooldown = 1.4
+max_range = 6.0
+blast_radius = 2.4
+radius = 2.4
+lifetime = 3.0

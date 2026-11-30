@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/items/item_def.gd" id="1_un5y7"]
+[ext_resource type="Script" path="res://scripts/core/card_effect.gd" id="2_il31h"]
+
+[resource]
+script = ExtResource("1_un5y7")
+id = &"borgar"
+display_name = "汉堡"
+desc = "击杀时几率掉落回复食物。"
+enabled = false

@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="WeaponDef" format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/weapons/projectile_weapon.tscn" id="1_3te7x"]
+[ext_resource type="Script" path="res://scripts/core/weapon_def.gd" id="2_fknpr"]
+
+[resource]
+script = ExtResource("2_fknpr")
+id = &"bananarang"
+display_name = "玄月轮"
+desc = "飞到尽头折返，去程回程各算一次命中。"
+behavior_scene = ExtResource("1_3te7x")
+damage = 9.0
+speed = 18.0
+max_range = 16.0
+boomerang = true
+element = "neutral"

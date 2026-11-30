@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="WeaponDef" format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/weapons/orbit_weapon.tscn" id="1_v7e6d"]
+[ext_resource type="Script" path="res://scripts/core/weapon_def.gd" id="2_3wdxf"]
+
+[resource]
+script = ExtResource("2_3wdxf")
+id = &"chunkers"
+display_name = "绕体石"
+desc = "三块巨石绕着自身旋转，碰到就碎人骨头。"
+behavior_scene = ExtResource("1_v7e6d")
+damage = 12.0
+cooldown = 1.0
+projectile_count = 3
+speed = 2.0
+max_range = 20.0
+radius = 2.6
+element = "neutral"

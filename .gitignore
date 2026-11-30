@@ -8,8 +8,4 @@
 .*
 !.gitignore
 
-## 插件目录
-##
-## addons/ 里是第三方插件，其中 TerraBrush 是 C++ GDExtension（带平台二进制 dll）。
-## 不进库，换机器后用 Godot 的 AssetLib 重装即可。
-addons/
+
