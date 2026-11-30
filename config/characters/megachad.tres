@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="CharacterDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/card_effect.gd" id="1_6qeet"]
+[ext_resource type="Script" path="res://scripts/core/character_def.gd" id="2_1nhse"]
+
+[sub_resource type="Resource" id="Resource_cis8u"]
+script = ExtResource("1_6qeet")
+key = &"shield"
+value = 2.0
+
+[resource]
+script = ExtResource("2_1nhse")
+id = &"megachad"
+display_name = "大能"
+desc = "罡气外放。护盾随等级成长，脱战自行重聚。"
+start_weapon = &"aura"
+per_level = Array[ExtResource("1_6qeet")]([SubResource("Resource_cis8u")])

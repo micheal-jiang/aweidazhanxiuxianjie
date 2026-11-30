@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/items/item_def.gd" id="1_2u0nm"]
+[ext_resource type="Script" path="res://scripts/core/card_effect.gd" id="2_s3twk"]
+
+[sub_resource type="Resource" id="Resource_e1qs1"]
+script = ExtResource("2_s3twk")
+key = &"move_speed"
+op = "mul"
+value = 1.05
+
+[resource]
+script = ExtResource("1_2u0nm")
+id = &"cowards_cloak"
+display_name = "怯者披风"
+desc = "常驻移速提高。"
+rarity = "rare"
+stats = Array[ExtResource("2_s3twk")]([SubResource("Resource_e1qs1")])

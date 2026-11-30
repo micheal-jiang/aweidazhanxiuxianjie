@@ -64,24 +64,37 @@ func show_result(stats: Dictionary) -> void:
 	var t: float = float(stats.get("time", 0.0))
 	var mm: int = int(t) / 60
 	var ss: int = int(t) % 60
-	_stats.text = "存活  %02d:%02d\n击杀  %d\n境界  %s · Lv%d" % [
+	_stats.text = "存活  %02d:%02d\n击杀  %d\n境界  %s · Lv%d\n金币  %d\n银币  +%d（共 %d）" % [
 		mm, ss,
 		int(stats.get("kills", 0)),
 		String(stats.get("realm", "练气")),
 		int(stats.get("level", 1)),
+		int(stats.get("gold", 0)),
+		int(stats.get("silver_gained", 0)),
+		int(stats.get("silver_total", 0)),
 	]
 
 	var lines: Array[String] = []
-	var perks: Dictionary = stats.get("perks", {})
-	for pid in perks:
-		var s: int = int(perks[pid])
-		var nm: String = String(pid)
-		for d in _prog.PERK_DEFS:
-			if String(d["id"]) == String(pid):
-				nm = String(d["name"])
-				break
-		lines.append("· %s ×%d" % [nm, s])
-	_perk_list.text = "\n".join(lines) if lines.size() > 0 else "（未获得词条）"
+
+	var weapons: Array = stats.get("weapons", [])
+	if not weapons.is_empty():
+		lines.append("【兵器】")
+		for w in weapons:
+			lines.append("· %s Lv%d" % [String(w["name"]), int(w["level"])])
+
+	var cards: Array = stats.get("cards", [])
+	if not cards.is_empty():
+		lines.append("【心法】")
+		for c in cards:
+			lines.append("· %s ×%d" % [String(c["title"]), int(c["level"])])
+
+	var items: Array = stats.get("items", [])
+	if not items.is_empty():
+		lines.append("【法宝】")
+		for it in items:
+			lines.append("· %s ×%d" % [String(it["name"]), int(it["stacks"])])
+
+	_perk_list.text = "\n".join(lines) if lines.size() > 0 else "（什么都没拿到）"
 
 	_root.visible = true
 	_visible_now = true

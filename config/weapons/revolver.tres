@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="WeaponDef" format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/weapons/projectile_weapon.tscn" id="1_o40wn"]
+[ext_resource type="Script" path="res://scripts/core/weapon_def.gd" id="2_iaf2i"]
+
+[resource]
+script = ExtResource("2_iaf2i")
+id = &"revolver"
+display_name = "连珠铳"
+desc = "一次齐射六发，子弹会弹射。"
+behavior_scene = ExtResource("1_o40wn")
+damage = 5.0
+cooldown = 1.4
+projectile_count = 6
+speed = 30.0
+max_range = 20.0
+bounce = 1
+spread_deg = 8.0
+element = "neutral"

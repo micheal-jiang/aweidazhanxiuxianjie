@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/items/item_def.gd" id="1_p86ha"]
+[ext_resource type="Script" path="res://scripts/core/card_effect.gd" id="2_yqgla"]
+
+[sub_resource type="Resource" id="Resource_2jd24"]
+script = ExtResource("2_yqgla")
+key = &"dmg_airborne"
+value = 0.33
+
+[resource]
+script = ExtResource("1_p86ha")
+id = &"scarf"
+display_name = "飘带"
+desc = "脚离地时伤害提高。跳起来打更疼。"
+rarity = "rare"
+stats = Array[ExtResource("2_yqgla")]([SubResource("Resource_2jd24")])

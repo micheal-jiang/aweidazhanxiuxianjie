@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/items/item_def.gd" id="1_watl3"]
+[ext_resource type="Script" path="res://scripts/core/card_effect.gd" id="2_xmy4g"]
+
+[resource]
+script = ExtResource("1_watl3")
+id = &"overpowered_lamp"
+display_name = "灵灯"
+desc = "命中触发类效果多一次独立判定。"
+rarity = "legendary"
+max_stacks = 2
+enabled = false

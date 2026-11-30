@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/items/item_proc.gd" id="1_dbrbj"]
+[ext_resource type="Script" path="res://scripts/items/item_def.gd" id="2_pv12f"]
+[ext_resource type="Script" path="res://scripts/core/card_effect.gd" id="3_htly1"]
+
+[sub_resource type="Resource" id="Resource_do7f4"]
+script = ExtResource("1_dbrbj")
+chance_mode = "linear"
+chance_base = 0.35
+chance_k = 0.5
+apply_status = &"bloodmark"
+
+[resource]
+script = ExtResource("2_pv12f")
+id = &"unstable_transfusion"
+display_name = "血符"
+desc = "命中几率在敌人身上叠一层血印，血印会持续掉血。"
+rarity = "rare"
+behavior = SubResource("Resource_do7f4")

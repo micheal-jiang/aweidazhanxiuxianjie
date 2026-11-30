@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="CharacterDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/card_effect.gd" id="1_godbu"]
+[ext_resource type="Script" path="res://scripts/core/character_def.gd" id="2_xtdt0"]
+
+[sub_resource type="Resource" id="Resource_7tmu6"]
+script = ExtResource("1_godbu")
+key = &"luck"
+value = 0.015
+
+[resource]
+script = ExtResource("2_xtdt0")
+id = &"fox"
+display_name = "灵狐"
+desc = "天生近天机。幸运随等级成长，更容易开出好东西。"
+start_weapon = &"firestaff"
+per_level = Array[ExtResource("1_godbu")]([SubResource("Resource_7tmu6")])

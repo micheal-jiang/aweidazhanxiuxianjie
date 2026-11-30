@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="CardDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/card_effect.gd" id="1_4or2h"]
+[ext_resource type="Script" path="res://scripts/core/card_def.gd" id="2_j8eo8"]
+
+[sub_resource type="Resource" id="Resource_iw027"]
+script = ExtResource("1_4or2h")
+key = &"evasion"
+value = 0.1
+
+[resource]
+script = ExtResource("2_j8eo8")
+id = &"tome_evasion"
+title = "流云诀"
+desc = "有几率完全闪掉一次攻击。"
+max_level = 8
+effects = Array[ExtResource("1_4or2h")]([SubResource("Resource_iw027")])

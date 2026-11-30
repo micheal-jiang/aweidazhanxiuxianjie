@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="CharacterDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/card_effect.gd" id="1_tr3ty"]
+[ext_resource type="Script" path="res://scripts/core/character_def.gd" id="2_sa4ra"]
+
+[sub_resource type="Resource" id="Resource_kphif"]
+script = ExtResource("1_tr3ty")
+key = &"crit_chance"
+value = 0.005
+
+[resource]
+script = ExtResource("2_sa4ra")
+id = &"dicehead"
+display_name = "骰首"
+desc = "命由天定。暴击率随等级成长，但每次开局的手气不同。"
+start_weapon = &"dice"
+per_level = Array[ExtResource("1_tr3ty")]([SubResource("Resource_kphif")])

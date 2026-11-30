@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/items/item_def.gd" id="1_hw6o4"]
+[ext_resource type="Script" path="res://scripts/core/card_effect.gd" id="2_c2tir"]
+
+[resource]
+script = ExtResource("1_hw6o4")
+id = &"cursed_doll"
+display_name = "咒偶"
+desc = "诅咒一个敌人，按最大生命持续掉血。"
+enabled = false

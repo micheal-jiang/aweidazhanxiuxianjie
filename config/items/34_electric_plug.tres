@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/items/item_proc.gd" id="1_cgeer"]
+[ext_resource type="Script" path="res://scripts/items/item_def.gd" id="2_eaf6u"]
+[ext_resource type="Script" path="res://scripts/core/card_effect.gd" id="3_1qp8i"]
+
+[sub_resource type="Resource" id="Resource_7bcth"]
+script = ExtResource("1_cgeer")
+trigger = "hurt"
+chance_mode = "always"
+chance_base = 0.2
+chance_k = 0.5
+damage_ratio = 1.0
+damage_flat = 8.0
+radius = 4.0
+
+[resource]
+script = ExtResource("2_eaf6u")
+id = &"electric_plug"
+display_name = "电插"
+desc = "受击时向四周放电。"
+rarity = "rare"
+behavior = SubResource("Resource_7bcth")

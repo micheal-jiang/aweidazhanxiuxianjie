@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/items/item_proc.gd" id="1_pbmmt"]
+[ext_resource type="Script" path="res://scripts/items/item_def.gd" id="2_a6wur"]
+[ext_resource type="Script" path="res://scripts/core/card_effect.gd" id="3_vh30v"]
+
+[sub_resource type="Resource" id="Resource_t5i3k"]
+script = ExtResource("1_pbmmt")
+chance_mode = "linear"
+chance_base = 0.09
+chance_k = 0.5
+apply_status = &"ice"
+
+[resource]
+script = ExtResource("2_a6wur")
+id = &"ice_crystal"
+display_name = "冰晶"
+desc = "命中几率冰封敌人。"
+max_stacks = 8
+behavior = SubResource("Resource_t5i3k")

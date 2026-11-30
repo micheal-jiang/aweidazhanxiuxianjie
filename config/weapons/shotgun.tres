@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="WeaponDef" format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/weapons/projectile_weapon.tscn" id="1_ht2p6"]
+[ext_resource type="Script" path="res://scripts/core/weapon_def.gd" id="2_b4j8x"]
+
+[resource]
+script = ExtResource("2_b4j8x")
+id = &"shotgun"
+display_name = "散元枪"
+desc = "扇形霰弹，贴脸时全部命中，越远越散。"
+behavior_scene = ExtResource("1_ht2p6")
+damage = 9.0
+cooldown = 1.0
+projectile_count = 7
+speed = 26.0
+max_range = 12.0
+spread_deg = 32.0
+element = "neutral"

@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/items/item_proc.gd" id="1_3avkn"]
+[ext_resource type="Script" path="res://scripts/items/item_def.gd" id="2_hodro"]
+[ext_resource type="Script" path="res://scripts/core/card_effect.gd" id="3_k2vo2"]
+
+[sub_resource type="Resource" id="Resource_77duu"]
+script = ExtResource("1_3avkn")
+chance_mode = "linear"
+chance_base = 0.5
+chance_k = 0.5
+apply_status = &"bloodmark"
+status_stacks = 2
+
+[resource]
+script = ExtResource("2_hodro")
+id = &"bloody_cleaver"
+display_name = "血刃"
+desc = "命中时叠两层血印，挨打的人会一直流血。"
+rarity = "legendary"
+behavior = SubResource("Resource_77duu")

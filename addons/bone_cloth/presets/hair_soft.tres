@@ -1,0 +1,8 @@
+[gd_resource type="BoneClothPreset" format=3 uid="uid://chx22cf6jyqra"]
+
+[resource]
+stiffness/value = 0.02
+radius/value = 0.02
+limit_angle/value = 1.0471976
+joint_speed_limit = 0.0
+wind_sync = 0.5

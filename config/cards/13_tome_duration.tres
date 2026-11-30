@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="CardDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/card_effect.gd" id="1_svx6t"]
+[ext_resource type="Script" path="res://scripts/core/card_def.gd" id="2_ewyuq"]
+
+[sub_resource type="Resource" id="Resource_hh3y0"]
+script = ExtResource("1_svx6t")
+key = &"duration"
+op = "mul"
+value = 1.15
+
+[resource]
+script = ExtResource("2_ewyuq")
+id = &"tome_duration"
+title = "长明诀"
+desc = "一切持续效果维持更久。"
+rarity = "rare"
+max_level = 6
+effects = Array[ExtResource("1_svx6t")]([SubResource("Resource_hh3y0")])

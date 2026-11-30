@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/items/item_proc.gd" id="1_o57kj"]
+[ext_resource type="Script" path="res://scripts/items/item_def.gd" id="2_n4qq3"]
+[ext_resource type="Script" path="res://scripts/core/card_effect.gd" id="3_c5pno"]
+
+[sub_resource type="Resource" id="Resource_w37pd"]
+script = ExtResource("1_o57kj")
+chance_base = 0.08
+chance_k = 0.5
+damage_ratio = 1.25
+radius = 5.0
+
+[resource]
+script = ExtResource("2_n4qq3")
+id = &"power_gloves"
+display_name = "力拳"
+desc = "命中几率引发巨型爆炸与击退。"
+rarity = "legendary"
+behavior = SubResource("Resource_w37pd")

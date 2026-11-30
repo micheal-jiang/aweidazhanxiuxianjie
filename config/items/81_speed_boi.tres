@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/items/item_def.gd" id="1_bllxr"]
+[ext_resource type="Script" path="res://scripts/core/card_effect.gd" id="2_br7se"]
+
+[resource]
+script = ExtResource("1_bllxr")
+id = &"speed_boi"
+display_name = "疾影"
+desc = "血量过低时受击，时间减速并双倍伤害。"
+rarity = "legendary"
+max_stacks = 4
+enabled = false

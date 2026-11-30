@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="WeaponDef" format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/weapons/projectile_weapon.tscn" id="1_yf8mh"]
+[ext_resource type="Script" path="res://scripts/core/weapon_def.gd" id="2_v1kxf"]
+
+[resource]
+script = ExtResource("2_v1kxf")
+id = &"dagger"
+display_name = "追影刃"
+desc = "智能追踪的匕首，命中后弹向下一个。"
+behavior_scene = ExtResource("1_yf8mh")
+damage = 9.0
+cooldown = 0.5
+speed = 28.0
+max_range = 20.0
+bounce = 2
+homing = 1.0
+element = "neutral"

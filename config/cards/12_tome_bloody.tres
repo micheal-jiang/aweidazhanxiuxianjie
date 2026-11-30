@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="CardDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/card_effect.gd" id="1_eh3rb"]
+[ext_resource type="Script" path="res://scripts/core/card_def.gd" id="2_1jl2p"]
+
+[sub_resource type="Resource" id="Resource_0u0r7"]
+script = ExtResource("1_eh3rb")
+key = &"lifesteal"
+value = 0.1
+
+[resource]
+script = ExtResource("2_1jl2p")
+id = &"tome_bloody"
+title = "噬血诀"
+desc = "造成伤害时按比例回血。"
+rarity = "rare"
+max_level = 6
+effects = Array[ExtResource("1_eh3rb")]([SubResource("Resource_0u0r7")])

@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="CardDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/card_effect.gd" id="1_nm3ek"]
+[ext_resource type="Script" path="res://scripts/core/card_def.gd" id="2_agua1"]
+
+[sub_resource type="Resource" id="Resource_ctdnv"]
+script = ExtResource("1_nm3ek")
+key = &"armor"
+value = 0.12
+
+[resource]
+script = ExtResource("2_agua1")
+id = &"tome_armor"
+title = "玄甲诀"
+desc = "硬抗伤害的能力提升。收益递减，永远到不了免疫。"
+rarity = "rare"
+max_level = 6
+effects = Array[ExtResource("1_nm3ek")]([SubResource("Resource_ctdnv")])

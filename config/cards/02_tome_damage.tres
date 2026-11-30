@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="CardDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/card_effect.gd" id="1_i32us"]
+[ext_resource type="Script" path="res://scripts/core/card_def.gd" id="2_tiuga"]
+
+[sub_resource type="Resource" id="Resource_rw7lx"]
+script = ExtResource("1_i32us")
+key = &"damage_mult"
+op = "mul"
+value = 1.08
+
+[resource]
+script = ExtResource("2_tiuga")
+id = &"tome_damage"
+title = "破妄诀"
+desc = "所有伤害整体抬高，是每一套输出的地基。"
+max_level = 8
+effects = Array[ExtResource("1_i32us")]([SubResource("Resource_rw7lx")])

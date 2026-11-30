@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/items/item_proc.gd" id="1_xkljh"]
+[ext_resource type="Script" path="res://scripts/items/item_def.gd" id="2_t1mbt"]
+[ext_resource type="Script" path="res://scripts/core/card_effect.gd" id="3_qcyrv"]
+
+[sub_resource type="Resource" id="Resource_8vpwn"]
+script = ExtResource("1_xkljh")
+trigger = "hurt"
+chance_mode = "always"
+chance_base = 0.2
+chance_k = 0.5
+base = "thorns"
+damage_ratio = 0.5
+radius = 3.0
+
+[resource]
+script = ExtResource("2_t1mbt")
+id = &"quins_mask"
+display_name = "奎面"
+desc = "荆棘伤害有几率炸开。"
+rarity = "epic"
+behavior = SubResource("Resource_8vpwn")

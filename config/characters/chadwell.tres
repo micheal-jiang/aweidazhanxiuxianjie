@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="CharacterDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/card_effect.gd" id="1_ibwbg"]
+[ext_resource type="Script" path="res://scripts/core/character_def.gd" id="2_k2sm4"]
+
+[sub_resource type="Resource" id="Resource_y3don"]
+script = ExtResource("1_ibwbg")
+key = &"difficulty"
+value = 0.01
+
+[resource]
+script = ExtResource("2_k2sm4")
+id = &"chadwell"
+display_name = "苦修"
+desc = "自加难度。敌人更强，收益也更高。"
+start_weapon = &"corrupted"
+per_level = Array[ExtResource("1_ibwbg")]([SubResource("Resource_y3don")])

@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="WeaponDef" format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/weapons/deploy_weapon.tscn" id="1_l87jw"]
+[ext_resource type="Script" path="res://scripts/core/weapon_def.gd" id="2_5ew3v"]
+
+[resource]
+script = ExtResource("2_5ew3v")
+id = &"blackhole"
+display_name = "归墟珠"
+desc = "放出一片吞噬一切的虚无，站在里面的人被慢慢磨死。"
+behavior_scene = ExtResource("1_l87jw")
+damage = 4.5
+cooldown = 1.0
+max_range = 13.0
+radius = 3.6
+tick_interval = 0.35
+lifetime = 3.0
+element = "neutral"

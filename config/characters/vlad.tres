@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="CharacterDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/card_effect.gd" id="1_fkk1f"]
+[ext_resource type="Script" path="res://scripts/core/character_def.gd" id="2_hkm7r"]
+
+[sub_resource type="Resource" id="Resource_l7mr8"]
+script = ExtResource("1_fkk1f")
+key = &"lifesteal"
+value = 0.01
+
+[resource]
+script = ExtResource("2_hkm7r")
+id = &"vlad"
+display_name = "血修"
+desc = "以血养身。吸血随等级成长。"
+start_weapon = &"bloodmagic"
+per_level = Array[ExtResource("1_fkk1f")]([SubResource("Resource_l7mr8")])

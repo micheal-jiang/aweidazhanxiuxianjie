@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="WeaponDef" format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/weapons/orbit_weapon.tscn" id="1_opb4j"]
+[ext_resource type="Script" path="res://scripts/core/weapon_def.gd" id="2_k2rl4"]
+
+[resource]
+script = ExtResource("2_k2rl4")
+id = &"aegis"
+display_name = "护身符"
+desc = "两片护盾环绕，撞上来的人被震开。"
+behavior_scene = ExtResource("1_opb4j")
+cooldown = 1.0
+projectile_count = 2
+knockback = 3.0
+speed = 2.6
+max_range = 20.0
+radius = 2.2
+element = "neutral"

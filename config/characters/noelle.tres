@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="CharacterDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/card_effect.gd" id="1_16g4j"]
+[ext_resource type="Script" path="res://scripts/core/character_def.gd" id="2_1lojm"]
+
+[sub_resource type="Resource" id="Resource_wxpq0"]
+script = ExtResource("1_16g4j")
+key = &"size"
+op = "mul"
+value = 1.01
+
+[resource]
+script = ExtResource("2_1lojm")
+id = &"noelle"
+display_name = "霜女"
+desc = "寒气外扩。攻击体积随等级成长。"
+start_weapon = &"frostwalker"
+per_level = Array[ExtResource("1_16g4j")]([SubResource("Resource_wxpq0")])

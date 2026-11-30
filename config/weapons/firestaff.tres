@@ -1,0 +1,53 @@
+[gd_resource type="Resource" script_class="WeaponDef" format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/weapons/projectile_weapon.tscn" id="1_5wni7"]
+[ext_resource type="Script" path="res://scripts/core/weapon_def.gd" id="2_uobsv"]
+[ext_resource type="Script" path="res://scripts/core/weapon_upgrade.gd" id="3_uobsv"]
+
+[sub_resource type="Resource" id="Resource_uobsv"]
+script = ExtResource("3_uobsv")
+id = &"fire_ju"
+title = "聚"
+desc = "多射出一颗火球。每颗都单独爆炸结算。"
+field = "projectile_count"
+value = 0.5
+
+[sub_resource type="Resource" id="Resource_t8a4b"]
+script = ExtResource("3_uobsv")
+id = &"fire_liao"
+title = "燎"
+desc = "爆炸半径扩大，清屏能力直线上升。"
+field = "blast_radius"
+op = "mul"
+value = 0.08
+max_level = 4
+
+[sub_resource type="Resource" id="Resource_hd4f3"]
+script = ExtResource("3_uobsv")
+id = &"fire_ran"
+title = "燃"
+desc = "火球直击伤害提高。"
+value = 1.25
+max_level = 6
+
+[sub_resource type="Resource" id="Resource_mmsca"]
+script = ExtResource("3_uobsv")
+id = &"fire_xun"
+title = "迅"
+desc = "火球飞得更快，提前量更好算。"
+field = "speed"
+op = "mul"
+value = 0.1
+
+[resource]
+script = ExtResource("2_uobsv")
+id = &"firestaff"
+display_name = "火球杖"
+desc = "火球命中造成伤害，并在命中处炸开，波及周围敌人。"
+behavior_scene = ExtResource("1_5wni7")
+damage = 12.0
+cooldown = 1.6
+speed = 18.0
+max_range = 20.0
+blast_radius = 2.2
+upgrades = Array[ExtResource("3_uobsv")]([SubResource("Resource_uobsv"), SubResource("Resource_t8a4b"), SubResource("Resource_hd4f3"), SubResource("Resource_mmsca")])

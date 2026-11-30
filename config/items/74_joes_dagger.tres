@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/items/item_proc.gd" id="1_xcs2s"]
+[ext_resource type="Script" path="res://scripts/items/item_def.gd" id="2_eh7m6"]
+[ext_resource type="Script" path="res://scripts/core/card_effect.gd" id="3_ysnwn"]
+
+[sub_resource type="Resource" id="Resource_hv42g"]
+script = ExtResource("1_xcs2s")
+chance_mode = "linear"
+chance_base = 0.01
+chance_k = 0.5
+execute = true
+
+[resource]
+script = ExtResource("2_eh7m6")
+id = &"joes_dagger"
+display_name = "判官匕"
+desc = "极小概率直接抹掉一个普通敌人。"
+rarity = "legendary"
+max_stacks = 10
+behavior = SubResource("Resource_hv42g")

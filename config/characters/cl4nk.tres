@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="CharacterDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/card_effect.gd" id="1_lx4j8"]
+[ext_resource type="Script" path="res://scripts/core/character_def.gd" id="2_er7rf"]
+
+[sub_resource type="Resource" id="Resource_4kt83"]
+script = ExtResource("1_lx4j8")
+key = &"crit_chance"
+value = 0.01
+
+[resource]
+script = ExtResource("2_er7rf")
+id = &"cl4nk"
+display_name = "机巧"
+desc = "精密构装。暴击率随等级成长。"
+start_weapon = &"revolver"
+per_level = Array[ExtResource("1_lx4j8")]([SubResource("Resource_4kt83")])

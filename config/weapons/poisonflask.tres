@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="WeaponDef" format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/weapons/deploy_weapon.tscn" id="1_m6odx"]
+[ext_resource type="Script" path="res://scripts/core/weapon_def.gd" id="2_he8uk"]
+
+[resource]
+script = ExtResource("2_he8uk")
+id = &"poisonflask"
+display_name = "毒瘴瓶"
+desc = "抛出毒瓶，落地化成一片持续腐蚀的毒云。"
+behavior_scene = ExtResource("1_m6odx")
+damage = 5.0
+max_range = 11.0
+radius = 2.6
+tick_interval = 0.4
+lifetime = 4.0
+element = "poison"

@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="CharacterDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/card_effect.gd" id="1_cpvv3"]
+[ext_resource type="Script" path="res://scripts/core/character_def.gd" id="2_ovnfc"]
+
+[sub_resource type="Resource" id="Resource_4xlwx"]
+script = ExtResource("1_cpvv3")
+key = &"armor"
+value = 0.01
+
+[resource]
+script = ExtResource("2_ovnfc")
+id = &"sir_oofie"
+display_name = "铁卫"
+desc = "起步最稳。护甲随等级成长，收益递减但永远不亏。"
+start_weapon = &"sword"
+per_level = Array[ExtResource("1_cpvv3")]([SubResource("Resource_4xlwx")])

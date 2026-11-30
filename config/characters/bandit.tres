@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="CharacterDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/card_effect.gd" id="1_60pip"]
+[ext_resource type="Script" path="res://scripts/core/character_def.gd" id="2_w4u44"]
+
+[sub_resource type="Resource" id="Resource_nb2ji"]
+script = ExtResource("1_60pip")
+key = &"attack_speed"
+op = "mul"
+value = 1.012
+
+[resource]
+script = ExtResource("2_w4u44")
+id = &"bandit"
+display_name = "流寇"
+desc = "手脚极快。攻速随等级成长。"
+start_weapon = &"dexecutioner"
+per_level = Array[ExtResource("1_60pip")]([SubResource("Resource_nb2ji")])

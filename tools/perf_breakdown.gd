@@ -156,7 +156,7 @@ func _process(delta: float) -> bool:
 		return true
 
 	if _scene == null:
-		_scene = load("res://scenes/levels/arena.tscn").instantiate()
+		_scene = load("res://scenes/levels/天宫.tscn").instantiate()
 		root.add_child(_scene)
 		_tb = _scene.get_node("TerraBrush")
 		_sun = _scene.get_node("Sun")

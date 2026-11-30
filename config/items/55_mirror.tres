@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/items/item_proc.gd" id="1_kyu7k"]
+[ext_resource type="Script" path="res://scripts/items/item_def.gd" id="2_umpqq"]
+[ext_resource type="Script" path="res://scripts/core/card_effect.gd" id="3_aooj0"]
+
+[sub_resource type="Resource" id="Resource_kl2uw"]
+script = ExtResource("1_kyu7k")
+trigger = "hurt"
+chance_mode = "always"
+chance_base = 0.2
+chance_k = 0.5
+damage_ratio = 0.25
+radius = 2.5
+
+[resource]
+script = ExtResource("2_umpqq")
+id = &"mirror"
+display_name = "反照镜"
+desc = "受击时把伤害反弹回去一片。"
+rarity = "epic"
+behavior = SubResource("Resource_kl2uw")

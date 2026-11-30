@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/items/item_proc.gd" id="1_77vk0"]
+[ext_resource type="Script" path="res://scripts/items/item_def.gd" id="2_f3ypg"]
+[ext_resource type="Script" path="res://scripts/core/card_effect.gd" id="3_yqdge"]
+
+[sub_resource type="Resource" id="Resource_f0bov"]
+script = ExtResource("1_77vk0")
+trigger = "crit"
+chance_mode = "linear"
+chance_base = 0.5
+chance_k = 0.5
+damage_ratio = 0.5
+radius = 3.0
+
+[resource]
+script = ExtResource("2_f3ypg")
+id = &"grandmas_tonic"
+display_name = "祖传药"
+desc = "暴击时引发范围爆炸。"
+rarity = "epic"
+behavior = SubResource("Resource_f0bov")

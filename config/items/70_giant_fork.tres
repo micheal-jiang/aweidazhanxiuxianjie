@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/items/item_def.gd" id="1_6kjar"]
+[ext_resource type="Script" path="res://scripts/core/card_effect.gd" id="2_nsaeu"]
+
+[sub_resource type="Resource" id="Resource_3w3r5"]
+script = ExtResource("2_nsaeu")
+key = &"crit_chance"
+value = 0.15
+
+[sub_resource type="Resource" id="Resource_3dyvq"]
+script = ExtResource("2_nsaeu")
+key = &"overcrit_ratio"
+value = 0.14
+
+[resource]
+script = ExtResource("1_6kjar")
+id = &"giant_fork"
+display_name = "巨叉"
+desc = "暴击率大幅提高，超出部分转成超级暴击。"
+rarity = "legendary"
+max_stacks = 8
+stats = Array[ExtResource("2_nsaeu")]([SubResource("Resource_3w3r5"), SubResource("Resource_3dyvq")])

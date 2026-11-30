@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/items/item_def.gd" id="1_nwntf"]
+[ext_resource type="Script" path="res://scripts/core/card_effect.gd" id="2_n0xxs"]
+
+[sub_resource type="Resource" id="Resource_q6yin"]
+script = ExtResource("2_n0xxs")
+key = &"damage_mult"
+op = "mul"
+value = 1.1
+
+[resource]
+script = ExtResource("1_nwntf")
+id = &"gym_sauce"
+display_name = "强身膏"
+desc = "伤害提高。"
+max_stacks = 8
+stats = Array[ExtResource("2_n0xxs")]([SubResource("Resource_q6yin")])

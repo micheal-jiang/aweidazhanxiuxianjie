@@ -1,1 +1,0 @@
-enemies=500 chunks=32 shadow=false transparent=false glow=false avg=1043.3 p1low=720.0 min=720.0 samples=8274 draws=37 objects=1620 vramMB=167.4

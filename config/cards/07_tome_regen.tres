@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="CardDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/card_effect.gd" id="1_dmite"]
+[ext_resource type="Script" path="res://scripts/core/card_def.gd" id="2_362fo"]
+
+[sub_resource type="Resource" id="Resource_h0wj7"]
+script = ExtResource("1_dmite")
+key = &"hp_regen"
+value = 40.0
+
+[resource]
+script = ExtResource("2_362fo")
+id = &"tome_regen"
+title = "回春诀"
+desc = "持续自行恢复生命。"
+max_level = 8
+effects = Array[ExtResource("1_dmite")]([SubResource("Resource_h0wj7")])

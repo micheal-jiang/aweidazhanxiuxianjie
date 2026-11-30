@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/items/item_def.gd" id="1_q1k47"]
+[ext_resource type="Script" path="res://scripts/core/card_effect.gd" id="2_7a3pc"]
+
+[sub_resource type="Resource" id="Resource_utxsm"]
+script = ExtResource("2_7a3pc")
+key = &"damage_mult"
+op = "mul"
+value = 1.2
+
+[sub_resource type="Resource" id="Resource_dyl2x"]
+script = ExtResource("2_7a3pc")
+key = &"max_hp"
+op = "mul"
+value = 0.95
+
+[resource]
+script = ExtResource("1_q1k47")
+id = &"beer"
+display_name = "烈酒"
+desc = "伤害提高，但身板变脆。"
+stats = Array[ExtResource("2_7a3pc")]([SubResource("Resource_utxsm"), SubResource("Resource_dyl2x")])

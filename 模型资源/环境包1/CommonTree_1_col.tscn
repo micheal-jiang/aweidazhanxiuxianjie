@@ -1,0 +1,17 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://模型资源/环境包1/CommonTree_1.gltf" id="1_v2q0v"]
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_lf1nr"]
+height = 4.2
+radius = 0.45
+
+[node name="CommonTree_1_col" type="Node3D" unique_id=650387697]
+
+[node name="Model" type="Node3D" parent="." unique_id=1492710952 instance=ExtResource("1_v2q0v")]
+
+[node name="Body" type="StaticBody3D" parent="." unique_id=677340004]
+
+[node name="Shape" type="CollisionShape3D" parent="Body" unique_id=613142386]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.1, 0)
+shape = SubResource("CylinderShape3D_lf1nr")

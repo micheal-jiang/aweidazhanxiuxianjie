@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/items/item_def.gd" id="1_r6fqe"]
+[ext_resource type="Script" path="res://scripts/core/card_effect.gd" id="2_r1hnh"]
+
+[resource]
+script = ExtResource("1_r6fqe")
+id = &"gas_mask"
+display_name = "面罩"
+desc = "每个中毒敌人给你护甲。"
+rarity = "epic"
+enabled = false

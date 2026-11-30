@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="WeaponDef" format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/weapons/melee_weapon.tscn" id="1_gdhr1"]
+[ext_resource type="Script" path="res://scripts/core/weapon_def.gd" id="2_aegac"]
+
+[resource]
+script = ExtResource("2_aegac")
+id = &"herosword"
+display_name = "豪侠剑"
+desc = "前方多目标斩击，另带一道远程剑气。"
+behavior_scene = ExtResource("1_gdhr1")
+damage = 11.0
+cooldown = 0.75
+max_range = 12.0
+pierce = 3
+spread_deg = 90.0
+element = "neutral"

@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/items/item_def.gd" id="1_ymeyl"]
+[ext_resource type="Script" path="res://scripts/core/card_effect.gd" id="2_buc5h"]
+
+[sub_resource type="Resource" id="Resource_sbimt"]
+script = ExtResource("2_buc5h")
+key = &"xp_gain"
+op = "mul"
+value = 1.08
+
+[resource]
+script = ExtResource("1_ymeyl")
+id = &"time_bracelet"
+display_name = "时光镯"
+desc = "经验获取加快。"
+stats = Array[ExtResource("2_buc5h")]([SubResource("Resource_sbimt")])

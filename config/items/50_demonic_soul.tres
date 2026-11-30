@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/items/item_def.gd" id="1_2e6r1"]
+[ext_resource type="Script" path="res://scripts/core/card_effect.gd" id="2_xqg2n"]
+
+[resource]
+script = ExtResource("1_2e6r1")
+id = &"demonic_soul"
+display_name = "魔魂"
+desc = "每击杀永久提高伤害。"
+rarity = "epic"
+enabled = false

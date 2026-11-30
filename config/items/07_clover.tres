@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/items/item_def.gd" id="1_pureo"]
+[ext_resource type="Script" path="res://scripts/core/card_effect.gd" id="2_mvvfu"]
+
+[sub_resource type="Resource" id="Resource_bld5a"]
+script = ExtResource("2_mvvfu")
+key = &"luck"
+value = 0.065
+
+[resource]
+script = ExtResource("1_pureo")
+id = &"clover"
+display_name = "三叶草"
+desc = "天机偏向你。"
+max_stacks = 8
+stats = Array[ExtResource("2_mvvfu")]([SubResource("Resource_bld5a")])

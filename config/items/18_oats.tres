@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/items/item_def.gd" id="1_7rift"]
+[ext_resource type="Script" path="res://scripts/core/card_effect.gd" id="2_l2fcb"]
+
+[sub_resource type="Resource" id="Resource_46ncl"]
+script = ExtResource("2_l2fcb")
+key = &"max_hp"
+value = 25.0
+
+[resource]
+script = ExtResource("1_7rift")
+id = &"oats"
+display_name = "灵麦"
+desc = "生命上限提高。"
+max_stacks = 8
+stats = Array[ExtResource("2_l2fcb")]([SubResource("Resource_46ncl")])

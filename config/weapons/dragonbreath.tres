@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="WeaponDef" format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/weapons/melee_weapon.tscn" id="1_2mj2x"]
+[ext_resource type="Script" path="res://scripts/core/weapon_def.gd" id="2_1q4cm"]
+
+[resource]
+script = ExtResource("2_1q4cm")
+id = &"dragonbreath"
+display_name = "炎龙息"
+desc = "自动锁敌的锥形火焰，持续烧穿一条走廊。"
+behavior_scene = ExtResource("1_2mj2x")
+damage = 16.0
+cooldown = 1.2
+max_range = 7.0
+pierce = 99
+spread_deg = 40.0

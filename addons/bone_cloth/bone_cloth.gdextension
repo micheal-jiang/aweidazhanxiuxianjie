@@ -1,0 +1,24 @@
+[configuration]
+
+entry_symbol = "bone_cloth_library_init"
+compatibility_minimum = "4.7"
+reloadable = true
+
+[libraries]
+
+windows.debug.x86_64 = "bin/libbonecloth.windows.template_debug.x86_64.dll"
+windows.release.x86_64 = "bin/libbonecloth.windows.template_release.x86_64.dll"
+linux.debug.x86_64 = "bin/libbonecloth.linux.template_debug.x86_64.so"
+linux.release.x86_64 = "bin/libbonecloth.linux.template_release.x86_64.so"
+macos.debug = "bin/libbonecloth.macos.template_debug.universal.dylib"
+macos.release = "bin/libbonecloth.macos.template_release.universal.dylib"
+
+[icons]
+
+BoneClothSimulator3D = "icons/BoneClothSimulator3D.svg"
+BoneClothWind3D = "icons/BoneClothWind3D.svg"
+BoneClothCollision3D = "icons/BoneClothCollision3D.svg"
+BoneClothCollisionSphere3D = "icons/BoneClothCollisionSphere3D.svg"
+BoneClothCollisionCapsule3D = "icons/BoneClothCollisionCapsule3D.svg"
+BoneClothCollisionPlane3D = "icons/BoneClothCollisionPlane3D.svg"
+BoneClothCollisionTaperedCapsule3D = "icons/BoneClothCollisionTaperedCapsule3D.svg"

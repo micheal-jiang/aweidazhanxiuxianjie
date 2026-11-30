@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="WeaponDef" format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/weapons/projectile_weapon.tscn" id="1_1hm25"]
+[ext_resource type="Script" path="res://scripts/core/weapon_def.gd" id="2_iupv0"]
+
+[resource]
+script = ExtResource("2_iupv0")
+id = &"bow"
+display_name = "穿云弓"
+desc = "穿透箭，一条线上的敌人全吃。"
+behavior_scene = ExtResource("1_1hm25")
+damage = 9.0
+cooldown = 0.92
+speed = 34.0
+max_range = 28.0
+pierce = 3
+element = "neutral"

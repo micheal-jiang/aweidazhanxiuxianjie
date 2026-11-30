@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="CardDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/card_effect.gd" id="1_kn2iu"]
+[ext_resource type="Script" path="res://scripts/core/card_def.gd" id="2_y73pl"]
+
+[sub_resource type="Resource" id="Resource_03w77"]
+script = ExtResource("1_kn2iu")
+key = &"gold_gain"
+op = "mul"
+value = 1.12
+
+[resource]
+script = ExtResource("2_y73pl")
+id = &"tome_golden"
+title = "聚财诀"
+desc = "击杀与开箱的金币收益提高。"
+rarity = "epic"
+max_level = 4
+effects = Array[ExtResource("1_kn2iu")]([SubResource("Resource_03w77")])

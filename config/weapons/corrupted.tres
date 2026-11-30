@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="WeaponDef" format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/weapons/melee_weapon.tscn" id="1_4wsdb"]
+[ext_resource type="Script" path="res://scripts/core/weapon_def.gd" id="2_a7we2"]
+
+[resource]
+script = ExtResource("2_a7we2")
+id = &"corrupted"
+display_name = "凶煞剑"
+desc = "前后双向斩击，没有死角。"
+behavior_scene = ExtResource("1_4wsdb")
+damage = 12.0
+max_range = 10.0
+pierce = 4
+spread_deg = 180.0
+element = "poison"

@@ -1,0 +1,284 @@
+[gd_scene format=4 uid="uid://cmurcn00vd8mj"]
+
+[ext_resource type="Script" uid="uid://bnut1734f46xt" path="res://scripts/levels/arena.gd" id="1_bmaqy"]
+[ext_resource type="Script" uid="uid://bdii6wgwcjfq1" path="res://scripts/core/progression.gd" id="2_mnbca"]
+[ext_resource type="PackedScene" uid="uid://dvadmxe6s3ryx" path="res://scenes/player/player.tscn" id="3_7bwc2"]
+[ext_resource type="Script" uid="uid://dckahcsybemlu" path="res://scripts/core/enemy_manager.gd" id="5_xw745"]
+[ext_resource type="Script" uid="uid://dl3kfff7k72uq" path="res://scripts/core/pickup_manager.gd" id="6_ncms2"]
+[ext_resource type="Script" uid="uid://c0npguh0po2xh" path="res://scripts/core/spawn_director.gd" id="7_278yd"]
+[ext_resource type="Script" uid="uid://b5vquq6hksmfi" path="res://scripts/systems/weapon_system.gd" id="8_3qy7k"]
+[ext_resource type="Script" uid="uid://vs6jbultc3i3" path="res://scripts/world/chest_manager.gd" id="8_chests"]
+[ext_resource type="Script" uid="uid://bmyienftspukx" path="res://scripts/ui/hurt_flash.gd" id="8_hurt"]
+[ext_resource type="Script" uid="uid://dhhhqe08q72jm" path="res://scripts/systems/item_system.gd" id="8_items"]
+[ext_resource type="Script" uid="uid://b8n28a7qq4ily" path="res://scripts/world/jar_manager.gd" id="8_jars"]
+[ext_resource type="Script" uid="uid://byln8xr5h0fe3" path="res://scripts/ui/impact_lines.gd" id="8_lines"]
+[ext_resource type="Script" uid="uid://b5wi2n50l035r" path="res://scripts/ui/character_select.gd" id="8_select"]
+[ext_resource type="Script" uid="uid://dutyjujv2fnn0" path="res://scripts/audio/sfx.gd" id="8_sfx"]
+[ext_resource type="Script" uid="uid://dxhkj3vc4hfke" path="res://scripts/world/shrine_manager.gd" id="8_shrines"]
+[ext_resource type="PackedScene" uid="uid://dn1tbq3xv7k2m" path="res://场景/沙漠/desert_deco.tscn" id="9_desert"]
+[ext_resource type="Script" uid="uid://hul2k0ck5qq6" path="res://scripts/core/game_director.gd" id="9_qrxf6"]
+[ext_resource type="Shader" uid="uid://drbwepf7do1vb" path="res://场景/沙漠/sunset_sky.gdshader" id="9_sunsky"]
+[ext_resource type="Script" uid="uid://bf8hwuiiyk8vl" path="res://scripts/ui/hud.gd" id="10_aqfbc"]
+[ext_resource type="Script" uid="uid://bryk4whgm7qer" path="res://scripts/ui/upgrade_ui.gd" id="11_ylwb8"]
+[ext_resource type="PackedScene" uid="uid://c5q53i24c12dn" path="res://模型资源/环境包1/CommonTree_1.gltf" id="12_bmaqy"]
+[ext_resource type="Script" uid="uid://bj4sqjwmwvne8" path="res://scripts/ui/result_ui.gd" id="12_gaio3"]
+[ext_resource type="Image" path="res://terrainBrush相关/Heightmap_0_0.res" id="13_7bwc2"]
+[ext_resource type="PackedScene" uid="uid://bhjvr401tnlbd" path="res://模型资源/环境包1/CommonTree_2.gltf" id="13_l73kt"]
+[ext_resource type="Image" uid="uid://c1aai7unhqawt" path="res://terrainBrush相关_天宫/Object_0_0_0.res" id="14_l73kt"]
+[ext_resource type="Texture2D" uid="uid://digx1udf7w87h" path="res://bk_assets/materials/stylized-grass-and-dirt/textures_2K/Stylized_HandpaintedGrassAndDirt_01_basecolor.jpg" id="16_gaio3"]
+[ext_resource type="Texture2D" uid="uid://dke6vvhrmxbl6" path="res://bk_assets/materials/stylized-grass-and-dirt/textures_2K/Stylized_HandpaintedGrassAndDirt_01_height.jpg" id="17_oihe3"]
+[ext_resource type="Texture2D" uid="uid://d0cavbye8eops" path="res://bk_assets/materials/stylized-grass-and-dirt/textures_2K/Stylized_HandpaintedGrassAndDirt_01_normalogl.jpg" id="18_jfpyw"]
+[ext_resource type="Script" uid="uid://biaerve0ix6it" path="res://scripts/combat/damage_system.gd" id="20_dsys"]
+[ext_resource type="Script" uid="uid://b4a37o78ixt4u" path="res://scripts/core/combat_events.gd" id="22_events"]
+[ext_resource type="Image" uid="uid://brv0pcr2ki6ta" path="res://terrainBrush相关_天宫/Splatmap_0_0_0.res" id="23_66mp1"]
+[ext_resource type="Script" uid="uid://ddf6a2pajov25" path="res://scripts/combat/damage_popup.gd" id="23_popup"]
+[ext_resource type="Script" uid="uid://y0h7ymloapfl" path="res://特效/脚本/特效总管.gd" id="24_vfx"]
+[ext_resource type="Script" uid="uid://bh4tfstqqpq3o" path="res://地形修改接口/地形修改.gd" id="25_terredit"]
+[ext_resource type="Script" uid="uid://dp1oob2ygaqd0" path="res://地形修改接口/按键测试.gd" id="26_terrkeys"]
+[ext_resource type="PackedScene" path="res://scenes/props/portal.tscn" id="28_portal"]
+[ext_resource type="Shader" uid="uid://bfcw3ejlixcw6" path="res://风格化处理/地形.gdshader" id="30_terrain"]
+
+[sub_resource type="ShaderMaterial" id="SkyMaterial_sunset"]
+shader = ExtResource("9_sunsky")
+shader_parameter/horizon_color = Color(1, 0.43, 0.13, 1)
+shader_parameter/twilight_color = Color(0.69, 0.41, 0.44, 1)
+shader_parameter/zenith_color = Color(0.2, 0.37, 0.65, 1)
+shader_parameter/sun_direction = Vector3(0.1665, -0.0376, -0.9853)
+shader_parameter/sun_radius = 0.06
+
+[sub_resource type="Sky" id="Sky_night"]
+sky_material = SubResource("SkyMaterial_sunset")
+
+[sub_resource type="Environment" id="Environment_oihe3"]
+background_mode = 2
+sky = SubResource("Sky_night")
+ambient_light_source = 3
+ambient_light_color = Color(0.46, 0.4, 0.52, 1)
+ambient_light_sky_contribution = 0.55
+ambient_light_energy = 0.5
+reflected_light_source = 2
+tonemap_mode = 4
+tonemap_exposure = 1.06
+ssao_enabled = true
+ssao_radius = 0.45
+ssil_radius = 2.0
+ssil_intensity = 1.2
+ssil_normal_rejection = 0.5
+glow_enabled = true
+glow_intensity = 0.35
+glow_bloom = 0.15
+glow_hdr_threshold = 1.05
+fog_enabled = true
+fog_light_color = Color(0.72, 0.48, 0.4, 1)
+fog_density = 0.0016
+fog_aerial_perspective = 0.35
+fog_sky_affect = 0.5
+
+[sub_resource type="Shader" id="Shader_vignette"]
+code = "shader_type canvas_item;
+uniform vec3 u_color : source_color = vec3(0.02, 0.016, 0.06);
+uniform float u_inner : hint_range(0.0, 2.0) = 0.55;
+uniform float u_outer : hint_range(0.0, 2.0) = 1.35;
+uniform float u_strength : hint_range(0.0, 1.0) = 0.55;
+
+void fragment() {
+	vec2 p = (UV - 0.5) * 2.0;
+	float v = smoothstep(u_inner, u_outer, length(p));
+	COLOR = vec4(u_color, v * u_strength);
+}
+"
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_vignette"]
+shader = SubResource("Shader_vignette")
+shader_parameter/u_color = Color(0.02, 0.016, 0.06, 1)
+shader_parameter/u_inner = 0.55
+shader_parameter/u_outer = 1.35
+shader_parameter/u_strength = 0.55
+
+[sub_resource type="PlaceholderTexture2DArray" id="PlaceholderTexture2DArray_oslew"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_terrain"]
+render_priority = 0
+shader = ExtResource("30_terrain")
+shader_parameter/InitialCellWidth = 1.0
+shader_parameter/OffsetPosition = Vector3(0, 0, 0)
+shader_parameter/ZonesSize = 0.0
+shader_parameter/Resolution = 0.0
+shader_parameter/NumberOfZones = 0.0
+shader_parameter/ApplyLockTextures = false
+shader_parameter/ColorTextures = SubResource("PlaceholderTexture2DArray_oslew")
+shader_parameter/WaterTextures = SubResource("PlaceholderTexture2DArray_oslew")
+shader_parameter/WaterFactor = 1.0
+shader_parameter/TextureAlbedoHasColorMaps = PackedInt32Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+shader_parameter/TextureAlbedoHasCurves = PackedInt32Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+shader_parameter/TexturesDetail = PackedInt32Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+shader_parameter/NumberOfTextures = 0
+shader_parameter/HasNormalTextures = false
+shader_parameter/HasRoughnessTextures = false
+shader_parameter/HasHeightTextures = false
+shader_parameter/UseAntitile = true
+shader_parameter/BlendFactor = 0.0
+shader_parameter/NearestFilter = false
+shader_parameter/AlbedoAlphaChannelUsage = 0
+shader_parameter/NormalAlphaChannelUsage = 0
+shader_parameter/Triplanar = true
+shader_parameter/TexturesTriplanar = PackedInt32Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+shader_parameter/TexturesMetallic = PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+shader_parameter/TexturesSpecular = PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+shader_parameter/UseSharpTransitions = false
+shader_parameter/SlopeTexturing = false
+shader_parameter/SlopeTextureIndex = 1
+shader_parameter/SlopeTextureThreshold = 0.2
+shader_parameter/ApplyMetaInfoTextures = false
+shader_parameter/MetaInfoColors = PackedVector4Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+shader_parameter/saturation = 1.35
+shader_parameter/brightness = 0.52
+shader_parameter/warm_tint = Color(1.22, 0.86, 0.62, 1)
+shader_parameter/rim_strength = 0.18
+
+[sub_resource type="TextureSetResource" id="TextureSetResource_7bipp"]
+albedoTexture = ExtResource("16_gaio3")
+normalTexture = ExtResource("18_jfpyw")
+heightTexture = ExtResource("17_oihe3")
+
+[sub_resource type="TextureSetsResource" id="TextureSetsResource_j0174"]
+textureSets = Array[TextureSetResource]([SubResource("TextureSetResource_7bipp")])
+
+[sub_resource type="ObjectDefinitionResource" id="ObjectDefinitionResource_bmaqy"]
+objectScenes = Array[PackedScene]([ExtResource("12_bmaqy"), ExtResource("13_l73kt")])
+
+[sub_resource type="ObjectResource" id="ObjectResource_iedh0"]
+definition = SubResource("ObjectDefinitionResource_bmaqy")
+
+[sub_resource type="ZoneResource" id="ZoneResource_xw745"]
+heightMapImage = ExtResource("13_7bwc2")
+splatmapsImage = Array[Image]([ExtResource("23_66mp1")])
+objectsImage = Array[Image]([ExtResource("14_l73kt")])
+
+[sub_resource type="ZonesResource" id="ZonesResource_ncms2"]
+zones = Array[ZoneResource]([SubResource("ZoneResource_xw745")])
+
+[node name="arena" type="Node3D" unique_id=1859023999]
+script = ExtResource("1_bmaqy")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=115393749]
+environment = SubResource("Environment_oihe3")
+
+[node name="Landscape" parent="." unique_id=1767772944 instance=ExtResource("9_desert")]
+
+[node name="Sun" type="DirectionalLight3D" parent="." unique_id=987716757]
+transform = Transform3D(-0.87666696, 0, -0.48109773, -0.11956942, 0.96862304, 0.21788207, 0.46600235, 0.24853458, -0.84915984, 0, 30, 0)
+light_color = Color(1, 0.81, 0.54, 1)
+light_energy = 2.35
+shadow_enabled = true
+shadow_normal_bias = 1.0
+shadow_opacity = 0.95
+shadow_blur = 0.75
+directional_shadow_mode = 1
+directional_shadow_split_1 = 0.333
+directional_shadow_blend_splits = true
+directional_shadow_max_distance = 55.0
+
+[node name="Progression" type="Node" parent="." unique_id=462932525]
+script = ExtResource("2_mnbca")
+
+[node name="Player" parent="." unique_id=1310252 instance=ExtResource("3_7bwc2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.212367, -3.6844816, 0)
+
+[node name="EnemyManager" type="Node3D" parent="." unique_id=2088614436]
+script = ExtResource("5_xw745")
+
+[node name="DamageSystem" type="Node" parent="." unique_id=1574200958]
+script = ExtResource("20_dsys")
+
+[node name="CombatEvents" type="Node" parent="." unique_id=1386822471]
+script = ExtResource("22_events")
+
+[node name="Portal" parent="." unique_id=1875431595 instance=ExtResource("28_portal")]
+
+[node name="PickupManager" type="Node3D" parent="." unique_id=110934135]
+script = ExtResource("6_ncms2")
+
+[node name="SpawnDirector" type="Node" parent="." unique_id=1692033800]
+script = ExtResource("7_278yd")
+
+[node name="WeaponSystem" type="Node3D" parent="." unique_id=940711374]
+script = ExtResource("8_3qy7k")
+
+[node name="ItemSystem" type="Node" parent="." unique_id=940711375]
+script = ExtResource("8_items")
+
+[node name="Sfx" type="Node" parent="." unique_id=940711379]
+script = ExtResource("8_sfx")
+
+[node name="ChestManager" type="Node3D" parent="." unique_id=940711376]
+script = ExtResource("8_chests")
+
+[node name="ShrineManager" type="Node3D" parent="." unique_id=940711377]
+script = ExtResource("8_shrines")
+
+[node name="JarManager" type="Node3D" parent="." unique_id=940711378]
+script = ExtResource("8_jars")
+
+[node name="GameDirector" type="Node" parent="." unique_id=1100111230]
+script = ExtResource("9_qrxf6")
+
+[node name="DamagePopup" type="CanvasLayer" parent="." unique_id=365352543]
+script = ExtResource("23_popup")
+
+[node name="VFX" type="Node3D" parent="." unique_id=1490301535]
+script = ExtResource("24_vfx")
+burst_pool = 20
+orb_pool = 32
+sword_pool = 24
+
+[node name="Vignette" type="CanvasLayer" parent="." unique_id=1928374650]
+layer = 0
+
+[node name="VignetteRect" type="ColorRect" parent="Vignette" unique_id=1928374651]
+material = SubResource("ShaderMaterial_vignette")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="HUD" type="CanvasLayer" parent="." unique_id=1638266295]
+script = ExtResource("10_aqfbc")
+
+[node name="UpgradeUI" type="CanvasLayer" parent="." unique_id=1016557897]
+script = ExtResource("11_ylwb8")
+
+[node name="ResultUI" type="CanvasLayer" parent="." unique_id=409866107]
+script = ExtResource("12_gaio3")
+
+[node name="CharacterSelect" type="CanvasLayer" parent="." unique_id=409866108]
+layer = 10
+script = ExtResource("8_select")
+
+[node name="ImpactLines" type="CanvasLayer" parent="." unique_id=409866109]
+layer = 8
+script = ExtResource("8_lines")
+
+[node name="HurtFlash" type="CanvasLayer" parent="." unique_id=409866110]
+layer = 7
+script = ExtResource("8_hurt")
+
+[node name="TerraBrush" type="TerraBrush" parent="." unique_id=1607884818]
+dataPath = "res://terrainBrush相关"
+customShader = SubResource("ShaderMaterial_terrain")
+createCollisionInThread = false
+textureSets = SubResource("TextureSetsResource_j0174")
+useAntiTile = false
+slopeTexturing = true
+slopeTextureIndex = 2
+slopeTextureThreshold = 0.15
+objects = Array[ObjectResource]([SubResource("ObjectResource_iedh0")])
+terrainZones = SubResource("ZonesResource_ncms2")
+physics_interpolation_mode = 2
+metadata/_edit_lock_ = false
+
+[node name="TerrainEdit" type="Node" parent="." unique_id=1540859765]
+script = ExtResource("25_terredit")
+
+[node name="TerrainEditKeys" type="Node" parent="." unique_id=2052923680]
+script = ExtResource("26_terrkeys")

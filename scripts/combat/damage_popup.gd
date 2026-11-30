@@ -23,6 +23,8 @@ const BOX_H: float = 72.0
 
 const COLOR_NORMAL: Color = Color(1.0, 0.96, 0.86, 1.0)
 const COLOR_CRIT: Color = Color(1.0, 0.70, 0.16, 1.0)
+## 击杀：比暴击更亮，让"这一下打死了"在一堆数字里跳出来
+const COLOR_KILL: Color = Color(1.0, 0.28, 0.20, 1.0)
 
 var _cam: Camera3D = null
 var _labels: Array[Label] = []
@@ -55,15 +57,15 @@ func _build() -> void:
 		_life.append(0.0)
 
 
-## 在世界坐标 pos 处弹一个数字。crit 只影响字号和颜色，不影响数值。
-func show_damage(pos: Vector3, amount: float, crit: bool) -> void:
+## 在世界坐标 pos 处弹一个数字。crit / killed 只影响字号和颜色，不影响数值。
+func show_damage(pos: Vector3, amount: float, crit: bool, killed: bool = false) -> void:
 	if _cam == null:
 		return
 	var idx: int = _pick()
 	var l: Label = _labels[idx]
 	l.text = str(int(round(amount)))
 	l.add_theme_font_size_override("font_size", FONT_SIZE_CRIT if crit else FONT_SIZE)
-	l.add_theme_color_override("font_color", COLOR_CRIT if crit else COLOR_NORMAL)
+	l.add_theme_color_override("font_color", COLOR_KILL if killed else (COLOR_CRIT if crit else COLOR_NORMAL))
 	l.modulate.a = 1.0
 	l.visible = true
 	# 水平随机散开：AoE 一次打中一片时，数字完全重合会叠成一根看不见的柱子

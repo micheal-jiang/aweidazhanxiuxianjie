@@ -1,5 +1,5 @@
 ## 点开头的一律不进库
-##
+.##
 ## 主要是这两类：
 ##   .godot/    引擎导入缓存与编辑器状态（体积大、每台机器都不同、随时可重建）
 ##   .workbuddy/ 本地工程笔记
@@ -8,8 +8,11 @@
 .*
 !.gitignore
 
-## 插件目录
-##
-## addons/ 里是第三方插件，其中 TerraBrush 是 C++ GDExtension（带平台二进制 dll）。
-## 不进库，换机器后用 Godot 的 AssetLib 重装即可。
-addons/
+## 编辑器/工具客户端二进制 —— 不是游戏资产，体积几十 MB
+addons/blendkit/client/
+
+## 编译产物（iOS 静态库 Windows 项目用不到）
+addons/terrabrush/bin/*.a
+*.dll
+*.so
+*.dylib

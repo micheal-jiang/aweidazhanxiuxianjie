@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/items/item_summon_on_kill.gd" id="1_26gfe"]
+[ext_resource type="Script" path="res://scripts/items/item_def.gd" id="2_5jcif"]
+[ext_resource type="Script" path="res://scripts/core/card_effect.gd" id="3_3butl"]
+
+[sub_resource type="Resource" id="Resource_5qu4k"]
+script = ExtResource("1_26gfe")
+
+[resource]
+script = ExtResource("2_5jcif")
+id = &"soul_harvester"
+display_name = "收魂幡"
+desc = "击杀时唤出两只追踪灵魂。"
+rarity = "legendary"
+behavior = SubResource("Resource_5qu4k")

@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/items/item_def.gd" id="1_thdod"]
+[ext_resource type="Script" path="res://scripts/core/card_effect.gd" id="2_tmkbx"]
+
+[resource]
+script = ExtResource("1_thdod")
+id = &"phantom_shroud"
+display_name = "幻影披"
+desc = "闪避后下一击双倍，并短暂加速。"
+rarity = "rare"
+enabled = false

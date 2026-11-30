@@ -25,7 +25,7 @@ var _fails: Array[String] = []
 
 func _process(delta: float) -> bool:
 	if _scene == null:
-		_scene = load("res://scenes/levels/arena.tscn").instantiate()
+		_scene = load("res://scenes/levels/天宫.tscn").instantiate()
 		root.add_child(_scene)
 		_pick = _scene.get_node("PickupManager")
 		_prog = _scene.get_node("Progression")

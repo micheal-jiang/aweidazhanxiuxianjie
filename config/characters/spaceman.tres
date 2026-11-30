@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="CharacterDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/card_effect.gd" id="1_e1p78"]
+[ext_resource type="Script" path="res://scripts/core/character_def.gd" id="2_totv8"]
+
+[sub_resource type="Resource" id="Resource_su4uw"]
+script = ExtResource("1_e1p78")
+key = &"xp_gain"
+op = "mul"
+value = 1.01
+
+[resource]
+script = ExtResource("2_totv8")
+id = &"spaceman"
+display_name = "星客"
+desc = "悟性超群。经验获取随等级成长。"
+start_weapon = &"blackhole"
+per_level = Array[ExtResource("1_e1p78")]([SubResource("Resource_su4uw")])

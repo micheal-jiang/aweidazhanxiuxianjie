@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="CardDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/card_effect.gd" id="1_akk7c"]
+[ext_resource type="Script" path="res://scripts/core/card_def.gd" id="2_d6mow"]
+
+[sub_resource type="Resource" id="Resource_xyo6n"]
+script = ExtResource("1_akk7c")
+key = &"pickup_range"
+op = "mul"
+value = 1.75
+
+[resource]
+script = ExtResource("2_d6mow")
+id = &"tome_attraction"
+title = "摄物诀"
+desc = "隔空摄物的范围大幅扩张。"
+rarity = "rare"
+max_level = 6
+effects = Array[ExtResource("1_akk7c")]([SubResource("Resource_xyo6n")])

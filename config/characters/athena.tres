@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="CharacterDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/card_effect.gd" id="1_g2r8u"]
+[ext_resource type="Script" path="res://scripts/core/character_def.gd" id="2_igdvj"]
+
+[sub_resource type="Resource" id="Resource_klede"]
+script = ExtResource("1_g2r8u")
+key = &"thorns"
+value = 2.0
+
+[resource]
+script = ExtResource("2_igdvj")
+id = &"athena"
+display_name = "战姬"
+desc = "以攻代守。荆棘随等级成长，贴脸最赚。"
+start_weapon = &"aegis"
+per_level = Array[ExtResource("1_g2r8u")]([SubResource("Resource_klede")])

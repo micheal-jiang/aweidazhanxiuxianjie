@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/items/item_def.gd" id="1_2qkvo"]
+[ext_resource type="Script" path="res://scripts/core/card_effect.gd" id="2_dim1t"]
+
+[sub_resource type="Resource" id="Resource_171xx"]
+script = ExtResource("2_dim1t")
+key = &"jar_count"
+value = 10.0
+
+[sub_resource type="Resource" id="Resource_erpxm"]
+script = ExtResource("2_dim1t")
+key = &"gold_gain"
+op = "mul"
+value = 1.18
+
+[resource]
+script = ExtResource("1_2qkvo")
+id = &"pumpkin"
+display_name = "南瓜灯"
+desc = "每关多刷十个罐子，罐子给的金币也更多。"
+rarity = "rare"
+stats = Array[ExtResource("2_dim1t")]([SubResource("Resource_171xx"), SubResource("Resource_erpxm")])

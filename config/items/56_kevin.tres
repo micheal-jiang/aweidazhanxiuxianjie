@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/items/item_proc.gd" id="1_bowg7"]
+[ext_resource type="Script" path="res://scripts/items/item_def.gd" id="2_i35a6"]
+[ext_resource type="Script" path="res://scripts/core/card_effect.gd" id="3_map4o"]
+
+[sub_resource type="Resource" id="Resource_lrt36"]
+script = ExtResource("1_bowg7")
+chance_mode = "linear"
+chance_k = 0.5
+self_damage = 1.0
+
+[resource]
+script = ExtResource("2_i35a6")
+id = &"kevin"
+display_name = "凯文"
+desc = "命中时有几率自伤一点，用来触发受伤类效果。"
+rarity = "epic"
+max_stacks = 8
+behavior = SubResource("Resource_lrt36")

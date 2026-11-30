@@ -25,6 +25,14 @@ var total_life: float = 0.0
 ## 火光衰减时间。爆炸是一闪就暗，和粒子不是一个时间尺度。
 @export_range(0.05, 2.0, 0.01) var flash_decay: float = 0.25
 
+## 粒子层整体缩放系数。素材是按 1 米量级做的，直接乘爆炸半径会让火焰
+## 盖住爆炸圈好几倍、满屏过曝。0.5 → 半径 4 米时火团直径约 2~3 米，
+## 整个火焰核心刚好落在爆炸圈里面。
+const PARTICLE_SCALE: float = 0.5
+## 火光照射半径 = 爆炸半径 × 这个系数。灯的 range 不吃节点缩放，得自己算，
+## 直接沿用场景里填的 9 米在半径 4 米的爆燃上会亮一大片。
+const FLASH_RANGE_RATIO: float = 1.5
+
 var _life: float = 0.0
 var _flash_t: float = 0.0
 var _flash_peak: float = 0.0
@@ -54,14 +62,15 @@ func _measure_life() -> float:
 	return float(longest)
 
 
-## 在 at 处炸开。size 是整体缩放（火球爆炸按爆炸半径传进来）。
-func play(at: Vector3, size: float) -> void:
+## 在 at 处炸开。radius 是爆炸半径（米）。
+## **两层缩放不混用**：粒子按 PARTICLE_SCALE 收小，贴片按半径走（它就是要和
+## 爆炸圈对齐的东西），火光范围再单独算 —— 三样东西本来就不是一个数量级。
+func play(at: Vector3, radius: float) -> void:
 	if _terrain == null:
 		push_error("[爆发] %s 没有注入地形 —— 贴片不知道该把痕迹压到哪一层地面上" % name)
 		return
 	global_position = at
-	var s: float = maxf(size, 0.01)
-	scale = Vector3.ONE * s
+	scale = Vector3.ONE * maxf(radius * PARTICLE_SCALE, 0.01)
 
 	visible = true
 	_life = total_life
@@ -69,18 +78,15 @@ func play(at: Vector3, size: float) -> void:
 		_flash_t = flash_decay
 		flash.visible = true
 		flash.light_energy = _flash_peak
+		flash.omni_range = radius * FLASH_RANGE_RATIO
 	# 贴片是 top_level，吃不到根节点的缩放，尺寸得自己传。
 	# 中心点的 y 必须换成**地面高度**：at 是弹体的命中点，在敌人头部，
 	# 和地面差一米多。投影的竖直基准一错，"离地多高算地面"这条判据就整个失效。
 	var on_ground: Vector3 = Vector3(at.x, float(_terrain.getHeightAtPosition(at.x, at.z, true)), at.z)
 	for pad in pads:
-		pad.play(on_ground, s)
+		pad.play(on_ground, radius)
 	_play_all(self)
 	set_process(true)
-
-
-func is_playing() -> bool:
-	return _life > 0.0
 
 
 func _process(delta: float) -> void:
