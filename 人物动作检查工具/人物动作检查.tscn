@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3 uid="uid://bqcvx7k3mn2p1"]
+
+[ext_resource type="Script" path="res://人物动作检查工具/checker.gd" id="1_checker"]
+
+[node name="人物动作检查" type="Node3D"]
+script = ExtResource("1_checker")
